@@ -44,6 +44,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/005_profil_perusahaan.sql` menambah kolom profil dan logo di `companies`.
 
+`database/006_struktur_perusahaan.sql` membuat tabel `departments`, `divisions`, dan `positions`, lalu mengisinya dari data karyawan yang sudah ada.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -62,7 +64,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/karyawan` | Daftar dan pencarian karyawan |
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
-| `/struktur` | Pohon struktur perusahaan, atur atasan dan tim |
+| `/struktur` | Pohon struktur, atur departemen, divisi, head divisi, dan jabatan |
 | `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
 | `/absen/rekap` | Rekap bulanan per karyawan, bisa diunduh sebagai file Excel |

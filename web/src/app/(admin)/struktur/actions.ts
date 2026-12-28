@@ -1,24 +1,43 @@
 "use server";
 
-import { invalid } from "@/lib/server/api";
 import { runHrAction } from "@/lib/server/admin/action";
 import { readId } from "@/lib/server/admin/id";
-import { setManager } from "@/lib/server/admin/structure";
+import {
+  deleteDepartment,
+  deleteDivision,
+  deletePosition,
+  saveDepartment,
+  saveDivision,
+  savePlacement,
+  savePosition,
+} from "@/lib/server/admin/structure";
 
-const MAX_PEOPLE = 500;
+const newOrId = (id: number | null) => (id === null ? null : readId(id));
 
-export async function setManagerAction(
-  ids: number[],
-  managerId: number | null,
-) {
-  return runHrAction((user) => {
-    if (!Array.isArray(ids) || ids.length > MAX_PEOPLE) {
-      throw invalid("Pilih karyawan dulu");
-    }
-    return setManager(
-      user,
-      ids.map(readId),
-      managerId === null ? null : readId(managerId),
-    );
-  });
+export async function saveDepartmentAction(id: number | null, name: string) {
+  return runHrAction((user) => saveDepartment(user, newOrId(id), name));
+}
+
+export async function deleteDepartmentAction(id: number) {
+  return runHrAction((user) => deleteDepartment(user, readId(id)));
+}
+
+export async function saveDivisionAction(id: number | null, form: FormData) {
+  return runHrAction((user) => saveDivision(user, newOrId(id), form));
+}
+
+export async function deleteDivisionAction(id: number) {
+  return runHrAction((user) => deleteDivision(user, readId(id)));
+}
+
+export async function savePositionAction(id: number | null, name: string) {
+  return runHrAction((user) => savePosition(user, newOrId(id), name));
+}
+
+export async function deletePositionAction(id: number) {
+  return runHrAction((user) => deletePosition(user, readId(id)));
+}
+
+export async function savePlacementAction(id: number, form: FormData) {
+  return runHrAction((user) => savePlacement(user, readId(id), form));
 }

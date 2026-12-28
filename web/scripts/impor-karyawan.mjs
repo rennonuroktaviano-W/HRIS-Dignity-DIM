@@ -9,6 +9,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import mysql from "mysql2/promise";
 import { connectionOptions } from "../src/lib/server/db-options.mjs";
+import { NO_DIVISION, registerNames } from "../src/lib/server/org-names.mjs";
 import { hashPassword, newPassword } from "../src/lib/server/password.mjs";
 import { ask, askCompany, parseYesNo, run, acceptDefaults } from "./tanya.mjs";
 
@@ -171,12 +172,13 @@ async function main() {
       const [employee] = await db.execute(
         `INSERT INTO employees (company_id, employee_number, name, position,
            division, joined_on, can_work_outside)
-         VALUES (?, ?, ?, ?, 'Belum diatur', ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [
           company.id,
           person.number,
           person.name,
           person.position,
+          NO_DIVISION,
           person.joinedOn,
           outside.has(person.id),
         ],
@@ -199,6 +201,7 @@ async function main() {
       }
       accounts.push([company.code, person.login, password]);
     }
+    await registerNames(db, company.id);
     const isSure = await ask(
       `Simpan ${people.length} karyawan ke ${process.env.DB_NAME}? (y/t)`,
       { fallback: options.langsung ? "y" : undefined, parse: parseYesNo },

@@ -2,6 +2,7 @@
 // Jalankan dengan `npm run db:akun`. Bisa diulang untuk menambah karyawan.
 import mysql from "mysql2/promise";
 import { connectionOptions } from "../src/lib/server/db-options.mjs";
+import { registerNames } from "../src/lib/server/org-names.mjs";
 import {
   hashPassword,
   MAX_PASSWORD_LENGTH,
@@ -85,6 +86,7 @@ async function main() {
         [companyId, name],
       );
     }
+    await registerNames(db, companyId);
     await db.commit();
     console.log(`\nSelesai. Masuk dengan kode ${code} dan nama ${name}.`);
   } catch (error) {

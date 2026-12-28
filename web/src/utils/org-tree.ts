@@ -1,87 +1,137 @@
-export type OrgPerson = {
-  id: number;
-  name: string;
-  position: string;
-  division: string;
-  managerId: number | null;
-};
+import type {
+  OrgData,
+  OrgDepartment,
+  OrgDivision,
+  OrgPerson,
+} from "@/types/structure";
 
 export type OrgNode = {
   key: string;
-  /** `loose` menampung karyawan yang belum terhubung ke siapa pun. */
-  kind: "company" | "loose" | "person";
-  person?: OrgPerson;
   parent: OrgNode | null;
   children: OrgNode[];
   /** Jumlah orang di bawahnya, langsung maupun tidak. */
   size: number;
-};
+} & (
+  | { kind: "company" }
+  /** Menampung karyawan yang belum masuk divisi. */
+  | { kind: "loose" }
+  | { kind: "department"; department: OrgDepartment }
+  | { kind: "division"; division: OrgDivision }
+  | { kind: "person"; person: OrgPerson; isHead: boolean }
+);
+
+type NodeContent = OrgNode extends infer Node
+  ? Node extends OrgNode
+    ? Omit<Node, "parent" | "children" | "size">
+    : never
+  : never;
 
 export const personKey = (id: number) => `p${id}`;
 
-/** Menyusun pohon dari kolom atasan. Atasan yang berputar tetap aman. */
-export function buildOrgTree(people: OrgPerson[]) {
+/**
+ * Perusahaan, departemen, divisi, head divisi, lalu anggotanya. Atasan di divisi
+ * yang sama membentuk tim kecil. Atasan yang berputar tetap aman.
+ */
+export function buildOrgTree({ people, departments, divisions }: OrgData) {
   const nodes = new Map<string, OrgNode>();
-  const teams = new Map<number, OrgPerson[]>();
-  const ids = new Set(people.map(({ id }) => id));
-  for (const person of people) {
-    if (person.managerId === null || !ids.has(person.managerId)) continue;
-    teams.set(person.managerId, [
-      ...(teams.get(person.managerId) ?? []),
-      person,
-    ]);
-  }
-  const visited = new Set<number>();
 
-  function grow(person: OrgPerson, parent: OrgNode): OrgNode {
-    visited.add(person.id);
-    const node: OrgNode = {
-      key: personKey(person.id),
-      kind: "person",
-      person,
-      parent,
-      children: [],
-      size: 0,
-    };
+  function add(parent: OrgNode | null, content: NodeContent): OrgNode {
+    const node = { ...content, parent, children: [], size: 0 } as OrgNode;
     nodes.set(node.key, node);
-    for (const member of teams.get(person.id) ?? []) {
-      if (visited.has(member.id)) continue;
-      const child = grow(member, node);
-      node.children.push(child);
-      node.size += child.size + 1;
-    }
+    parent?.children.push(node);
     return node;
   }
 
-  const root: OrgNode = {
-    key: "company",
-    kind: "company",
-    parent: null,
-    children: [],
-    size: people.length,
-  };
-  const loose: OrgNode = {
-    key: "loose",
-    kind: "loose",
-    parent: root,
-    children: [],
-    size: 0,
-  };
-  nodes.set(root.key, root).set(loose.key, loose);
+  /** Menaruh satu kelompok. `placeFor` memilih induk orang teratasnya. */
+  function addPeople(
+    group: OrgPerson[],
+    placeFor: (person: OrgPerson) => OrgNode,
+    head?: OrgPerson,
+  ) {
+    const ids = new Set(group.map(({ id }) => id));
+    const teams = new Map<number, OrgPerson[]>();
+    const tops: OrgPerson[] = [];
+    for (const person of group) {
+      if (person === head) continue;
+      if (person.managerId === null || !ids.has(person.managerId)) {
+        tops.push(person);
+        continue;
+      }
+      const team = teams.get(person.managerId);
+      if (team) team.push(person);
+      else teams.set(person.managerId, [person]);
+    }
+    const grow = (person: OrgPerson, parent: OrgNode): OrgNode => {
+      const node = add(parent, {
+        key: personKey(person.id),
+        kind: "person",
+        person,
+        isHead: person === head,
+      });
+      for (const member of teams.get(person.id) ?? []) {
+        if (!nodes.has(personKey(member.id))) grow(member, node);
+      }
+      return node;
+    };
+    const headNode = head && grow(head, placeFor(head));
+    // Yang tersisa setelah `tops` hanya orang dengan atasan yang berputar.
+    for (const person of [...tops, ...group]) {
+      if (nodes.has(personKey(person.id))) continue;
+      grow(person, headNode ?? placeFor(person));
+    }
+  }
 
-  const tops = people.filter(
-    ({ managerId }) => managerId === null || !ids.has(managerId),
-  );
-  for (const person of tops) {
-    if (teams.has(person.id)) root.children.push(grow(person, root));
-    else loose.children.push(grow(person, loose));
-  }
+  const root = add(null, { key: "company", kind: "company" });
+  const loose = add(null, { key: "loose", kind: "loose" });
+  const members = new Map<number | null, OrgPerson[]>();
   for (const person of people) {
-    if (!visited.has(person.id)) root.children.push(grow(person, root));
+    const group = members.get(person.divisionId);
+    if (group) group.push(person);
+    else members.set(person.divisionId, [person]);
   }
-  loose.size = loose.children.length;
-  if (loose.size > 0) root.children.push(loose);
-  return { root, loose, nodes };
+
+  // Pimpinan di atas semua divisi langsung berada di bawah perusahaan.
+  const leaders = new Set(people.map(({ managerId }) => managerId));
+  addPeople(members.get(null) ?? [], ({ id }) =>
+    leaders.has(id) ? root : loose,
+  );
+  const departmentNodes = new Map(
+    departments.map((department) => [
+      department.id,
+      add(root, {
+        key: `departemen-${department.id}`,
+        kind: "department",
+        department,
+      }),
+    ]),
+  );
+  for (const division of divisions) {
+    const node = add(departmentNodes.get(division.departmentId ?? 0) ?? root, {
+      key: `divisi-${division.id}`,
+      kind: "division",
+      division,
+    });
+    const group = members.get(division.id) ?? [];
+    addPeople(
+      group,
+      () => node,
+      group.find(({ id }) => id === division.headId),
+    );
+  }
+  if (loose.children.length > 0) {
+    loose.parent = root;
+    root.children.push(loose);
+  } else {
+    nodes.delete(loose.key);
+  }
+
+  const count = (node: OrgNode): number =>
+    (node.size = node.children.reduce(
+      (sum, child) => sum + count(child) + (child.kind === "person" ? 1 : 0),
+      0,
+    ));
+  count(root);
+  return { root, nodes };
 }
 
 /** Kunci simpul ini dan semua atasannya sampai perusahaan. */
@@ -93,15 +143,12 @@ export function pathToRoot(node: OrgNode | undefined): Set<string> {
   return keys;
 }
 
-const SIZES = {
-  company: { width: 280, height: 108 },
-  loose: { width: 220, height: 68 },
-  person: { width: 208, height: 78 },
-};
-const CARD = SIZES.person;
+const COMPANY = { width: 280, height: 108 };
+const CARD = { width: 208, height: 78 };
+const sizeOf = (node: OrgNode) => (node.kind === "company" ? COMPANY : CARD);
 const GAP_X = 28;
 const GAP_Y = 104;
-const ROW = 96;
+const ROW = 98;
 /** Jarak antara daun kiri dan kanan di satu ranting. */
 const STEM_GAP = 72;
 const STEM_MAX = 10;
@@ -175,13 +222,13 @@ export function layoutOrgTree(root: OrgNode, collapsed: ReadonlySet<string>) {
     blocks.reduce((sum, block) => sum + block.width + GAP_X, -GAP_X);
 
   function widthOf(node: OrgNode): number {
-    return Math.max(SIZES[node.kind].width, total(blocksOf(node)));
+    return Math.max(sizeOf(node).width, total(blocksOf(node)));
   }
 
   const thickness = (size: number) => 4 + Math.min(20, Math.sqrt(size) * 3.6);
 
   function place(node: OrgNode, center: number, y: number, depth: number) {
-    const { width, height } = SIZES[node.kind];
+    const { width, height } = sizeOf(node);
     placed.push({ node, x: center - width / 2, y, width, height, depth });
     const blocks = blocksOf(node);
     const bottom = y + height;

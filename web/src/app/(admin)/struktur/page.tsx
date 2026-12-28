@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Struktur" };
 
 export default async function StructurePage() {
   const user = await requireHr();
-  const [people, company] = await Promise.all([
+  const [data, company] = await Promise.all([
     listStructure(user),
     findCompanyProfile(user.companyId),
   ]);
@@ -18,10 +18,10 @@ export default async function StructurePage() {
     <>
       <PageHeader
         title="Struktur"
-        description="Klik seseorang untuk mengatur atasan dan timnya"
+        description="Departemen, divisi, head divisi, dan jabatan. Klik kartu untuk mengubahnya."
       />
       <OrgTree
-        people={people}
+        data={data}
         company={{ name: company.name, logo: logoUrl(company.logoPath) }}
       />
     </>

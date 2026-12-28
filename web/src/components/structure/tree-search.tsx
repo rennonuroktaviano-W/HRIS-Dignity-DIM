@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import type { OrgPerson } from "@/utils/org-tree";
+import type { OrgPerson } from "@/types/structure";
 
 const MAX_RESULTS = 6;
 
@@ -50,7 +50,7 @@ export function TreeSearch({
         />
       </label>
       {query && (
-        <ul className="mt-2 grid gap-1 rounded-2xl bg-white p-2 shadow-2xl">
+        <ul className="mt-2 grid gap-1 rounded-2xl bg-white p-2">
           {results.map((person) => (
             <li key={person.id}>
               <button

@@ -4,6 +4,7 @@ import { explainDuplicate, replacePassword } from "../admin/employees";
 import { parseId } from "../admin/id";
 import { ApiError, invalid, text } from "../api";
 import { execute, query, transaction } from "../db";
+import { registerNames } from "../org-names.mjs";
 import { hashPassword, newPassword } from "../password.mjs";
 import { toLocal } from "../time";
 import { paginate, searchPattern } from "./list";
@@ -84,6 +85,7 @@ export async function createHr(form: FormData): Promise<NewLogin> {
       [companyId, name],
       db,
     );
+    await registerNames(db, companyId);
     return {
       employeeId: employee.insertId,
       companyCode: company.code,

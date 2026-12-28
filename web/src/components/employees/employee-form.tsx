@@ -22,10 +22,14 @@ export function EmployeeForm({
   employee,
   offices,
   managers,
+  positions,
+  divisions,
 }: {
   employee?: EmployeeDetail;
   offices: Option[];
   managers: Option[];
+  positions: string[];
+  divisions: string[];
 }) {
   const router = useRouter();
   const [login, setLogin] = useState<NewLogin | null>(null);
@@ -87,6 +91,9 @@ export function EmployeeForm({
             label="Jabatan"
             name="position"
             defaultValue={employee?.position}
+            list="positions"
+            autoComplete="off"
+            hint="Nama baru otomatis masuk daftar jabatan."
             maxLength={100}
             required
           />
@@ -94,9 +101,22 @@ export function EmployeeForm({
             label="Divisi"
             name="division"
             defaultValue={employee?.division}
+            list="divisions"
+            autoComplete="off"
+            hint="Nama baru otomatis masuk daftar divisi."
             maxLength={100}
             required
           />
+          <datalist id="positions">
+            {positions.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+          <datalist id="divisions">
+            {divisions.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
           <SelectField
             label="Kantor"
             name="officeId"

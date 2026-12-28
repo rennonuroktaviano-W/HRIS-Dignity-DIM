@@ -7,8 +7,9 @@ import { execute, isDuplicate, query, transaction } from "../db";
 import { leaveBalance } from "../leave";
 import { hashPassword, newPassword } from "../password.mjs";
 import { isDate, localDate } from "../time";
+import { registerNames } from "../org-names.mjs";
 import { parseId } from "./id";
-import { checkManager } from "./structure";
+import { checkManager, dropOldHeads, structureNames } from "./structure";
 
 const PAGE_SIZE = 20;
 
@@ -130,9 +131,9 @@ export async function monthSummary(user: CurrentUser, employeeId: number) {
   };
 }
 
-/** Pilihan kantor dan atasan untuk formulir. */
+/** Pilihan kantor, atasan, jabatan, dan divisi untuk formulir. */
 export async function employeeOptions(user: CurrentUser, employeeId?: number) {
-  const [offices, managers] = await Promise.all([
+  const [offices, managers, names] = await Promise.all([
     query<Option>(
       "SELECT id, name FROM offices WHERE company_id = ? AND is_active ORDER BY name",
       [user.companyId],
@@ -142,8 +143,9 @@ export async function employeeOptions(user: CurrentUser, employeeId?: number) {
        WHERE company_id = ? AND is_active AND id <> ? ORDER BY name`,
       [user.companyId, employeeId ?? 0],
     ),
+    structureNames(user),
   ]);
-  return { offices, managers };
+  return { offices, managers, ...names };
 }
 
 /** Membaca pilihan dan memastikan isinya milik perusahaan yang sama. */
@@ -236,6 +238,7 @@ export async function createEmployee(
         db,
       );
       await setHr(user, input.loginName, input.isHr, db);
+      await registerNames(db, user.companyId);
       const [company] = await query<{ code: string }>(
         "SELECT code FROM companies WHERE id = ?",
         [user.companyId],
@@ -299,7 +302,7 @@ export async function updateEmployee(
   try {
     await transaction(async (db) => {
       const account = await lockAccount(user, id, db);
-      await checkManager(user, [id], input.managerId, db);
+      await checkManager(user, id, input.managerId, db);
       if (account.userId === user.userId && !input.isHr) {
         throw invalid("Kamu tidak bisa mencabut akses HR milikmu sendiri");
       }
@@ -321,6 +324,8 @@ export async function updateEmployee(
         ],
         db,
       );
+      await registerNames(db, user.companyId);
+      await dropOldHeads(user, [id], db);
       if (account.userId === null) return;
       // Nama di tabel admins ikut berubah lewat foreign key.
       await execute(

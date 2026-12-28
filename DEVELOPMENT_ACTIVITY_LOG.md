@@ -651,3 +651,36 @@
 
 **Commit terkait:**
 - Menambahkan halaman jatah cuti
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Struktur
+
+**Ringkasan:** HR bisa mengatur departemen, divisi, head divisi, dan jabatan, dan pohonnya dibuat lebih ringan.
+
+#### Fixed
+- [x] Memperbaiki pohon yang patah-patah. Di tes dengan CPU diperlambat 4 kali, geser naik dari 25 ke 58 fps dan zoom dari 14 ke 54 fps.
+
+#### Add
+- [x] Tambah, ubah, dan hapus departemen, divisi, dan jabatan.
+- [x] Pilih head divisi dan masukkan banyak anggota sekaligus.
+
+#### UI Update
+- [x] Menyusun pohon dari perusahaan, departemen, divisi, head divisi, sampai anggota.
+- [x] Mengganti animasi yang berjalan terus dengan animasi singkat saat halaman dibuka.
+
+#### Logic Update
+- [x] Menggeser dan zoom pohon tanpa menggambar ulang semua kartu.
+- [x] Mendaftarkan jabatan dan divisi baru dari formulir karyawan secara otomatis.
+
+#### Backend Update
+- [x] Memperbarui data karyawan saat nama divisi atau jabatan diganti.
+- [x] Menolak penghapusan jabatan yang masih dipakai.
+
+#### Database Update
+- [x] Membuat tabel `departments`, `divisions`, dan `positions` di `hris_v2`, data karyawan tetap utuh.
+
+#### Integration Update
+- [x] Menguji struktur, akses lintas perusahaan, dan fitur lama di database percobaan.
+
+**Commit terkait:**
+- Menambahkan departemen, divisi, dan jabatan di pohon struktur
