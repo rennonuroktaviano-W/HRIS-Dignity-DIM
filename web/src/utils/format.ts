@@ -9,6 +9,15 @@ export function longDate(date: string, withDay = false): string {
   });
 }
 
+/** Bulan YYYY-MM menjadi teks, misalnya Desember 2026. */
+export function longMonth(month: string): string {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("id-ID", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 /** Jam dari waktu setempat YYYY-MM-DDTHH:MM:SS. */
 export function clock(local: string, withSeconds = false): string {
   return local.slice(11, withSeconds ? 19 : 16).replaceAll(":", ".");

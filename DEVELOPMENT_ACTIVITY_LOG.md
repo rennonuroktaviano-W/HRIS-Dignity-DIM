@@ -431,3 +431,35 @@
 
 **Commit terkait:**
 - Menampilkan peta absen secara langsung
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Pengumuman dan rekap absen di web admin
+
+**Ringkasan:** HR bisa mengelola pengumuman untuk aplikasi karyawan dan mengunduh rekap absen bulanan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Daftar pengumuman dengan status terbit, terjadwal, atau draf, serta jumlah pembaca.
+- [x] Formulir tulis, ubah, jadwalkan, dan hapus pengumuman dengan pratinjau.
+- [x] Rekap absen per bulan untuk setiap karyawan.
+- [x] Unduhan Excel berisi rekap dan catatan harian.
+
+#### UI Update
+- [x] Menambahkan menu Pengumuman dan tombol Rekap bulanan.
+
+#### Logic Update
+- [x] Menghitung tidak absen dari hari kerja yang sudah lewat, sejak karyawan terdaftar.
+
+#### Backend Update
+- [x] Membatasi pengumuman dan rekap hanya untuk HR di perusahaan yang sama.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji pengumuman dari web admin sampai tampil di API aplikasi, di database percobaan.
+
+**Commit terkait:**
+- Menambahkan pengumuman dan rekap absen bulanan

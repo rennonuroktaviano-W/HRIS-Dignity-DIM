@@ -42,7 +42,7 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 Password lama tidak ikut dipindahkan. Password baru ditulis ke `storage/akun`. Bagikan ke karyawan, lalu hapus filenya.
 
-Hari libur, jatah cuti, dan pengumuman belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
+Hari libur dan jatah cuti belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
 
 ## Halaman admin
 
@@ -55,8 +55,10 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
 | `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
+| `/absen/rekap` | Rekap bulanan per karyawan, bisa diunduh sebagai file Excel |
 | `/cuti` | Pengajuan cuti, izin, dan sakit |
 | `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
+| `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
 | `/kantor` | Titik kantor dan jarak absen |
 
 HR hanya bisa melihat dan mengubah data perusahaannya. Setiap server action memeriksa sesi dan perusahaan lagi. Password baru hanya tampil sekali dan tidak tersimpan sebagai teks biasa.
@@ -95,7 +97,7 @@ Website ini meminta mesin pencari untuk tidak mengindeksnya. Itu bukan pengganti
 | `services` | Komunikasi dengan API |
 | `lib` | Konfigurasi aplikasi |
 | `lib/server` | Database, login, dan aturan absen serta cuti |
-| `lib/server/admin` | Sesi HR serta pengelolaan kantor, karyawan, absen, dan cuti |
+| `lib/server/admin` | Sesi HR serta pengelolaan kantor, karyawan, absen, cuti, dan pengumuman |
 | `types` | Tipe TypeScript bersama |
 | `utils` | Fungsi bantu |
 

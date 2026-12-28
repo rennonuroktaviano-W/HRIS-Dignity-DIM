@@ -5,10 +5,17 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 
 const MENU = [
-  { href: "/karyawan", label: "Karyawan", icon: "user", count: null },
-  { href: "/absen", label: "Absen", icon: "clock", count: "attendance" },
-  { href: "/cuti", label: "Cuti/izin", icon: "calendar", count: "leave" },
-  { href: "/kantor", label: "Kantor", icon: "building", count: null },
+  { href: "/karyawan", label: "Karyawan", short: "Karyawan", icon: "user", count: null },
+  { href: "/absen", label: "Absen", short: "Absen", icon: "clock", count: "attendance" },
+  { href: "/cuti", label: "Cuti/izin", short: "Cuti/izin", icon: "calendar", count: "leave" },
+  {
+    href: "/pengumuman",
+    label: "Pengumuman",
+    short: "Info",
+    icon: "megaphone",
+    count: null,
+  },
+  { href: "/kantor", label: "Kantor", short: "Kantor", icon: "building", count: null },
 ] as const;
 
 export function AdminNav({
@@ -19,7 +26,7 @@ export function AdminNav({
   const pathname = usePathname();
   return (
     <nav aria-label="Menu utama" className="relative flex gap-1 lg:flex-col">
-      {MENU.map(({ href, label, icon, count }) => {
+      {MENU.map(({ href, label, short, icon, count }) => {
         const waiting = count ? pending[count] : 0;
         const isActive = pathname === href || pathname.startsWith(`${href}/`);
         return (
@@ -34,7 +41,8 @@ export function AdminNav({
             }`}
           >
             <Icon name={icon} />
-            {label}
+            <span className="lg:hidden">{short}</span>
+            <span className="hidden lg:inline">{label}</span>
             {waiting > 0 && (
               <span className="absolute top-1 right-2 rounded-full bg-white px-1.5 text-xs leading-5 font-bold text-brand-navy lg:static lg:ml-auto lg:px-2">
                 {waiting}

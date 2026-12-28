@@ -72,3 +72,16 @@ export type AttendanceProof = {
     reviewNote: string | null;
   } | null;
 };
+
+export type AnnouncementStatus = "published" | "scheduled" | "draft";
+
+export type Announcement = {
+  id: number;
+  title: string;
+  summary: string;
+  body: string;
+  sender: string;
+  status: AnnouncementStatus;
+  /** Waktu terbit setempat, kosong kalau masih draf. */
+  publishedAt: string | null;
+};

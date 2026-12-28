@@ -27,7 +27,7 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
             <LogoutButton />
           </div>
         </div>
-        <Suspense fallback={<div className="h-14 lg:h-51" />}>
+        <Suspense fallback={<div className="h-14 lg:h-64" />}>
           <Menu />
         </Suspense>
         <div className="relative mt-auto hidden items-center justify-between gap-2 rounded-[18px] bg-brand-navy p-3 pl-4 text-white lg:flex">

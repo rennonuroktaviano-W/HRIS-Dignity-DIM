@@ -41,6 +41,7 @@ export const config = {
     "/karyawan/:path*",
     "/absen/:path*",
     "/cuti/:path*",
+    "/pengumuman/:path*",
     "/kantor/:path*",
   ],
 };

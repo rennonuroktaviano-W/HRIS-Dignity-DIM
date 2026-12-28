@@ -49,6 +49,23 @@ export function TextField({
   );
 }
 
+export function TextAreaField({
+  label,
+  hint,
+  ...textarea
+}: FieldProps & ComponentProps<"textarea">) {
+  return (
+    <Frame label={label} name={textarea.name} hint={hint}>
+      <textarea
+        id={textarea.name}
+        aria-describedby={hint && `${textarea.name}-hint`}
+        className="block w-full resize-y bg-transparent text-base leading-7 text-brand-navy outline-none placeholder:text-muted"
+        {...textarea}
+      />
+    </Frame>
+  );
+}
+
 export function SelectField({
   label,
   hint,

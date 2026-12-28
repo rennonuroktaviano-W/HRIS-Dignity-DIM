@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Form from "next/form";
+import Link from "next/link";
 import { AttendanceList } from "@/components/attendance/attendance-list";
+import { Icon } from "@/components/ui/icon";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -52,7 +54,15 @@ export default async function AttendancePage({
       <PageHeader
         title="Absen"
         description={`${longDate(day.date, true)}${day.dayOff ? `, ${day.dayOff}` : ""}`}
-      />
+      >
+        <Link
+          href={`/absen/rekap?bulan=${day.date.slice(0, 7)}`}
+          className={buttons.primary}
+        >
+          <Icon name="calendar" size={20} />
+          Rekap bulanan
+        </Link>
+      </PageHeader>
       {waiting.length > 0 && (
         <section className={panel}>
           <h2 className="mb-3 text-[19px] font-bold">

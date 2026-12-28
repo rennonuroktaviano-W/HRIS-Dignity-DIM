@@ -13,6 +13,13 @@ export function localDate(date: Date, timeZone: string): string {
   return toLocal(date, timeZone).slice(0, 10);
 }
 
+/** Kebalikan dari `toLocal`: waktu setempat menjadi waktu UTC. */
+export function fromLocal(local: string, timeZone: string): Date {
+  const asUtc = Date.parse(`${local}Z`);
+  const offset = Date.parse(`${toLocal(new Date(asUtc), timeZone)}Z`) - asUtc;
+  return new Date(asUtc - offset);
+}
+
 const parse = (date: string) => Date.parse(`${date}T00:00:00Z`);
 
 export function isDate(value: unknown): value is string {
