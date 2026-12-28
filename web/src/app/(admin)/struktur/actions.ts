@@ -14,8 +14,8 @@ import {
 
 const newOrId = (id: number | null) => (id === null ? null : readId(id));
 
-export async function saveDepartmentAction(id: number | null, name: string) {
-  return runHrAction((user) => saveDepartment(user, newOrId(id), name));
+export async function saveDepartmentAction(id: number | null, form: FormData) {
+  return runHrAction((user) => saveDepartment(user, newOrId(id), form));
 }
 
 export async function deleteDepartmentAction(id: number) {
@@ -30,8 +30,12 @@ export async function deleteDivisionAction(id: number) {
   return runHrAction((user) => deleteDivision(user, readId(id)));
 }
 
-export async function savePositionAction(id: number | null, name: string) {
-  return runHrAction((user) => savePosition(user, newOrId(id), name));
+export async function savePositionAction(
+  id: number | null,
+  name: string,
+  level: number,
+) {
+  return runHrAction((user) => savePosition(user, newOrId(id), name, level));
 }
 
 export async function deletePositionAction(id: number) {

@@ -48,6 +48,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/007_like_komentar_pengumuman.sql` menambah pengaturan like dan komentar per pengumuman beserta tabelnya.
 
+`database/008_departemen_di_dalam_divisi.sql` memindahkan departemen ke dalam divisi dan menandai jabatan BOD.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -66,7 +68,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/karyawan` | Daftar dan pencarian karyawan |
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
-| `/struktur` | Pohon struktur, atur departemen, divisi, head divisi, dan jabatan |
+| `/struktur` | Pohon struktur, atur BOD, divisi, head divisi, departemen, dan jabatan |
 | `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
 | `/absen/rekap` | Rekap bulanan per karyawan, bisa diunduh sebagai file Excel |

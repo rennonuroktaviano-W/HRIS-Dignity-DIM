@@ -9,7 +9,12 @@ import { hashPassword, newPassword } from "../password.mjs";
 import { isDate, localDate } from "../time";
 import { registerNames } from "../org-names.mjs";
 import { parseId } from "./id";
-import { checkManager, dropOldHeads, structureNames } from "./structure";
+import {
+  checkManager,
+  dropOldHeads,
+  leaveOldDepartments,
+  structureNames,
+} from "./structure";
 
 const PAGE_SIZE = 20;
 
@@ -87,7 +92,7 @@ export async function findEmployee(
   >(
     `SELECT e.id, e.name, u.login_name AS loginName,
             e.employee_number AS number, e.position, e.division,
-            e.joined_on AS joinedOn, e.office_id AS officeId, o.name AS office,
+            dp.name AS department, e.joined_on AS joinedOn, e.office_id AS officeId, o.name AS office,
             e.manager_id AS managerId, m.name AS manager, c.code AS companyCode,
             e.can_work_outside, e.is_active,
             ad.login_name IS NOT NULL AS is_hr
@@ -97,6 +102,7 @@ export async function findEmployee(
      LEFT JOIN admins ad
        ON ad.company_id = u.company_id AND ad.login_name = u.login_name
      LEFT JOIN offices o ON o.id = e.office_id
+     LEFT JOIN departments dp ON dp.id = e.department_id
      LEFT JOIN employees m ON m.id = e.manager_id
      WHERE e.id = ? AND e.company_id = ?`,
     [id, user.companyId],
@@ -325,6 +331,7 @@ export async function updateEmployee(
         db,
       );
       await registerNames(db, user.companyId);
+      await leaveOldDepartments(user, db);
       await dropOldHeads(user, [id], db);
       if (account.userId === null) return;
       // Nama di tabel admins ikut berubah lewat foreign key.

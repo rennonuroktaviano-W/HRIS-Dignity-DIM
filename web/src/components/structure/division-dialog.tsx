@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   deleteDivisionAction,
   saveDivisionAction,
@@ -13,33 +12,32 @@ import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { OrgData, OrgDivision } from "@/types/structure";
 import { DeleteUnit } from "./delete-unit";
+import { MemberPicker } from "./member-picker";
 
 export function DivisionDialog({
   division,
-  departmentId,
   data,
+  onAddDepartment,
   onClose,
 }: {
   /** Kosong berarti membuat divisi baru. */
   division?: OrgDivision;
-  /** Departemen awal untuk divisi baru. */
-  departmentId?: number;
   data: OrgData;
+  onAddDepartment: () => void;
   onClose: () => void;
 }) {
-  const [search, setSearch] = useState("");
   const save = useServerAction(saveDivisionAction, onClose);
   const names = new Map(data.divisions.map(({ id, name }) => [id, name]));
   // Yang belum punya divisi tampil lebih dulu.
   const candidates = data.people
     .filter(
-      ({ divisionId }) => !division || divisionId !== division.id,
+      ({ divisionId, boardLevel }) =>
+        !boardLevel && (!division || divisionId !== division.id),
     )
     .sort(
       (a, b) =>
         Number(a.divisionId !== null) - Number(b.divisionId !== null),
     );
-  const query = search.trim().toLowerCase();
   return (
     <Dialog
       title={division ? "Ubah divisi" : "Tambah divisi"}
@@ -62,18 +60,6 @@ export function DivisionDialog({
           required
         />
         <SelectField
-          label="Departemen"
-          name="departmentId"
-          defaultValue={division?.departmentId ?? departmentId ?? ""}
-          options={[
-            { value: "", label: "Tanpa departemen" },
-            ...data.departments.map(({ id, name }) => ({
-              value: id,
-              label: name,
-            })),
-          ]}
-        />
-        <SelectField
           label="Head divisi"
           name="headId"
           defaultValue={division?.headId ?? ""}
@@ -86,48 +72,12 @@ export function DivisionDialog({
             })),
           ]}
         />
-        {candidates.length > 0 && (
-          <fieldset className="min-w-0">
-            <legend className="font-bold">Masukkan anggota</legend>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              // Enter di pencarian tidak boleh menyimpan divisi.
-              onKeyDown={(event) =>
-                event.key === "Enter" && event.preventDefault()
-              }
-              aria-label="Cari anggota"
-              placeholder="Cari nama"
-              className="mt-2 h-12 w-full rounded-2xl bg-field px-4 placeholder:text-muted"
-            />
-            <div className="mt-2 grid max-h-52 thin-scroll gap-1 overflow-y-auto">
-              {candidates.map((person) => (
-                <label
-                  key={person.id}
-                  // Yang tidak cocok disembunyikan saja, supaya centangnya tetap.
-                  hidden={!person.name.toLowerCase().includes(query)}
-                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-canvas px-3 py-1.5 text-sm transition hover:bg-pale has-checked:bg-pale [&[hidden]]:hidden"
-                >
-                  <input
-                    type="checkbox"
-                    name="members"
-                    value={person.id}
-                    className="size-5"
-                  />
-                  <span className="min-w-0">
-                    <b className="block">{person.name}</b>
-                    <span className="text-xs text-muted">
-                      {person.position}
-                      {person.divisionId !== null &&
-                        `, pindah dari ${names.get(person.divisionId)}`}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
+        <MemberPicker
+          people={candidates}
+          describe={({ divisionId }) =>
+            divisionId === null ? "" : `, pindah dari ${names.get(divisionId)}`
+          }
+        />
         <div className="flex flex-wrap items-center gap-3">
           <SaveBar
             label="Simpan"
@@ -141,10 +91,17 @@ export function DivisionDialog({
         </div>
       </form>
       {division && (
-        <div className="grid border-t border-segment pt-5">
+        <div className="grid gap-3 border-t border-segment pt-5">
+          <button
+            type="button"
+            onClick={onAddDepartment}
+            className={buttons.soft}
+          >
+            Tambah departemen di sini
+          </button>
           <DeleteUnit
             label="Hapus divisi"
-            warning="Anggotanya tidak terhapus, tapi kembali ke kelompok Belum masuk divisi."
+            warning="Departemen dan anggotanya tidak terhapus, tapi kembali ke kelompok Belum masuk divisi."
             action={() => deleteDivisionAction(division.id)}
             onDone={onClose}
           />

@@ -18,7 +18,7 @@ export default async function StructurePage() {
     <>
       <PageHeader
         title="Struktur"
-        description="Departemen, divisi, head divisi, dan jabatan. Klik kartu untuk mengubahnya."
+        description="BOD, divisi, departemen, lalu anggota. Klik kartu untuk mengubahnya."
       />
       <OrgTree
         data={data}

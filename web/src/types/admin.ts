@@ -29,6 +29,7 @@ export type EmployeeDetail = {
   number: string;
   position: string;
   division: string;
+  department: string | null;
   joinedOn: string | null;
   officeId: number | null;
   office: string | null;

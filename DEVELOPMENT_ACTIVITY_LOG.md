@@ -750,3 +750,35 @@
 
 **Commit terkait:**
 - Mengganti isian bawaan browser dengan desain Dignity
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Struktur
+
+**Ringkasan:** Susunan struktur dibalik menjadi BOD, divisi, departemen, lalu anggota.
+
+#### Fixed
+- [x] Departemen sekarang berada di dalam divisi, bukan sebaliknya.
+
+#### Add
+- [x] Kotak BOD di puncak pohon dengan CEO di atas Direktur.
+- [x] Tingkat BOD di daftar jabatan dan pilihan departemen untuk setiap karyawan.
+
+#### UI Update
+- [x] Head tampil di dalam kartu divisi.
+- [x] Pohon diberi tajuk daun dan warna batang baru.
+
+#### Logic Update
+- [x] Anggota ikut pindah saat departemennya dipindah ke divisi lain.
+- [x] Karyawan yang pindah divisi keluar dari departemen lamanya.
+
+#### Backend Update
+- [x] Departemen dari divisi atau perusahaan lain ditolak.
+
+#### Database Update
+- [x] Migrasi 008 menambah kolom divisi di departemen, departemen di karyawan, dan tingkat BOD di jabatan.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Mengubah struktur menjadi BOD, divisi, lalu departemen

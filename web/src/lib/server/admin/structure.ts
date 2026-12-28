@@ -7,7 +7,7 @@ import type {
   OrgPerson,
   OrgPosition,
 } from "@/types/structure";
-import { ApiError, invalid, text } from "../api";
+import { ApiError, invalid, number, text } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query, transaction } from "../db";
 import { NO_DIVISION } from "../org-names.mjs";
@@ -22,28 +22,34 @@ export async function listStructure(user: CurrentUser): Promise<OrgData> {
   const [people, departments, divisions, positions] = await Promise.all([
     query<OrgPerson>(
       `SELECT e.id, e.name, e.position, d.id AS divisionId,
+              e.department_id AS departmentId, p.board_level AS boardLevel,
               e.manager_id AS managerId
        FROM employees e
        LEFT JOIN divisions d
          ON d.company_id = e.company_id AND d.name = e.division
+       LEFT JOIN positions p
+         ON p.company_id = e.company_id AND p.name = e.position
        WHERE e.company_id = ? AND e.is_active ORDER BY e.name, e.id`,
       company,
     ),
     query<OrgDepartment>(
-      "SELECT id, name FROM departments WHERE company_id = ? ORDER BY name",
+      `SELECT id, name, division_id AS divisionId
+       FROM departments WHERE company_id = ? ORDER BY name`,
       company,
     ),
     query<OrgDivision>(
-      `SELECT id, name, department_id AS departmentId, head_id AS headId
+      `SELECT id, name, head_id AS headId
        FROM divisions WHERE company_id = ? ORDER BY name`,
       company,
     ),
     query<OrgPosition>(
-      `SELECT p.id, p.name, COUNT(e.id) AS employees
+      `SELECT p.id, p.name, p.board_level AS boardLevel,
+              COUNT(e.id) AS employees
        FROM positions p
        LEFT JOIN employees e
          ON e.company_id = p.company_id AND e.position = p.name
-       WHERE p.company_id = ? GROUP BY p.id, p.name ORDER BY p.name`,
+       WHERE p.company_id = ? GROUP BY p.id, p.name, p.board_level
+       ORDER BY COALESCE(p.board_level, 9), p.name`,
       company,
     ),
   ]);
@@ -108,34 +114,97 @@ async function findName(
 export async function saveDepartment(
   user: CurrentUser,
   id: number | null,
-  nameInput: unknown,
+  form: FormData,
 ) {
-  const name = readName(nameInput, "Isi nama departemen");
+  const name = readName(form.get("name"), "Isi nama departemen");
+  const divisionId = optionalId(form.get("divisionId"));
+  const members = readMembers(form);
   await change(user, async (db) => {
-    if (id === null) {
-      await execute(
-        "INSERT INTO departments (company_id, name) VALUES (?, ?)",
-        [user.companyId, name],
+    const division = await divisionName(user, divisionId, db);
+    let departmentId = id;
+    if (departmentId === null) {
+      const { insertId } = await execute(
+        `INSERT INTO departments (company_id, division_id, name)
+         VALUES (?, ?, ?)`,
+        [user.companyId, divisionId, name],
         db,
       );
-      return;
+      departmentId = insertId;
+    } else {
+      await findName(user, "departments", departmentId, db);
+      await execute(
+        "UPDATE departments SET name = ?, division_id = ? WHERE id = ?",
+        [name, divisionId, departmentId],
+        db,
+      );
+      // Anggotanya ikut pindah bersama departemennya.
+      const current = await query<{ id: number }>(
+        "SELECT id FROM employees WHERE department_id = ?",
+        [departmentId],
+        db,
+      );
+      const ids = current.map((row) => row.id);
+      if (ids.length > 0) {
+        await execute(
+          `UPDATE employees SET division = ? WHERE id IN (${marks(ids)})`,
+          [division, ...ids],
+          db,
+        );
+        await dropOldHeads(user, ids, db);
+      }
     }
-    await findName(user, "departments", id, db);
+    await moveTo(user, [...members], division, db, departmentId);
+    // Head memimpin seluruh divisi, jadi tidak berada di satu departemen.
     await execute(
-      "UPDATE departments SET name = ? WHERE id = ?",
-      [name, id],
+      `UPDATE employees e JOIN divisions d ON d.head_id = e.id
+       SET e.department_id = NULL WHERE d.company_id = ?`,
+      [user.companyId],
       db,
     );
   });
 }
 
-/** Divisinya tetap ada, langsung di bawah perusahaan. */
+/** Anggotanya tetap di divisi yang sama. */
 export async function deleteDepartment(user: CurrentUser, id: number) {
   const { affectedRows } = await execute(
     "DELETE FROM departments WHERE id = ? AND company_id = ?",
     [id, user.companyId],
   );
   if (affectedRows === 0) throw notFound();
+}
+
+const marks = (ids: number[]) => ids.map(() => "?").join(", ");
+
+function readMembers(form: FormData) {
+  const members = new Set(
+    form.getAll("members").map((value) => readId(Number(value))),
+  );
+  if (members.size > MAX_PEOPLE) {
+    throw invalid(`Paling banyak ${MAX_PEOPLE} orang sekali simpan`);
+  }
+  return members;
+}
+
+const divisionName = async (
+  user: CurrentUser,
+  id: number | null,
+  db: PoolConnection,
+) => (id === null ? NO_DIVISION : findName(user, "divisions", id, db));
+
+/** Karyawan yang pindah divisi keluar dari departemen di divisi lamanya. */
+export async function leaveOldDepartments(
+  user: CurrentUser,
+  db: PoolConnection,
+) {
+  await execute(
+    `UPDATE employees e
+     JOIN departments p ON p.id = e.department_id
+     LEFT JOIN divisions d ON d.id = p.division_id
+     SET e.department_id = NULL
+     WHERE e.company_id = ? AND e.division <> COALESCE(d.name, ?)`,
+    [user.companyId, NO_DIVISION],
+    db,
+  );
 }
 
 /** Karyawan yang pindah divisi tidak lagi memimpin divisi lamanya. */
@@ -148,7 +217,7 @@ export async function dropOldHeads(
     `UPDATE divisions d JOIN employees e ON e.id = d.head_id
      SET d.head_id = NULL
      WHERE d.company_id = ? AND e.division <> d.name
-       AND e.id IN (${ids.map(() => "?").join(", ")})`,
+       AND e.id IN (${marks(ids)})`,
     [user.companyId, ...ids],
     db,
   );
@@ -159,12 +228,13 @@ async function moveTo(
   ids: number[],
   division: string,
   db: PoolConnection,
+  /** Tanpa ini, departemennya tetap selama masih di divisi yang sama. */
+  departmentId?: number | null,
 ) {
   if (ids.length === 0) return;
-  const marks = ids.map(() => "?").join(", ");
   const found = await query(
     `SELECT id FROM employees
-     WHERE company_id = ? AND is_active AND id IN (${marks}) FOR UPDATE`,
+     WHERE company_id = ? AND is_active AND id IN (${marks(ids)}) FOR UPDATE`,
     [user.companyId, ...ids],
     db,
   );
@@ -172,10 +242,18 @@ async function moveTo(
     throw invalid("Karyawan itu tidak aktif atau tidak dikenal");
   }
   await execute(
-    `UPDATE employees SET division = ? WHERE id IN (${marks})`,
+    `UPDATE employees SET division = ? WHERE id IN (${marks(ids)})`,
     [division, ...ids],
     db,
   );
+  if (departmentId !== undefined) {
+    await execute(
+      `UPDATE employees SET department_id = ? WHERE id IN (${marks(ids)})`,
+      [departmentId, ...ids],
+      db,
+    );
+  }
+  await leaveOldDepartments(user, db);
   await dropOldHeads(user, ids, db);
 }
 
@@ -185,33 +263,23 @@ export async function saveDivision(
   form: FormData,
 ) {
   const name = readName(form.get("name"), "Isi nama divisi");
-  const departmentId = optionalId(form.get("departmentId"));
   const headId = optionalId(form.get("headId"));
-  const members = new Set(
-    form.getAll("members").map((value) => readId(Number(value))),
-  );
-  if (members.size > MAX_PEOPLE) {
-    throw invalid(`Paling banyak ${MAX_PEOPLE} orang sekali simpan`);
-  }
-  if (headId !== null) members.add(headId);
+  const members = readMembers(form);
+  if (headId !== null) members.delete(headId);
   await change(user, async (db) => {
-    if (departmentId !== null) {
-      await findName(user, "departments", departmentId, db);
-    }
     let divisionId = id;
     if (divisionId === null) {
       const { insertId } = await execute(
-        `INSERT INTO divisions (company_id, department_id, name)
-         VALUES (?, ?, ?)`,
-        [user.companyId, departmentId, name],
+        "INSERT INTO divisions (company_id, name) VALUES (?, ?)",
+        [user.companyId, name],
         db,
       );
       divisionId = insertId;
     } else {
       const oldName = await findName(user, "divisions", divisionId, db);
       await execute(
-        "UPDATE divisions SET name = ?, department_id = ? WHERE id = ?",
-        [name, departmentId, divisionId],
+        "UPDATE divisions SET name = ? WHERE id = ?",
+        [name, divisionId],
         db,
       );
       await execute(
@@ -221,6 +289,8 @@ export async function saveDivision(
       );
     }
     await moveTo(user, [...members], name, db);
+    // Head memimpin seluruh divisi, jadi tidak berada di satu departemen.
+    if (headId !== null) await moveTo(user, [headId], name, db, null);
     await execute(
       "UPDATE divisions SET head_id = ? WHERE id = ?",
       [headId, divisionId],
@@ -245,21 +315,24 @@ export async function savePosition(
   user: CurrentUser,
   id: number | null,
   nameInput: unknown,
+  levelInput: unknown,
 ) {
   const name = readName(nameInput, "Isi nama jabatan");
+  const level =
+    number(levelInput, "Pilih tingkat jabatannya", 0, 2) || null;
   await change(user, async (db) => {
     if (id === null) {
       await execute(
-        "INSERT INTO positions (company_id, name) VALUES (?, ?)",
-        [user.companyId, name],
+        "INSERT INTO positions (company_id, name, board_level) VALUES (?, ?, ?)",
+        [user.companyId, name, level],
         db,
       );
       return;
     }
     const oldName = await findName(user, "positions", id, db);
     await execute(
-      "UPDATE positions SET name = ? WHERE id = ?",
-      [name, id],
+      "UPDATE positions SET name = ?, board_level = ? WHERE id = ?",
+      [name, level, id],
       db,
     );
     await execute(
@@ -290,7 +363,7 @@ function optionalId(value: unknown) {
   return value ? readId(parseId(value)) : null;
 }
 
-/** Menyimpan jabatan, divisi, atasan, dan peran head untuk satu orang. */
+/** Menyimpan jabatan, divisi, departemen, atasan, dan peran head untuk satu orang. */
 export async function savePlacement(
   user: CurrentUser,
   id: number,
@@ -300,15 +373,22 @@ export async function savePlacement(
   const divisionId = optionalId(form.get("divisionId"));
   const managerId = optionalId(form.get("managerId"));
   const isHead = form.get("isHead") === "on";
+  const departmentId = isHead ? null : optionalId(form.get("departmentId"));
   if (isHead && divisionId === null) throw invalid("Pilih divisinya dulu");
   await change(user, async (db) => {
     await checkManager(user, id, managerId, db);
     const position = await findName(user, "positions", positionId, db);
-    const division =
-      divisionId === null
-        ? NO_DIVISION
-        : await findName(user, "divisions", divisionId, db);
-    await moveTo(user, [id], division, db);
+    const division = await divisionName(user, divisionId, db);
+    if (departmentId !== null) {
+      const [match] = await query(
+        `SELECT id FROM departments
+         WHERE id = ? AND company_id = ? AND division_id <=> ?`,
+        [departmentId, user.companyId, divisionId],
+        db,
+      );
+      if (!match) throw invalid("Departemen itu ada di divisi lain");
+    }
+    await moveTo(user, [id], division, db, departmentId);
     await execute(
       "UPDATE employees SET position = ?, manager_id = ? WHERE id = ?",
       [position, managerId, id],

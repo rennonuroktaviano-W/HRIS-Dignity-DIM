@@ -9,7 +9,6 @@ import {
   buildOrgTree,
   layoutOrgTree,
   pathToRoot,
-  personKey,
   type PlacedNode,
 } from "@/utils/org-tree";
 import { DepartmentDialog } from "./department-dialog";
@@ -28,8 +27,8 @@ const toolStyle =
   "grid h-11 min-w-11 place-items-center rounded-xl px-3 text-sm font-bold hover:bg-pale";
 
 type OpenDialog =
-  | { type: "department"; id?: number }
-  | { type: "division"; id?: number; departmentId?: number }
+  | { type: "department"; id?: number; divisionId?: number }
+  | { type: "division"; id?: number }
   | { type: "positions" };
 
 export function OrgTree({
@@ -40,11 +39,12 @@ export function OrgTree({
   company: { name: string; logo: string | null };
 }) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const [selected, setSelected] = useState("");
+  // Nomor karyawan yang panelnya terbuka.
+  const [selected, setSelected] = useState<number | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   // Pohon hanya tumbuh saat halaman dibuka, bukan setiap ada perubahan.
   const [isTouched, setIsTouched] = useState(false);
-  const { root, nodes } = useMemo(() => buildOrgTree(data), [data]);
+  const { root, cards } = useMemo(() => buildOrgTree(data), [data]);
   const { placed, branches, bounds } = useMemo(
     () => layoutOrgTree(root, collapsed),
     [root, collapsed],
@@ -52,10 +52,10 @@ export function OrgTree({
   const { stage, layer, handlers, fitAll, zoomBy, centerOn } =
     usePanZoom(bounds);
   const path = useMemo(
-    () => pathToRoot(nodes.get(selected)),
-    [nodes, selected],
+    () => pathToRoot(cards.get(selected ?? 0)),
+    [cards, selected],
   );
-  const active = nodes.get(selected);
+  const active = data.people.find(({ id }) => id === selected);
   const levelDelay =
     isTouched || placed.length > MAX_ANIMATED ? null : LEVEL_DELAY;
 
@@ -66,11 +66,11 @@ export function OrgTree({
   );
 
   const open = useCallback(
-    (item: PlacedNode) => {
+    (item: PlacedNode, person?: OrgPerson) => {
       const { node } = item;
       setIsTouched(true);
-      if (node.kind === "person") {
-        setSelected(node.key);
+      if (person) {
+        setSelected(person.id);
         center(item, true);
       } else if (node.kind === "department") {
         setDialog({ type: "department", id: node.department.id });
@@ -101,15 +101,15 @@ export function OrgTree({
   }
 
   function find(person: OrgPerson) {
-    const key = personKey(person.id);
+    const card = cards.get(person.id);
     // Cabang di atasnya dibuka dulu, supaya orangnya terlihat.
-    const above = pathToRoot(nodes.get(key));
+    const above = pathToRoot(card);
     const next = new Set([...collapsed].filter((item) => !above.has(item)));
     setCollapsed(next);
     const item = layoutOrgTree(root, next).placed.find(
-      ({ node }) => node.key === key,
+      ({ node }) => node === card,
     );
-    if (item) open(item);
+    if (item) open(item, person);
   }
 
   async function toggleFullscreen() {
@@ -128,19 +128,19 @@ export function OrgTree({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => openDialog({ type: "department" })}
-          className={buttons.primary}
-        >
-          <Icon name="plus" size={20} />
-          Departemen
-        </button>
-        <button
-          type="button"
           onClick={() => openDialog({ type: "division" })}
           className={buttons.primary}
         >
           <Icon name="plus" size={20} />
           Divisi
+        </button>
+        <button
+          type="button"
+          onClick={() => openDialog({ type: "department" })}
+          className={buttons.primary}
+        >
+          <Icon name="plus" size={20} />
+          Departemen
         </button>
         <button
           type="button"
@@ -165,6 +165,7 @@ export function OrgTree({
         >
           <TreeBranches
             branches={branches}
+            crown={placed[0]}
             height={bounds.height}
             path={path}
             levelDelay={levelDelay}
@@ -176,7 +177,7 @@ export function OrgTree({
                 item={item}
                 company={company}
                 isCollapsed={collapsed.has(item.node.key)}
-                isSelected={item.node.key === selected}
+                selected={path.has(item.node.key) ? selected : null}
                 levelDelay={levelDelay}
                 onOpen={open}
                 onToggle={toggle}
@@ -217,30 +218,33 @@ export function OrgTree({
             Layar penuh
           </button>
         </div>
-        {active?.kind === "person" && (
+        {active && (
           <PersonPanel
             key={selected}
-            person={active.person}
-            isHead={active.isHead}
+            person={active}
+            isHead={data.divisions.some(({ headId }) => headId === active.id)}
             data={data}
-            onClose={() => setSelected("")}
+            onClose={() => setSelected(null)}
           />
         )}
       </section>
       {dialog?.type === "department" && (
         <DepartmentDialog
+          // Formulir baru saat dibuka dari dalam divisi.
+          key={dialog.id ?? "baru"}
           department={data.departments.find(({ id }) => id === dialog.id)}
-          onAddDivision={() =>
-            setDialog({ type: "division", departmentId: dialog.id })
-          }
+          divisionId={dialog.divisionId}
+          data={data}
           onClose={close}
         />
       )}
       {dialog?.type === "division" && (
         <DivisionDialog
           division={data.divisions.find(({ id }) => id === dialog.id)}
-          departmentId={dialog.departmentId}
           data={data}
+          onAddDepartment={() =>
+            setDialog({ type: "department", divisionId: dialog.id })
+          }
           onClose={close}
         />
       )}

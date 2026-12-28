@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   deleteDepartmentAction,
   saveDepartmentAction,
@@ -8,23 +7,41 @@ import {
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
 import { SaveBar } from "@/components/ui/save-bar";
+import { SelectField } from "@/components/ui/select-field";
 import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
-import type { OrgDepartment } from "@/types/structure";
+import type { OrgData, OrgDepartment } from "@/types/structure";
 import { DeleteUnit } from "./delete-unit";
+import { MemberPicker } from "./member-picker";
 
 export function DepartmentDialog({
   department,
-  onAddDivision,
+  divisionId,
+  data,
   onClose,
 }: {
   /** Kosong berarti membuat departemen baru. */
   department?: OrgDepartment;
-  onAddDivision: () => void;
+  /** Divisi awal untuk departemen baru. */
+  divisionId?: number;
+  data: OrgData;
   onClose: () => void;
 }) {
-  const [name, setName] = useState(department?.name ?? "");
   const save = useServerAction(saveDepartmentAction, onClose);
+  const names = new Map(data.departments.map(({ id, name }) => [id, name]));
+  const heads = new Set(data.divisions.map(({ headId }) => headId));
+  const candidates = data.people
+    .filter(
+      ({ id, departmentId, boardLevel }) =>
+        !boardLevel &&
+        !heads.has(id) &&
+        (!department || departmentId !== department.id),
+    )
+    // Yang belum punya departemen tampil lebih dulu.
+    .sort(
+      (a, b) =>
+        Number(a.departmentId !== null) - Number(b.departmentId !== null),
+    );
   return (
     <Dialog
       title={department ? "Ubah departemen" : "Tambah departemen"}
@@ -34,18 +51,38 @@ export function DepartmentDialog({
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          save.run(department?.id ?? null, name);
+          save.run(department?.id ?? null, new FormData(event.currentTarget));
         }}
       >
         <TextField
           label="Nama departemen"
-          name="departmentName"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Contoh: Operasional"
+          name="name"
+          defaultValue={department?.name}
+          placeholder="Contoh: Administrasi"
           maxLength={100}
           autoComplete="off"
           required
+        />
+        <SelectField
+          label="Divisi"
+          name="divisionId"
+          defaultValue={department?.divisionId ?? divisionId ?? ""}
+          hint={
+            department && "Kalau dipindah, semua anggotanya ikut pindah divisi."
+          }
+          options={[
+            { value: "", label: "Belum masuk divisi" },
+            ...data.divisions.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            })),
+          ]}
+        />
+        <MemberPicker
+          people={candidates}
+          describe={({ departmentId }) =>
+            departmentId === null ? "" : `, pindah dari ${names.get(departmentId)}`
+          }
         />
         <div className="flex flex-wrap items-center gap-3">
           <SaveBar
@@ -60,17 +97,10 @@ export function DepartmentDialog({
         </div>
       </form>
       {department && (
-        <div className="grid gap-3 border-t border-segment pt-5">
-          <button
-            type="button"
-            onClick={onAddDivision}
-            className={buttons.soft}
-          >
-            Tambah divisi di sini
-          </button>
+        <div className="grid border-t border-segment pt-5">
           <DeleteUnit
             label="Hapus departemen"
-            warning="Divisi di dalamnya tetap ada, langsung di bawah perusahaan."
+            warning="Anggotanya tidak terhapus dan tetap di divisi yang sama."
             action={() => deleteDepartmentAction(department.id)}
             onDone={onClose}
           />

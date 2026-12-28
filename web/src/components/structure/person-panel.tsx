@@ -15,7 +15,7 @@ const toOption = ({ id, name }: { id: number; name: string }) => ({
   label: name,
 });
 
-/** Tempat HR mengatur jabatan, divisi, dan atasan satu orang. */
+/** Tempat HR mengatur jabatan, divisi, departemen, dan atasan satu orang. */
 export function PersonPanel({
   person,
   isHead,
@@ -32,6 +32,9 @@ export function PersonPanel({
   const [note, setNote] = useState("");
   const save = useServerAction(savePlacementAction, () =>
     setNote("Tersimpan"),
+  );
+  const departments = data.departments.filter(
+    ({ divisionId }) => String(divisionId ?? "") === division,
   );
   const managers = data.people.filter(({ id }) => id !== person.id);
   const position = data.positions.find(
@@ -88,6 +91,23 @@ export function PersonPanel({
             ...data.divisions.map(toOption),
           ]}
         />
+        {!willLead && departments.length > 0 && (
+          <SelectField
+            // Pilihannya berbeda di setiap divisi.
+            key={division}
+            label="Departemen"
+            name="departmentId"
+            defaultValue={
+              departments.some(({ id }) => id === person.departmentId)
+                ? person.departmentId!
+                : ""
+            }
+            options={[
+              { value: "", label: "Belum masuk departemen" },
+              ...departments.map(toOption),
+            ]}
+          />
+        )}
         <CheckField
           label="Head divisi"
           name="isHead"
@@ -100,7 +120,7 @@ export function PersonPanel({
           label="Atasan"
           name="managerId"
           defaultValue={person.managerId ?? ""}
-          hint="Membentuk tim kecil kalau satu divisi."
+          hint="Tampil di profil aplikasi karyawan."
           options={[
             { value: "", label: "Tidak ada" },
             ...(person.managerId !== null &&

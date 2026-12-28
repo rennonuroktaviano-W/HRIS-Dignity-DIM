@@ -1,16 +1,43 @@
 import { memo } from "react";
-import type { Branch } from "@/utils/org-tree";
+import type { Branch, PlacedNode } from "@/utils/org-tree";
 
 const LEAF = "M0 0C5-10 18-11 24-1C17 8 6 8 0 0Z";
-const LEAF_COLORS = ["#7fe0ae", "#feac25", "#70c7fc"];
+const LEAF_COLORS = ["#7fe0ae", "#feac25", "#70c7fc", "#3fbf8a"];
+
+/** Daun yang mengelilingi kotak BOD, seperti tajuk pohon. */
+function crownLeaves({ x, y, width, height }: PlacedNode) {
+  const step = 34;
+  const across = Math.floor(width / step);
+  const down = Math.floor(height / step);
+  const wave = (index: number) => 1.5 + ((index * 7) % 5) * 0.2;
+  return [
+    ...Array.from({ length: across + 1 }, (_, index) => ({
+      x: x + (index * width) / across,
+      y: y + 6,
+      turn: -150 + (index / across) * 120,
+      scale: wave(index),
+    })),
+    ...[-1, 1].flatMap((side) =>
+      Array.from({ length: down }, (_, index) => ({
+        x: side < 0 ? x + 6 : x + width - 6,
+        y: y + ((index + 0.6) * height) / down,
+        turn: side < 0 ? 200 - index * 14 : -20 + index * 14,
+        scale: wave(index + 3),
+      })),
+    ),
+  ];
+}
 
 export const TreeBranches = memo(function TreeBranches({
   branches,
+  crown,
   height,
   path,
   levelDelay,
 }: {
   branches: Branch[];
+  /** Kartu paling atas. */
+  crown: PlacedNode;
   height: number;
   /** Simpul dari orang terpilih sampai perusahaan. */
   path: ReadonlySet<string>;
@@ -36,10 +63,27 @@ export const TreeBranches = memo(function TreeBranches({
           y2={Math.max(height, 500)}
         >
           <stop offset="0" stopColor="#feac25" />
-          <stop offset="0.45" stopColor="#4f9df5" />
+          <stop offset="0.4" stopColor="#5fd39a" />
+          <stop offset="0.65" stopColor="#4f9df5" />
           <stop offset="1" stopColor="#70c7fc" />
         </linearGradient>
       </defs>
+      <g
+        style={
+          levelDelay === null
+            ? undefined
+            : { animation: "appear 0.5s ease-out both" }
+        }
+      >
+        {crownLeaves(crown).map((leaf, index) => (
+          <path
+            key={index}
+            d={LEAF}
+            fill={LEAF_COLORS[index % LEAF_COLORS.length]}
+            transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.turn}) scale(${leaf.scale})`}
+          />
+        ))}
+      </g>
       {branches.map((branch, index) => {
         const isLit = branch.keys.some((key) => path.has(key));
         return (
@@ -60,11 +104,20 @@ export const TreeBranches = memo(function TreeBranches({
               }
             />
             {branch.leaf && (
-              <path
-                d={LEAF}
-                fill={LEAF_COLORS[index % LEAF_COLORS.length]}
-                transform={`translate(${branch.leaf.x} ${branch.leaf.y}) scale(${branch.leaf.side * 1.3} 1.3) rotate(-28)`}
-              />
+              <g
+                transform={`translate(${branch.leaf.x} ${branch.leaf.y}) scale(${branch.leaf.side * 1.3} 1.3)`}
+              >
+                <path
+                  d={LEAF}
+                  fill={LEAF_COLORS[index % LEAF_COLORS.length]}
+                  transform="rotate(-28)"
+                />
+                <path
+                  d={LEAF}
+                  fill={LEAF_COLORS[(index + 1) % LEAF_COLORS.length]}
+                  transform="rotate(-78) scale(0.7)"
+                />
+              </g>
             )}
           </g>
         );
