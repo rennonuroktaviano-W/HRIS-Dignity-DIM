@@ -956,3 +956,34 @@ Kartu, form, panel, dan navbar aplikasi karyawan memakai gaya kaca buram abu-abu
 
 **Commit terkait:**
 - Menerapkan tampilan kaca buram di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Percakapan tiket HR
+
+**Ringkasan:**
+Jawaban HR selalu tampil di sisi kiri, berlawanan dengan pesan karyawan.
+
+#### Fixed
+- [x] Jawaban HR tidak lagi muncul di kanan saat HR menjawab tiket dari akunnya sendiri.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- [x] Sisi pesan ditentukan dari peran pengirim, bukan dari akunnya.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Memperbaiki posisi jawaban HR di percakapan tiket

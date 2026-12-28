@@ -38,13 +38,12 @@ export async function ticketMessages(
 ): Promise<TicketMessage[]> {
   const rows = await query<{
     id: number;
-    user_id: number;
     name: string;
     is_hr: number;
     body: string;
     created_at: Date;
   }>(
-    `SELECT m.id, m.user_id, e.name, m.is_hr, m.body, m.created_at
+    `SELECT m.id, e.name, m.is_hr, m.body, m.created_at
      FROM ticket_messages m
      JOIN users u ON u.id = m.user_id
      JOIN employees e ON e.id = u.employee_id
@@ -55,7 +54,8 @@ export async function ticketMessages(
     id: row.id,
     name: row.name,
     isHr: Boolean(row.is_hr),
-    isMine: row.user_id === user.userId,
+    // HR bisa membalas tiketnya sendiri, jadi sisi pesan mengikuti peran.
+    isMine: !row.is_hr,
     body: row.body,
     sentAt: toLocal(row.created_at, user.timezone),
   }));
