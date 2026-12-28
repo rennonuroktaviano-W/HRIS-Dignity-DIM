@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:flutter/widgets.dart';
+
 import '../core/utils/formatters.dart';
 import '../features/announcement/data/sample_announcements.dart';
 import '../features/announcement/domain/announcement.dart';
@@ -8,6 +12,7 @@ import '../features/attendance/domain/attendance_proof.dart';
 import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/resign/domain/resign_request.dart';
+import '../shared/models/avatars.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
@@ -39,6 +44,7 @@ class DemoBackend implements HrisBackend {
   Map<int, List<AnnouncementComment>> _comments = {};
   int _lastCommentId = 100;
   String _name = '';
+  ImageProvider? _picture;
 
   @override
   Future<Session?> restore() async => null;
@@ -60,6 +66,7 @@ class DemoBackend implements HrisBackend {
     _office = null;
     _today = null;
     _name = name;
+    _picture = null;
     _resigns = [];
     services = DemoServices(_clock);
     _announcements = sampleAnnouncements;
@@ -118,6 +125,17 @@ class DemoBackend implements HrisBackend {
     required String next,
   }) async =>
       throw const ApiException('Password tidak bisa diubah di mode contoh.');
+
+  @override
+  Future<ImageProvider?> chooseAvatar(String name) async =>
+      _picture = avatarImage(name);
+
+  @override
+  Future<ImageProvider?> uploadPicture(Uint8List photo) async =>
+      _picture = MemoryImage(photo);
+
+  @override
+  Future<void> removePicture() async => _picture = null;
 
   @override
   Future<LocationCheck> checkLocation(LocationFix fix, DateTime now) async {
@@ -316,6 +334,7 @@ class DemoBackend implements HrisBackend {
           AnnouncementComment(
             id: ++_lastCommentId,
             name: _name,
+            picture: _picture,
             body: body,
             sentAt: _clock(),
             isMine: true,

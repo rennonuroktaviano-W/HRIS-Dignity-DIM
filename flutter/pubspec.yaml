@@ -69,6 +69,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/avatars/
     - assets/fonts/OFL.txt
     - assets/fonts/BricolageGrotesque-OFL.txt
 

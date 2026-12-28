@@ -3,6 +3,7 @@ import type { ReviewStatus } from "@/types/admin";
 import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
+import { PICTURE } from "../pictures";
 import { toLocal } from "../time";
 import { type ListInput, listRequests } from "./requests";
 import { readDecision } from "./review";
@@ -53,6 +54,7 @@ export async function findResign(user: CurrentUser, id: number) {
     id: number;
     employee_id: number;
     name: string;
+    picture: string | null;
     number: string;
     position: string;
     division: string;
@@ -66,7 +68,7 @@ export async function findResign(user: CurrentUser, id: number) {
     reviewed_at: Date | null;
     reviewNote: string | null;
   }>(
-    `SELECT r.id, r.employee_id, e.name, e.employee_number AS number,
+    `SELECT r.id, r.employee_id, e.name, ${PICTURE}, e.employee_number AS number,
             e.position, e.division, e.joined_on AS joinedOn, e.is_active,
             r.last_day AS lastDay, r.reason, r.status, r.created_at,
             u.login_name AS reviewer, r.reviewed_at,
@@ -83,6 +85,7 @@ export async function findResign(user: CurrentUser, id: number) {
     employee: {
       id: row.employee_id,
       name: row.name,
+      picture: row.picture,
       number: row.number,
       position: row.position,
       division: row.division,

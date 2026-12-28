@@ -2,6 +2,7 @@ import "server-only";
 import type { VisitStatus } from "@/types/services";
 import type { CurrentUser } from "../auth";
 import { query } from "../db";
+import { PICTURE } from "../pictures";
 import { localDate, toLocal } from "../time";
 import { type ListInput, listRequests } from "./requests";
 
@@ -46,6 +47,7 @@ export async function findVisit(user: CurrentUser, id: number) {
   const [row] = await query<{
     employeeId: number;
     name: string;
+    picture: string | null;
     date: string;
     client: string;
     address: string;
@@ -55,7 +57,7 @@ export async function findVisit(user: CurrentUser, id: number) {
     created_at: Date;
     reported_at: Date | null;
   }>(
-    `SELECT v.employee_id AS employeeId, e.name, v.visit_on AS date,
+    `SELECT v.employee_id AS employeeId, e.name, ${PICTURE}, v.visit_on AS date,
             v.client_name AS client, v.address, v.purpose, v.status, v.result,
             v.created_at, v.reported_at
      FROM visits v JOIN employees e ON e.id = v.employee_id

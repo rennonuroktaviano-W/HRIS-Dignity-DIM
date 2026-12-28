@@ -3,6 +3,7 @@ import type { AnnouncementComment } from "@/types/admin";
 import { ApiError, text } from "./api";
 import type { CurrentUser } from "./auth";
 import { execute, query } from "./db";
+import { PICTURE } from "./pictures";
 import { toLocal } from "./time";
 
 const PAGE_SIZE = 30;
@@ -64,12 +65,13 @@ export async function commentPage(
       id: number;
       user_id: number;
       name: string;
+      picture: string | null;
       position: string | null;
       is_hr: number;
       body: string;
       created_at: Date;
     }>(
-      `SELECT c.id, c.user_id, COALESCE(e.name, u.login_name) AS name,
+      `SELECT c.id, c.user_id, COALESCE(e.name, u.login_name) AS name, ${PICTURE},
               e.position, ad.login_name IS NOT NULL AS is_hr,
               c.body, c.created_at
        FROM announcement_comments c
@@ -89,6 +91,7 @@ export async function commentPage(
       (row): AnnouncementComment => ({
         id: row.id,
         name: row.name,
+        picture: row.picture,
         position: row.position,
         isHr: Boolean(row.is_hr),
         isMine: row.user_id === user.userId,

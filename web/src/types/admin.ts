@@ -26,6 +26,7 @@ export type Option = { id: number; name: string };
 export type EmployeeDetail = {
   id: number;
   name: string;
+  picture: string | null;
   /** Kosong kalau karyawan belum punya akun. */
   loginName: string | null;
   number: string;
@@ -94,6 +95,7 @@ export type Announcement = {
 export type AnnouncementComment = {
   id: number;
   name: string;
+  picture: string | null;
   position: string | null;
   isHr: boolean;
   isMine: boolean;

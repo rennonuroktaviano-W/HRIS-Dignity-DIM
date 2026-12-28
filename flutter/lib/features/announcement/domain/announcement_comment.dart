@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 class AnnouncementComment {
   const AnnouncementComment({
     required this.id,
@@ -5,6 +7,7 @@ class AnnouncementComment {
     required this.body,
     required this.sentAt,
     this.position,
+    this.picture,
     this.isHr = false,
     this.isMine = false,
   });
@@ -12,6 +15,7 @@ class AnnouncementComment {
   final int id;
   final String name;
   final String? position;
+  final ImageProvider? picture;
   final bool isHr;
 
   /// Ditulis oleh pengguna aplikasi ini, jadi boleh dihapus.

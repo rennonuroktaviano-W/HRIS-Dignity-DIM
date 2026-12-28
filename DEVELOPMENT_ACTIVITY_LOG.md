@@ -1199,3 +1199,36 @@ Halaman terbuka dari benda yang diketuk dan menutup kembali ke tempat yang sama.
 
 **Commit terkait:**
 - Menambahkan animasi buka dan sentuh di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Foto profil karyawan
+
+**Ringkasan:**
+Karyawan bisa mengganti foto profil dengan avatar yang disediakan, foto dari galeri, atau kamera. Fotonya tampil juga di web admin.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Halaman Foto profil di aplikasi karyawan dengan 20 avatar.
+- [x] Unggah foto sendiri dan hapus foto profil.
+
+#### UI Update
+- [x] Foto profil tampil di beranda, kartu karyawan, komentar, serta daftar dan rincian di web admin.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- [x] API avatar dan foto profil. Foto hanya bisa dilihat karyawan dan HR perusahaan yang sama.
+- [x] Foto lama ikut terhapus saat diganti atau saat perusahaan dihapus.
+
+#### Database Update
+- [x] Kolom `picture` di `employees` lewat `014_foto_profil.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Aplikasi karyawan mengirim dan memuat foto profil lewat API.
+
+**Commit terkait:**
+- Menambahkan ganti foto profil karyawan

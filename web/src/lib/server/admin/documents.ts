@@ -7,6 +7,7 @@ import {
 import type { CurrentUser } from "../auth";
 import { query } from "../db";
 import { paginate, searchPattern } from "../list";
+import { PICTURE } from "../pictures";
 
 const REQUIRED = Object.keys(REQUIRED_DOCUMENTS) as RequiredDocument[];
 
@@ -27,10 +28,11 @@ export async function listCompanyDocuments(
   const rows = await query<{
     id: number;
     name: string;
+    picture: string | null;
     number: string;
     types: string | null;
   }>(
-    `SELECT e.id, e.name, e.employee_number AS number,
+    `SELECT e.id, e.name, ${PICTURE}, e.employee_number AS number,
             (SELECT GROUP_CONCAT(DISTINCT d.type) FROM employee_documents d
              WHERE d.employee_id = e.id) AS types
      FROM employees e ${where} ORDER BY e.name, e.id ${limit}`,

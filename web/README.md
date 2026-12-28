@@ -22,7 +22,7 @@ Salin `.env.example` menjadi `.env.local`.
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Koneksi MariaDB |
 | `DB_SSL` | `true` untuk koneksi terenkripsi, `verify` agar sertifikat ikut diperiksa |
 | `APP_ORIGINS` | Alamat aplikasi karyawan versi web yang boleh memakai API |
-| `UPLOAD_DIR` | Folder selfie dan lampiran, bawaannya `storage/uploads` |
+| `UPLOAD_DIR` | Folder selfie, foto profil, dan lampiran, bawaannya `storage/uploads` |
 
 Nilai `NEXT_PUBLIC_` terlihat di browser dan dibaca saat build. Jangan isi dengan rahasia.
 
@@ -59,6 +59,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 `database/012_dokumen_karyawan.sql` membuat tabel `employee_documents` untuk dokumen pribadi karyawan.
 
 `database/013_warna_perusahaan.sql` menambah kolom `theme` di `companies` untuk warna aplikasi setiap perusahaan.
+
+`database/014_foto_profil.sql` menambah kolom `picture` di `employees` untuk avatar atau foto profil.
 
 ### Memindahkan karyawan dari HRIS lama
 
@@ -132,6 +134,9 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | POST | `/auth/logout` | Keluar |
 | POST | `/auth/password` | Ubah password, perangkat lain ikut keluar |
 | GET | `/me` | Data karyawan, jadwal, dan jam server |
+| POST | `/me/avatar` | Pakai salah satu avatar di `public/avatars` |
+| POST, DELETE | `/me/photo` | Unggah foto profil, atau kembali ke gambar awal |
+| GET | `/photo/{id}` | Foto profil karyawan di perusahaan yang sama |
 | GET | `/company` | Profil dan logo perusahaan |
 | POST | `/attendance/location` | Cek jarak ke kantor |
 | GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |

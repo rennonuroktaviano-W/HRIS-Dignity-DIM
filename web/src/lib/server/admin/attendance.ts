@@ -4,6 +4,7 @@ import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { listHolidays } from "../holidays";
+import { PICTURE } from "../pictures";
 import { isDate, isWeekend, localDate, toLocal } from "../time";
 import { readDecision } from "./review";
 
@@ -15,6 +16,7 @@ export type DayStatus = (typeof DAY_STATUSES)[number];
 type DayRow = {
   id: number;
   name: string;
+  picture: string | null;
   position: string;
   attendance_id: number | null;
   status: "present" | "late" | null;
@@ -31,7 +33,7 @@ type DayRow = {
 
 // Dipakai oleh daftar harian dan daftar yang perlu diperiksa.
 const DAY_COLUMNS = `
-  e.id, e.name, e.position, a.id AS attendance_id, a.status, a.work_date,
+  e.id, e.name, ${PICTURE}, e.position, a.id AS attendance_id, a.status, a.work_date,
   i.id AS in_id, i.taken_at AS in_at, io.name AS in_place, o.taken_at AS out_at,
   COALESCE(i.outside_type, o.outside_type) AS outside_type,
   (COALESCE(i.review_status = 'pending', 0)
@@ -56,6 +58,7 @@ function toRow(user: CurrentUser, row: DayRow) {
   return {
     employeeId: row.id,
     name: row.name,
+    picture: row.picture,
     position: row.position,
     attendanceId: row.attendance_id,
     date: row.work_date,
@@ -156,12 +159,13 @@ export async function findAttendance(user: CurrentUser, id: number) {
     status: "present" | "late";
     employee_id: number;
     name: string;
+    picture: string | null;
     number: string;
     position: string;
     division: string;
   }>(
     `SELECT a.id, a.work_date, a.status, e.id AS employee_id, e.name,
-            e.employee_number AS number, e.position, e.division
+            ${PICTURE}, e.employee_number AS number, e.position, e.division
      FROM attendances a JOIN employees e ON e.id = a.employee_id
      WHERE a.id = ? AND e.company_id = ?`,
     [id, user.companyId],
@@ -208,6 +212,7 @@ export async function findAttendance(user: CurrentUser, id: number) {
     employee: {
       id: day.employee_id,
       name: day.name,
+      picture: day.picture,
       number: day.number,
       position: day.position,
       division: day.division,

@@ -1,0 +1,23 @@
+/** Avatar yang disediakan. Gambarnya di `public/avatars` dan aset Flutter. */
+export const AVATARS = [
+  "bima",
+  "sekar",
+  "raka",
+  "aisyah",
+  "gilang",
+  "laras",
+  "hasan",
+  "kirana",
+  "wira",
+  "nadia",
+  "kucing",
+  "beruang",
+  "panda",
+  "rubah",
+  "kelinci",
+  "katak",
+  "pinguin",
+  "koala",
+  "robot",
+  "astronot",
+] as const;

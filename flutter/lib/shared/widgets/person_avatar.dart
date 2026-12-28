@@ -2,28 +2,55 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
-/// Gambar wajah sederhana. Orang yang sama selalu mendapat gambar yang sama.
+/// Foto profil. Tanpa foto, wajahnya digambar dari nama, jadi orang yang sama
+/// selalu mendapat wajah yang sama.
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar({required this.name, this.size = 44, super.key});
+  const PersonAvatar({
+    required this.name,
+    this.picture,
+    this.size = 44,
+    super.key,
+  });
 
   final String name;
+  final ImageProvider? picture;
   final double size;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.34),
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: _FacePainter(
-          name.trim().toLowerCase().codeUnits.fold(
-            0,
-            (total, unit) => (total * 31 + unit) % 1000003,
-          ),
+  Widget build(BuildContext context) {
+    final face = CustomPaint(
+      size: Size.square(size),
+      painter: _FacePainter(
+        name.trim().toLowerCase().codeUnits.fold(
+          0,
+          (total, unit) => (total * 31 + unit) % 1000003,
         ),
       ),
-    ),
-  );
+    );
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.34),
+        child: switch (picture) {
+          final picture? => Image(
+            // Foto dari kamera jauh lebih besar dari yang ditampilkan.
+            image: ResizeImage(
+              picture,
+              width: (size * MediaQuery.devicePixelRatioOf(context) * 1.5)
+                  .round(),
+              policy: ResizeImagePolicy.fit,
+            ),
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            frameBuilder: (_, image, frame, _) => frame == null ? face : image,
+            errorBuilder: (_, _, _) => face,
+          ),
+          null => face,
+        },
+      ),
+    );
+  }
 }
 
 class _FacePainter extends CustomPainter {

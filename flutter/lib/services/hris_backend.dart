@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:flutter/widgets.dart';
+
 import '../core/theme/app_colors.dart';
 import '../features/announcement/domain/announcement.dart';
 import '../features/announcement/domain/announcement_comment.dart';
@@ -56,6 +60,14 @@ abstract interface class HrisBackend {
   Future<void> forget();
 
   Future<void> changePassword({required String current, required String next});
+
+  /// Memakai salah satu avatar bawaan. Hasilnya gambar yang baru.
+  Future<ImageProvider?> chooseAvatar(String name);
+
+  Future<ImageProvider?> uploadPicture(Uint8List photo);
+
+  /// Kembali ke wajah bawaan.
+  Future<void> removePicture();
 
   Future<LocationCheck> checkLocation(LocationFix fix, DateTime now);
 

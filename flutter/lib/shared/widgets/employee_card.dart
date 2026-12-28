@@ -17,6 +17,7 @@ class EmployeeCard extends StatefulWidget {
     required this.name,
     required this.caption,
     required this.heading,
+    this.picture,
     this.isBright = false,
     this.logo,
     this.turns = 0,
@@ -27,6 +28,7 @@ class EmployeeCard extends StatefulWidget {
   });
 
   final String name;
+  final ImageProvider? picture;
 
   /// Tulisan kecil di bawah nama.
   final String caption;
@@ -223,7 +225,11 @@ class _EmployeeCardState extends State<EmployeeCard>
             child: Row(
               spacing: 14,
               children: [
-                PersonAvatar(name: widget.name, size: 66),
+                PersonAvatar(
+                  name: widget.name,
+                  picture: widget.picture,
+                  size: 66,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

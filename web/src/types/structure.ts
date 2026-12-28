@@ -1,6 +1,7 @@
 export type OrgPerson = {
   id: number;
   name: string;
+  picture: string | null;
   position: string;
   divisionId: number | null;
   departmentId: number | null;

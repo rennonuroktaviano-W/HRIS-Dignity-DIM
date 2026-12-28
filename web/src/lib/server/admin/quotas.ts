@@ -3,6 +3,7 @@ import { ApiError, invalid } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { DEFAULT_QUOTA } from "../leave";
+import { PICTURE } from "../pictures";
 import { localDate } from "../time";
 
 const PAGE_SIZE = 20;
@@ -30,12 +31,13 @@ export async function listQuotas(
   const rows = await query<{
     id: number;
     name: string;
+    picture: string | null;
     position: string;
     quota: number | null;
     used: number;
     pending: number;
   }>(
-    `SELECT e.id, e.name, e.position, q.days AS quota,
+    `SELECT e.id, e.name, ${PICTURE}, e.position, q.days AS quota,
             COALESCE(SUM(IF(r.status = 'approved', r.days, 0)), 0) AS used,
             COALESCE(SUM(IF(r.status = 'pending', r.days, 0)), 0) AS pending
      FROM employees e
@@ -43,7 +45,7 @@ export async function listQuotas(
      LEFT JOIN leave_requests r ON r.employee_id = e.id
        AND r.type = 'annual' AND YEAR(r.start_on) = ?
      WHERE e.company_id = ? AND e.is_active AND e.name LIKE ?
-     GROUP BY e.id, e.name, e.position, q.days
+     GROUP BY e.id, e.name, e.picture, e.position, q.days
      ORDER BY e.name, e.id
      LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`,
     [filter.year, filter.year, user.companyId, pattern],

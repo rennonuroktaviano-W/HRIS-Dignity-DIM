@@ -4,6 +4,7 @@ import type { CurrentUser } from "../auth";
 import { execute, query, transaction } from "../db";
 import { paginate, searchPattern } from "../list";
 import { readPeriod } from "../periods";
+import { PICTURE } from "../pictures";
 import { removeUpload, saveDocument } from "../uploads";
 
 /** Karyawan aktif dengan slip gajinya di satu bulan. */
@@ -25,11 +26,13 @@ export async function listCompanyPayslips(
   const rows = await query<{
     employeeId: number;
     name: string;
+    picture: string | null;
     number: string;
     id: number | null;
     size: number | null;
   }>(
-    `SELECT e.id AS employeeId, e.name, e.employee_number AS number, p.id,
+    `SELECT e.id AS employeeId, e.name, ${PICTURE},
+            e.employee_number AS number, p.id,
             p.file_size AS size ${from}
      ORDER BY e.name, e.id ${limit}`,
     values,

@@ -25,7 +25,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Kamera dipakai untuk selfie saat absen.</string>
+	<string>Kamera dipakai untuk selfie saat absen dan foto profil.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Galeri dipakai untuk memilih foto profil dan lampiran.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Lokasi dipakai untuk memastikan tempat absen.</string>
 	<key>LSRequiresIPhoneOS</key>

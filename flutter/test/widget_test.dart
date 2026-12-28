@@ -8,6 +8,8 @@ import 'package:hris_dignity_dim/app/app.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/features/announcement/data/sample_announcements.dart';
 import 'package:hris_dignity_dim/services/device_problem.dart';
+import 'package:hris_dignity_dim/shared/models/avatars.dart';
+import 'package:hris_dignity_dim/shared/widgets/person_avatar.dart';
 
 import 'fake_devices.dart';
 
@@ -463,6 +465,31 @@ void main() {
     expect(find.text('November 2026'), findsOneWidget);
   });
 
+  testWidgets('foto profil diganti dengan avatar lalu dihapus', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    ImageProvider? shown() =>
+        tester.widget<PersonAvatar>(find.byType(PersonAvatar).first).picture;
+
+    await tapText(tester, 'Profil');
+    expect(shown(), isNull);
+    await tapText(tester, 'Ganti foto profil');
+    expect(find.text('Hapus foto profil'), findsNothing);
+
+    final panda = find.bySemanticsLabel('Avatar Panda');
+    await tester.ensureVisible(panda);
+    await tester.pumpAndSettle();
+    await tester.tap(panda);
+    await tester.pumpAndSettle();
+    expect(shown(), avatarImage('panda'));
+
+    await back(tester);
+    expect(shown(), avatarImage('panda'));
+    await tapText(tester, 'Ganti foto profil');
+    await tapText(tester, 'Hapus foto profil');
+    expect(shown(), isNull);
+  });
+
   testWidgets('dokumen bisa diunggah, ditambah, lalu dihapus', (tester) async {
     FileSelectorPlatform.instance = _FakePdfPicker();
     await open(tester);
@@ -584,6 +611,10 @@ void main() {
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Profil');
+      await tapText(tester, 'Ganti foto profil');
+      await tester.ensureVisible(find.bySemanticsLabel('Avatar Astronot'));
+      await tester.pumpAndSettle();
+      await back(tester);
       await tapText(tester, 'Ubah password');
       expect(tester.takeException(), isNull);
     });

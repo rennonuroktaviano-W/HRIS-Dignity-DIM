@@ -4,6 +4,7 @@ import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { leaveBalance } from "../leave";
+import { PICTURE } from "../pictures";
 import { toLocal } from "../time";
 import { readDecision } from "./review";
 
@@ -34,6 +35,7 @@ export async function listLeave(
   const rows = await query<{
     id: number;
     name: string;
+    picture: string | null;
     position: string;
     type: LeaveType;
     start: string;
@@ -42,7 +44,7 @@ export async function listLeave(
     status: LeaveStatus;
     has_photo: number;
   }>(
-    `SELECT r.id, e.name, e.position, r.type, r.start_on AS start,
+    `SELECT r.id, e.name, ${PICTURE}, e.position, r.type, r.start_on AS start,
             r.end_on AS end, r.days, r.status,
             r.attachment_path IS NOT NULL AS has_photo
      FROM leave_requests r JOIN employees e ON e.id = r.employee_id
@@ -73,6 +75,7 @@ export async function findLeave(user: CurrentUser, id: number) {
     id: number;
     employee_id: number;
     name: string;
+    picture: string | null;
     number: string;
     position: string;
     type: LeaveType;
@@ -87,7 +90,7 @@ export async function findLeave(user: CurrentUser, id: number) {
     reviewed_at: Date | null;
     review_note: string | null;
   }>(
-    `SELECT r.id, r.employee_id, e.name, e.employee_number AS number,
+    `SELECT r.id, r.employee_id, e.name, ${PICTURE}, e.employee_number AS number,
             e.position, r.type, r.start_on AS start, r.end_on AS end, r.days,
             r.reason, r.status, r.attachment_path, r.created_at,
             u.login_name AS reviewer, r.reviewed_at, r.review_note
@@ -113,6 +116,7 @@ export async function findLeave(user: CurrentUser, id: number) {
     employee: {
       id: row.employee_id,
       name: row.name,
+      picture: row.picture,
       number: row.number,
       position: row.position,
     },

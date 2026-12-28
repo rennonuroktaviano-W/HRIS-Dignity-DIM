@@ -11,6 +11,7 @@ import { ApiError, invalid, number, text } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query, transaction } from "../db";
 import { NO_DIVISION } from "../org-names.mjs";
+import { PICTURE } from "../pictures";
 import { parseId, readId } from "./id";
 
 const MAX_PEOPLE = 500;
@@ -21,7 +22,7 @@ export async function listStructure(user: CurrentUser): Promise<OrgData> {
   const company = [user.companyId];
   const [people, departments, divisions, positions] = await Promise.all([
     query<OrgPerson>(
-      `SELECT e.id, e.name, e.position, d.id AS divisionId,
+      `SELECT e.id, e.name, ${PICTURE}, e.position, d.id AS divisionId,
               e.department_id AS departmentId, p.board_level AS boardLevel,
               e.manager_id AS managerId
        FROM employees e

@@ -6,6 +6,7 @@ import { execute, isDuplicate, query } from "../db";
 import { paginate, searchPattern } from "../list";
 import { performanceScore } from "../performance";
 import { addPeriods, readPeriod } from "../periods";
+import { PICTURE } from "../pictures";
 
 const MAX_VALUE = 1_000_000_000_000;
 const MAX_TARGETS = 20;
@@ -26,16 +27,17 @@ export async function listPerformance(
   const rows = await query<{
     id: number;
     name: string;
+    picture: string | null;
     position: string;
     targets: number;
     score: number | null;
   }>(
-    `SELECT e.id, e.name, e.position, COUNT(t.id) AS targets,
+    `SELECT e.id, e.name, ${PICTURE}, e.position, COUNT(t.id) AS targets,
             ROUND(AVG(LEAST(1, t.actual / t.target)) * 100) AS score
      FROM employees e
      LEFT JOIN performance_targets t ON t.employee_id = e.id AND t.period = ?
      WHERE e.company_id = ? AND e.is_active AND e.name LIKE ?
-     GROUP BY e.id, e.name, e.position
+     GROUP BY e.id, e.name, e.picture, e.position
      ORDER BY e.name, e.id ${limit}`,
     [input.period, ...values],
   );

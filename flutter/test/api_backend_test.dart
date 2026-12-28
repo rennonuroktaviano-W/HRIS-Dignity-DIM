@@ -16,6 +16,7 @@ import 'package:hris_dignity_dim/features/visit/domain/visit.dart';
 import 'package:hris_dignity_dim/services/api_backend.dart';
 import 'package:hris_dignity_dim/services/api_client.dart';
 import 'package:hris_dignity_dim/services/token_store.dart';
+import 'package:hris_dignity_dim/shared/models/avatars.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -140,6 +141,10 @@ void main() {
           final body = switch (request.url.path) {
             '/auth/login' => {'token': 'abc', ..._profile},
             '/me' => _profile,
+            '/me/avatar' => {'picture': 'avatar/panda'},
+            '/me/photo' => {
+              'picture': isPost ? 'photo/5?v=1a2b3c4d' : null,
+            },
             '/attendance' => isPost ? _records : {'records': <Object>[]},
             '/leave' => {
               'balances': [
@@ -263,6 +268,25 @@ void main() {
       ),
     ),
   );
+
+  test('foto profil diganti dan dihapus', () async {
+    final state = buildState();
+    await state.signIn(companyCode: 'DIM01', name: 'Budi', password: 'x');
+    expect(state.employee.picture, isNull);
+
+    await state.chooseAvatar('panda');
+    expect(state.employee.picture, avatarImage('panda'));
+
+    await state.uploadPicture(base64Decode(_pixel));
+    expect(requests.last.headers['content-type'], contains('multipart'));
+    final photo = state.employee.picture! as NetworkImage;
+    expect(photo.url, 'https://api.test/photo/5?v=1a2b3c4d');
+    expect(photo.headers, {'Authorization': 'Bearer abc'});
+
+    await state.removePicture();
+    expect(requests.last.method, 'DELETE');
+    expect(state.employee.picture, isNull);
+  });
 
   test('login menyimpan token dan memakai jam serta jadwal server', () async {
     final state = buildState();

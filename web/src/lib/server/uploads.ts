@@ -36,7 +36,7 @@ const root = () =>
 /** Menyimpan foto dan mengembalikan lokasi relatifnya untuk database. */
 export async function saveUpload(
   file: File,
-  folder: "selfie" | "lampiran" | "logo" | "kuitansi",
+  folder: "selfie" | "lampiran" | "logo" | "kuitansi" | "profil",
 ): Promise<string> {
   if (file.size === 0 || file.size > MAX_PHOTO_MB * 1024 * 1024) {
     throw invalid(`Ukuran foto paling besar ${MAX_PHOTO_MB} MB.`, "file_size");

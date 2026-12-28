@@ -13,6 +13,7 @@ import '../../../shared/widgets/employee_card.dart';
 import '../../auth/presentation/login_page.dart';
 import '../../company/presentation/company_page.dart';
 import 'change_password_page.dart';
+import 'picture_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -42,6 +43,7 @@ class _ProfilePageState extends State<ProfilePage> {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: EmployeeCard(
               name: employee.name,
+              picture: employee.picture,
               caption: employee.position,
               heading: state.company?.name ?? employee.companyCode,
               logo: state.company?.logo,
@@ -67,6 +69,17 @@ class _ProfilePageState extends State<ProfilePage> {
           'Ketuk kartu untuk membaliknya',
           textAlign: TextAlign.center,
           style: AppText.caption,
+        ),
+        TileGroup(
+          children: [
+            AppTile(
+              icon: Icons.add_a_photo_outlined,
+              title: 'Ganti foto profil',
+              subtitle: 'Pilih avatar atau foto dari galeri',
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _push(const PicturePage()),
+            ),
+          ],
         ),
         TileGroup(
           children: [

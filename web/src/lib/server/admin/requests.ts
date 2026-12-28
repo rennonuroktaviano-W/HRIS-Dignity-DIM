@@ -2,6 +2,7 @@ import "server-only";
 import type { CurrentUser } from "../auth";
 import { query } from "../db";
 import { paginate, searchPattern } from "../list";
+import { PICTURE } from "../pictures";
 
 export type ListInput = { search: string; filter: unknown; page: number };
 
@@ -48,8 +49,8 @@ export async function listRequests<F extends string, Row>(
   );
   const filter = names.find((name) => name === input.filter) ?? null;
   const { page, pages, limit } = paginate(totals[filter ?? "all"], input.page);
-  const rows = await query<Row>(
-    `SELECT r.id, e.name, e.position, ${source.columns} ${from}
+  const rows = await query<Row & { picture: string | null }>(
+    `SELECT r.id, e.name, ${PICTURE}, e.position, ${source.columns} ${from}
        ${filter ? `AND (${source.filters[filter]})` : ""}
      ORDER BY ${source.order} ${limit}`,
     values,

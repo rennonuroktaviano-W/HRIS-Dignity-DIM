@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { ApiError } from "./api";
 import { execute, query } from "./db";
 import { hashPassword, verifyPassword } from "./password.mjs";
+import { PICTURE } from "./pictures";
 import { toLocal } from "./time";
 import type { ThemeName } from "@/utils/themes";
 
@@ -269,6 +270,7 @@ export async function changePassword(
 export async function profile(user: CurrentUser) {
   const [row] = await query<{
     name: string;
+    picture: string | null;
     employee_number: string;
     position: string;
     division: string;
@@ -277,7 +279,8 @@ export async function profile(user: CurrentUser) {
     theme: ThemeName;
     manager: string | null;
   }>(
-    `SELECT e.name, e.employee_number, e.position, e.division, e.joined_on,
+    `SELECT e.name, ${PICTURE}, e.employee_number, e.position, e.division,
+            e.joined_on,
             c.code, c.theme, m.name AS manager
      FROM employees e
      JOIN companies c ON c.id = e.company_id
@@ -294,6 +297,7 @@ export async function profile(user: CurrentUser) {
     theme: row.theme,
     employee: {
       name: row.name,
+      picture: row.picture,
       companyCode: row.code,
       employeeNumber: row.employee_number,
       position: row.position,

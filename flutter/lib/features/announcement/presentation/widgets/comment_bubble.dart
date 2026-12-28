@@ -109,7 +109,11 @@ class CommentBubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 10,
               children: [
-                PersonAvatar(name: comment.name, size: 40),
+                PersonAvatar(
+                  name: comment.name,
+                  picture: comment.picture,
+                  size: 40,
+                ),
                 Expanded(child: column),
               ],
             ),

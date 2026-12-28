@@ -3,6 +3,7 @@ import type { TicketCategory, TicketStatus } from "@/types/services";
 import { ApiError, text } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
+import { PICTURE } from "../pictures";
 import { replyTicket, ticketMessages } from "../tickets";
 import { toLocal } from "../time";
 import { type ListInput, listRequests } from "./requests";
@@ -44,11 +45,12 @@ export async function findTicket(user: CurrentUser, id: number) {
     id: number;
     employeeId: number;
     name: string;
+    picture: string | null;
     category: TicketCategory;
     subject: string;
     status: TicketStatus;
   }>(
-    `SELECT t.id, t.employee_id AS employeeId, e.name, t.category, t.subject,
+    `SELECT t.id, t.employee_id AS employeeId, e.name, ${PICTURE}, t.category, t.subject,
             t.status
      FROM tickets t JOIN employees e ON e.id = t.employee_id
      WHERE t.id = ? AND e.company_id = ?`,

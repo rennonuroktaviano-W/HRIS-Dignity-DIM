@@ -4,6 +4,7 @@ import type { MedicalType } from "@/types/services";
 import { ApiError, invalid, number } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
+import { PICTURE } from "../pictures";
 import { toLocal } from "../time";
 import { type ListInput, listRequests } from "./requests";
 import { readDecision } from "./review";
@@ -41,6 +42,7 @@ export async function findClaim(user: CurrentUser, id: number) {
     id: number;
     employeeId: number;
     name: string;
+    picture: string | null;
     number: string;
     position: string;
     type: MedicalType;
@@ -54,7 +56,7 @@ export async function findClaim(user: CurrentUser, id: number) {
     reviewed_at: Date | null;
     reviewNote: string | null;
   }>(
-    `SELECT m.id, m.employee_id AS employeeId, e.name,
+    `SELECT m.id, m.employee_id AS employeeId, e.name, ${PICTURE},
             e.employee_number AS number, e.position, m.type,
             m.treated_on AS treatedOn, m.amount, m.description, m.status,
             m.approved_amount AS approvedAmount, m.created_at,

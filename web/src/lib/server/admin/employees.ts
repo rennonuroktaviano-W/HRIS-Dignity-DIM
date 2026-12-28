@@ -6,6 +6,7 @@ import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query, transaction } from "../db";
 import { leaveBalance } from "../leave";
 import { hashPassword, newPassword } from "../password.mjs";
+import { PICTURE } from "../pictures";
 import { isDate, localDate } from "../time";
 import { registerNames } from "../org-names.mjs";
 import { parseId } from "./id";
@@ -40,6 +41,7 @@ export async function listEmployees(
   const rows = await query<{
     id: number;
     name: string;
+    picture: string | null;
     number: string;
     position: string;
     office: string | null;
@@ -47,7 +49,7 @@ export async function listEmployees(
     is_active: number;
     is_hr: number;
   }>(
-    `SELECT e.id, e.name, e.employee_number AS number, e.position,
+    `SELECT e.id, e.name, ${PICTURE}, e.employee_number AS number, e.position,
             o.name AS office, e.can_work_outside, e.is_active,
             ad.login_name IS NOT NULL AS is_hr
      FROM employees e
@@ -69,6 +71,7 @@ export async function listEmployees(
     employees: rows.map((row) => ({
       id: row.id,
       name: row.name,
+      picture: row.picture,
       number: row.number,
       position: row.position,
       office: row.office,
@@ -90,7 +93,7 @@ export async function findEmployee(
       is_hr: number;
     }
   >(
-    `SELECT e.id, e.name, u.login_name AS loginName,
+    `SELECT e.id, e.name, ${PICTURE}, u.login_name AS loginName,
             e.employee_number AS number, e.position, e.division,
             dp.name AS department, e.joined_on AS joinedOn, e.office_id AS officeId, o.name AS office,
             e.manager_id AS managerId, m.name AS manager, c.code AS companyCode,

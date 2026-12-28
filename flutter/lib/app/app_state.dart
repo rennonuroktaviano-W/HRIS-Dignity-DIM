@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
@@ -51,6 +52,7 @@ class AppState extends ChangeNotifier {
   /// Warna perusahaan yang sedang dipakai aplikasi.
   final brand = ValueNotifier(BrandTheme.daun);
 
+  Session? _session;
   Employee? _employee;
   Employee get employee => _employee!;
 
@@ -125,6 +127,7 @@ class AppState extends ChangeNotifier {
   Future<void> _start(Session session) async {
     _clockOffset = session.now.difference(_clock());
     _schedule = session.schedule;
+    _session = session;
     _employee = session.employee;
     brand.value = AppColors.brand = session.brand;
     _company = null;
@@ -157,11 +160,11 @@ class AppState extends ChangeNotifier {
 
   /// Logo dan kontak hanya pelengkap, jadi tidak menahan halaman lain.
   Future<void> _loadCompany() async {
-    final employee = _employee;
+    final session = _session;
     try {
       final company = await _backend.company();
       // Pengguna bisa saja sudah berganti akun saat jawabannya datang.
-      if (employee != _employee) return;
+      if (session != _session) return;
       _company = company;
       notifyListeners();
     } on ApiException {
@@ -304,6 +307,24 @@ class AppState extends ChangeNotifier {
     required String current,
     required String next,
   }) => _guard(() => _backend.changePassword(current: current, next: next));
+
+  Future<void> chooseAvatar(String name) =>
+      _changePicture(() => _backend.chooseAvatar(name));
+
+  Future<void> uploadPicture(Uint8List photo) =>
+      _changePicture(() => _backend.uploadPicture(photo));
+
+  Future<void> removePicture() => _changePicture(() async {
+    await _backend.removePicture();
+    return null;
+  });
+
+  Future<void> _changePicture(Future<ImageProvider?> Function() request) =>
+      _guard(() async {
+        final picture = await request();
+        _employee = employee.withPicture(picture);
+        notifyListeners();
+      });
 
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {

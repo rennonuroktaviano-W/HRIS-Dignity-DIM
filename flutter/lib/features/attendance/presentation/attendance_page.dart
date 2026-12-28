@@ -95,6 +95,7 @@ class _AttendancePageState extends State<AttendancePage> {
             onTap: widget.onOpenProfile,
             child: PersonAvatar(
               name: state.employee.name,
+              picture: state.employee.picture,
               size: 50,
             ),
           ),

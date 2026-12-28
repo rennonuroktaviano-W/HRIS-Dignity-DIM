@@ -26,6 +26,8 @@ export function handle<C = unknown>(handler: Handler<C>) {
     const headers = { "Cache-Control": "no-store" };
     try {
       const result = await handler(request, context);
+      // Misalnya foto, yang sudah berupa jawaban jadi.
+      if (result instanceof Response) return result;
       return result === undefined
         ? new Response(null, { status: 204, headers })
         : Response.json(result, { headers });

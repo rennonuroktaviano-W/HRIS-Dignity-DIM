@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/widgets.dart';
 
 import '../core/theme/app_colors.dart';
 import '../features/announcement/domain/announcement.dart';
@@ -8,6 +11,7 @@ import '../features/attendance/domain/attendance_proof.dart';
 import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/resign/domain/resign_request.dart';
+import '../shared/models/avatars.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
@@ -116,6 +120,31 @@ class ApiBackend implements HrisBackend {
     'auth/password',
     body: {'current': current, 'next': next},
   );
+
+  @override
+  Future<ImageProvider?> chooseAvatar(String name) async => _picture(
+    await _api.request('POST', 'me/avatar', body: {'avatar': name}) as Json,
+  );
+
+  @override
+  Future<ImageProvider?> uploadPicture(Uint8List photo) async => _picture(
+    await _api.upload('me/photo', fields: {}, files: {'photo': photo}) as Json,
+  );
+
+  @override
+  Future<void> removePicture() => _api.request('DELETE', 'me/photo');
+
+  /// Isinya `avatar/nama` atau `photo/id?v=versi`.
+  ImageProvider? _picture(Json json) => switch (json['picture']) {
+    final String path when path.startsWith('avatar/') => avatarImage(
+      path.substring('avatar/'.length),
+    ),
+    final String path => NetworkImage(
+      _api.resolve(path).toString(),
+      headers: {'Authorization': 'Bearer ${_api.token}'},
+    ),
+    _ => null,
+  };
 
   @override
   Future<LocationCheck> checkLocation(LocationFix fix, DateTime now) async {
@@ -296,6 +325,7 @@ class ApiBackend implements HrisBackend {
             id: json['id']! as int,
             name: json['name']! as String,
             position: json['position'] as String?,
+            picture: _picture(json),
             isHr: json['isHr']! as bool,
             isMine: json['isMine']! as bool,
             body: json['body']! as String,
@@ -323,6 +353,7 @@ class ApiBackend implements HrisBackend {
         manager: employee['manager'] as String?,
         joinedAt: jsonOptionalTime(employee['joinedOn']),
         canWorkOutside: employee['canWorkOutside']! as bool,
+        picture: _picture(employee),
       ),
     );
   }
