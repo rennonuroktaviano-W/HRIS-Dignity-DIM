@@ -11,6 +11,7 @@ const PATHS = {
   calendar: "M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M8 3v4M16 3v4",
   megaphone: "M4 10v4h3l9 5V5l-9 5zM19 9.5a4 4 0 0 1 0 5M7 14l1 6h3l-1-4",
   download: "M12 4v11M7 11l5 5 5-5M5 20h14",
+  erase: "M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM12 9.5l5 5M17 9.5l-5 5",
   back: "M15 5l-7 7 7 7",
   exit: "M14 4H6v16h8M10 12h11M17 8l4 4-4 4",
 } as const;

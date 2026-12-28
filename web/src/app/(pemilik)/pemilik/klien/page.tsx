@@ -10,7 +10,7 @@ import { buttons, panel } from "@/components/ui/styles";
 import { listClients } from "@/lib/server/owner/clients";
 import { requireOwner } from "@/lib/server/owner/session";
 
-export const metadata: Metadata = { title: "Klien" };
+export const metadata: Metadata = { title: "Perusahaan" };
 
 export default async function ClientsPage({
   searchParams,
@@ -23,7 +23,7 @@ export default async function ClientsPage({
   return (
     <>
       <PageHeader
-        title="Klien"
+        title="Perusahaan"
         description={
           search
             ? `${result.total} hasil untuk "${search}"`
@@ -32,7 +32,7 @@ export default async function ClientsPage({
       >
         <Link href="/pemilik/klien/tambah" className={buttons.primary}>
           <Icon name="plus" size={20} />
-          Tambah klien
+          Buat perusahaan
         </Link>
       </PageHeader>
       <section className={panel}>
@@ -46,7 +46,7 @@ export default async function ClientsPage({
           <ClientTable clients={result.clients} />
         ) : (
           <p className="px-4 py-10 text-center text-muted">
-            {search ? "Tidak ada klien yang cocok." : "Belum ada klien."}
+            {search ? "Tidak ada perusahaan yang cocok." : "Belum ada perusahaan."}
           </p>
         )}
         <Pagination

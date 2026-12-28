@@ -47,6 +47,7 @@ export const config = {
     "/pengumuman/:path*",
     "/kantor/:path*",
     "/pemilik/klien/:path*",
+    "/pemilik/hr/:path*",
     "/pemilik/pin",
   ],
 };

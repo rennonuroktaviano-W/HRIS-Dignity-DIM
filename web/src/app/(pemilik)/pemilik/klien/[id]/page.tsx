@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ClientActiveButton,
-  ResetHrButton,
-} from "@/components/clients/client-actions";
+import { ClientActiveButton } from "@/components/clients/client-active-button";
+import { DeleteClientButton } from "@/components/clients/delete-client-button";
+import { HrList } from "@/components/clients/hr-list";
 import { TIMEZONE_LABELS } from "@/components/clients/timezones";
 import { Facts } from "@/components/ui/facts";
-import { FreshOnReturn } from "@/components/ui/fresh-on-return";
+import { Icon } from "@/components/ui/icon";
 import { IdCard } from "@/components/ui/id-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
@@ -17,7 +16,7 @@ import { findClient } from "@/lib/server/owner/clients";
 import { requireOwner } from "@/lib/server/owner/session";
 import { dateTime, longDate } from "@/utils/format";
 
-export const metadata: Metadata = { title: "Detail klien" };
+export const metadata: Metadata = { title: "Detail perusahaan" };
 
 export default async function ClientPage({
   params,
@@ -63,50 +62,57 @@ export default async function ClientPage({
         </section>
         <div className="grid gap-4">
           <section className={panel}>
-            <h2 className="text-[19px] font-bold">Akun HR</h2>
-            {client.hr.length === 0 && (
-              <p className="mt-2 text-muted">Klien ini belum punya akun HR.</p>
-            )}
-            <ul className="mt-3 grid gap-3">
-              {client.hr.map((account) => (
-                <li
-                  key={account.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-canvas px-4 py-3"
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[19px] font-bold">Akun HR</h2>
+              {client.isActive && (
+                <Link
+                  href={`/pemilik/hr/tambah?klien=${client.id}`}
+                  className={client.hr.length ? buttons.soft : buttons.primary}
                 >
-                  <p className="min-w-0 flex-1 basis-44">
-                    <b className="block wrap-break-word">{account.name}</b>
-                    <span className="text-[13px] text-muted">
-                      {account.lastLoginAt
-                        ? `Terakhir masuk ${dateTime(account.lastLoginAt)}`
-                        : "Belum pernah masuk"}
-                    </span>
-                  </p>
-                  {account.isActive ? (
-                    <FreshOnReturn>
-                      <ResetHrButton id={account.id} name={account.name} />
-                    </FreshOnReturn>
-                  ) : (
-                    <Tag tone="neutral">Nonaktif</Tag>
-                  )}
-                </li>
-              ))}
-            </ul>
+                  <Icon name="plus" size={20} />
+                  Buat akun HR
+                </Link>
+              )}
+            </div>
+            {client.hr.length > 0 ? (
+              <HrList accounts={client.hr} />
+            ) : (
+              <p className="text-muted">
+                Perusahaan ini belum punya akun HR, jadi belum bisa dipakai.
+              </p>
+            )}
           </section>
           <section
             className={`${panel} flex flex-wrap items-center justify-between gap-4`}
           >
             <div className="min-w-0 flex-1 basis-52">
               <h2 className="text-[19px] font-bold">
-                {client.isActive ? "Berhenti berlangganan" : "Klien dinonaktifkan"}
+                {client.isActive ? "Berhenti berlangganan" : "Perusahaan dinonaktifkan"}
               </h2>
               <p className="mt-0.5 text-[15px] text-muted">
-                Semua data klien tetap tersimpan.
+                Semua datanya tetap tersimpan.
               </p>
             </div>
             <ClientActiveButton
               id={client.id}
               name={client.name}
               isActive={client.isActive}
+            />
+          </section>
+          <section
+            className={`${panel} flex flex-wrap items-center justify-between gap-4`}
+          >
+            <div className="min-w-0 flex-1 basis-52">
+              <h2 className="text-[19px] font-bold">Hapus perusahaan</h2>
+              <p className="mt-0.5 text-[15px] text-muted">
+                Semua datanya hilang dan tidak bisa dikembalikan.
+              </p>
+            </div>
+            <DeleteClientButton
+              id={client.id}
+              name={client.name}
+              code={client.code}
+              employees={client.employees}
             />
           </section>
         </div>

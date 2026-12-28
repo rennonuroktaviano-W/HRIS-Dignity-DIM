@@ -12,9 +12,15 @@ export default function OwnerLayout({ children }: LayoutProps<"/">) {
           items={[
             {
               href: "/pemilik/klien",
-              label: "Klien",
-              short: "Klien",
+              label: "Perusahaan",
+              short: "Perusahaan",
               icon: "briefcase",
+            },
+            {
+              href: "/pemilik/hr",
+              label: "Akun HR",
+              short: "Akun HR",
+              icon: "user",
             },
             {
               href: "/pemilik/pin",

@@ -77,8 +77,10 @@ Masuk di `/pemilik` memakai PIN 4 angka. Sesinya terpisah dari HR dan berlaku 12
 | Alamat | Fungsi |
 | --- | --- |
 | `/pemilik/klien` | Daftar dan pencarian perusahaan klien |
-| `/pemilik/klien/tambah` | Tambah klien beserta akun HR pertamanya |
-| `/pemilik/klien/{id}` | Detail, reset password HR, nonaktifkan klien |
+| `/pemilik/klien/tambah` | Buat perusahaan klien |
+| `/pemilik/klien/{id}` | Detail, reset password HR, nonaktifkan atau hapus permanen |
+| `/pemilik/hr` | Daftar akun HR semua perusahaan dan reset password |
+| `/pemilik/hr/tambah` | Buat akun HR untuk satu perusahaan |
 | `/pemilik/pin` | Ubah PIN |
 
 PIN 4 angka hanya punya 10.000 kemungkinan. Ganti PIN awal dan batasi akses ke `/pemilik` sebelum web dibuka ke internet.

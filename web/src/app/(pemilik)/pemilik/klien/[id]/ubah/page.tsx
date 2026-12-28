@@ -7,7 +7,7 @@ import { parseId } from "@/lib/server/admin/id";
 import { findClient } from "@/lib/server/owner/clients";
 import { requireOwner } from "@/lib/server/owner/session";
 
-export const metadata: Metadata = { title: "Ubah klien" };
+export const metadata: Metadata = { title: "Ubah perusahaan" };
 
 export default async function EditClientPage({
   params,
@@ -19,7 +19,7 @@ export default async function EditClientPage({
   const { name, code, workStart, workEnd } = client;
   return (
     <>
-      <PageHeader title="Ubah klien" backHref={`/pemilik/klien/${client.id}`} />
+      <PageHeader title="Ubah perusahaan" backHref={`/pemilik/klien/${client.id}`} />
       <FreshOnReturn>
         <ClientForm client={{ id: client.id, name, code, workStart, workEnd }} />
       </FreshOnReturn>

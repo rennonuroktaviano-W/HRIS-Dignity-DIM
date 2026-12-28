@@ -527,3 +527,34 @@
 
 **Commit terkait:**
 - Menambahkan halaman pemilik untuk mengelola klien
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Halaman pemilik Dignity
+
+**Ringkasan:** Login pemilik memakai tombol PIN, dan pengelolaan perusahaan dipisah dari akun HR.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Layar PIN dengan tombol angka, bisa juga diketik lewat keyboard.
+- [x] Menu Akun HR untuk membuat akun, mencari, dan reset password HR semua perusahaan.
+- [x] Hapus perusahaan secara permanen setelah mengetik kode perusahaannya.
+
+#### UI Update
+- [x] Mengganti menu Klien menjadi Perusahaan dan memisahkan formulir akun HR.
+
+#### Logic Update
+- [x] Mengirim PIN otomatis setelah angka keempat.
+
+#### Backend Update
+- [x] Menghapus karyawan, akun, absen, cuti, pengumuman, dan foto bersama perusahaannya.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji pembuatan sampai penghapusan perusahaan di database percobaan, data perusahaan lain tetap utuh.
+
+**Commit terkait:**
+- Menambahkan tombol PIN, menu akun HR, dan hapus perusahaan

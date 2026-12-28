@@ -1,15 +1,12 @@
 import "server-only";
 import type { PoolConnection } from "mysql2/promise";
-import type { Client, NewLogin } from "@/types/admin";
-import { replacePassword } from "../admin/employees";
+import type { Client } from "@/types/admin";
 import { ApiError, choice, invalid, text } from "../api";
 import { execute, isDuplicate, query, transaction } from "../db";
-import { hashPassword, newPassword } from "../password.mjs";
 import { toLocal } from "../time";
-
-const PAGE_SIZE = 20;
-/** Zona waktu yang dipakai di halaman pemilik. */
-const OWNER_TIMEZONE = "Asia/Jakarta";
+import { removeUpload } from "../uploads";
+import { paginate, searchPattern } from "./list";
+import { OWNER_TIMEZONE } from "./timezone";
 
 export const TIMEZONES = [
   "Asia/Jakarta",
@@ -17,19 +14,18 @@ export const TIMEZONES = [
   "Asia/Jayapura",
 ] as const;
 
-const notFound = () => new ApiError(404, "not_found", "Klien tidak ditemukan.");
+const notFound = () => new ApiError(404, "not_found", "Perusahaan tidak ditemukan.");
 
 const local = (date: Date | null) => date && toLocal(date, OWNER_TIMEZONE);
 
 export async function listClients(search: string, pageInput: number) {
-  const pattern = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
+  const pattern = searchPattern(search);
   const [counts] = await query<{ total: number; active: number | null }>(
     `SELECT COUNT(*) AS total, SUM(is_active) AS active FROM companies
      WHERE name LIKE ? OR code LIKE ?`,
     [pattern, pattern],
   );
-  const pages = Math.max(1, Math.ceil(counts.total / PAGE_SIZE));
-  const page = Math.min(Math.max(1, Math.trunc(pageInput) || 1), pages);
+  const { page, pages, limit } = paginate(counts.total, pageInput);
   const rows = await query<{
     id: number;
     name: string;
@@ -45,7 +41,7 @@ export async function listClients(search: string, pageInput: number) {
              FROM admins a WHERE a.company_id = c.id) AS hr
      FROM companies c WHERE c.name LIKE ? OR c.code LIKE ?
      ORDER BY c.is_active DESC, c.name, c.id
-     LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`,
+     ${limit}`,
     [pattern, pattern],
   );
   return {
@@ -158,48 +154,18 @@ function explainDuplicate(error: unknown): never {
   throw isDuplicate(error) ? codeTaken() : error;
 }
 
-/** Membuat perusahaan beserta akun HR pertamanya. */
-export async function createClient(
-  form: FormData,
-): Promise<NewLogin & { clientId: number }> {
+export async function createClient(form: FormData): Promise<number> {
   const client = readClient(form);
   const timezone = choice(form.get("timezone"), TIMEZONES, "Pilih zona waktu");
-  const hrName = text(form.get("hrName"), "Isi nama HR", 150);
-  const hrNumber = text(form.get("hrNumber"), "Isi NIK HR", 30);
-  const password = newPassword();
-  const passwordHash = await hashPassword(password);
   return transaction(async (db) => {
     await checkCode(client.code, 0, db);
-    const company = await execute(
+    const { insertId } = await execute(
       `INSERT INTO companies (code, name, timezone, work_start, work_end)
        VALUES (?, ?, ?, ?, ?)`,
       [client.code, client.name, timezone, client.workStart, client.workEnd],
       db,
     );
-    const employee = await execute(
-      `INSERT INTO employees (company_id, employee_number, name, position,
-         division) VALUES (?, ?, ?, 'HR', 'HR')`,
-      [company.insertId, hrNumber, hrName],
-      db,
-    );
-    await execute(
-      `INSERT INTO users (company_id, employee_id, login_name, password_hash)
-       VALUES (?, ?, ?, ?)`,
-      [company.insertId, employee.insertId, hrName, passwordHash],
-      db,
-    );
-    await execute(
-      "INSERT INTO admins (company_id, login_name) VALUES (?, ?)",
-      [company.insertId, hrName],
-      db,
-    );
-    return {
-      clientId: company.insertId,
-      employeeId: employee.insertId,
-      companyCode: client.code,
-      name: hrName,
-      password,
-    };
+    return insertId;
   }).catch(explainDuplicate);
 }
 
@@ -247,30 +213,60 @@ export async function setClientActive(id: number, isActive: boolean) {
   });
 }
 
-/** Password baru untuk akun HR klien. Akun karyawan diurus HR-nya sendiri. */
-export async function resetHrPassword(userId: number): Promise<NewLogin> {
-  const password = newPassword();
-  const passwordHash = await hashPassword(password);
-  return transaction(async (db) => {
-    const [account] = await query<{
-      name: string;
-      employeeId: number;
-      companyCode: string;
-    }>(
-      `SELECT u.login_name AS name, u.employee_id AS employeeId,
-              c.code AS companyCode
-       FROM users u
-       JOIN admins a
-         ON a.company_id = u.company_id AND a.login_name = u.login_name
-       JOIN companies c ON c.id = u.company_id
-       WHERE u.id = ? AND u.is_active`,
-      [userId],
+// Urutannya mengikuti hubungan antartabel. Sesi, akses HR, dan catatan baca
+// pengumuman ikut terhapus bersama akunnya.
+const DELETE_STEPS = [
+  `DELETE l FROM attendance_logs l
+   JOIN attendances a ON a.id = l.attendance_id
+   JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?`,
+  `DELETE a FROM attendances a
+   JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?`,
+  `DELETE r FROM leave_requests r
+   JOIN employees e ON e.id = r.employee_id WHERE e.company_id = ?`,
+  `DELETE q FROM leave_quotas q
+   JOIN employees e ON e.id = q.employee_id WHERE e.company_id = ?`,
+  "DELETE FROM announcements WHERE company_id = ?",
+  "DELETE FROM holidays WHERE company_id = ?",
+  "DELETE FROM users WHERE company_id = ?",
+  "UPDATE employees SET manager_id = NULL WHERE company_id = ?",
+  "DELETE FROM employees WHERE company_id = ?",
+  "DELETE FROM offices WHERE company_id = ?",
+  "DELETE FROM companies WHERE id = ?",
+];
+
+/** Menghapus perusahaan dan semua datanya. Tidak bisa dikembalikan. */
+export async function deleteClient(id: number, typedCode: unknown) {
+  const files = await transaction(async (db) => {
+    const [company] = await query<{ code: string }>(
+      "SELECT code FROM companies WHERE id = ? FOR UPDATE",
+      [id],
       db,
     );
-    if (!account) {
-      throw new ApiError(404, "not_found", "Akun HR tidak ditemukan.");
+    if (!company) throw notFound();
+    if (
+      typeof typedCode !== "string" ||
+      typedCode.trim().toUpperCase() !== company.code.toUpperCase()
+    ) {
+      throw invalid("Kode perusahaan tidak cocok");
     }
-    await replacePassword(userId, passwordHash, db);
-    return { ...account, password };
+    const uploads = await query<{ path: string }>(
+      `SELECT l.photo_path AS path FROM attendance_logs l
+       JOIN attendances a ON a.id = l.attendance_id
+       JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?
+       UNION ALL
+       SELECT r.attachment_path FROM leave_requests r
+       JOIN employees e ON e.id = r.employee_id
+       WHERE e.company_id = ? AND r.attachment_path IS NOT NULL`,
+      [id, id],
+      db,
+    );
+    for (const sql of DELETE_STEPS) await execute(sql, [id], db);
+    return uploads;
   });
+  // Foto dihapus terakhir, supaya tidak hilang kalau databasenya gagal.
+  for (const file of files) {
+    await removeUpload(file.path).catch((error) =>
+      console.error("Foto belum terhapus", error),
+    );
+  }
 }

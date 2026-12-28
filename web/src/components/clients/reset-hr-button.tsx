@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  resetHrPasswordAction,
-  setClientActiveAction,
-} from "@/app/(pemilik)/pemilik/klien/actions";
+import { resetHrPasswordAction } from "@/app/(pemilik)/pemilik/hr/actions";
 import { NewLoginDialog } from "@/components/employees/new-login-dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
@@ -48,47 +45,6 @@ export function ResetHrButton({ id, name }: { id: number; name: string }) {
           title="Password baru sudah jadi"
           login={login}
           onDone={() => setLogin(null)}
-        />
-      )}
-    </>
-  );
-}
-
-export function ClientActiveButton({
-  id,
-  name,
-  isActive,
-}: {
-  id: number;
-  name: string;
-  isActive: boolean;
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const { run, isPending, error } = useServerAction(setClientActiveAction, () =>
-    setIsOpen(false),
-  );
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        className={isActive ? buttons.danger : buttons.primary}
-      >
-        {isActive ? "Nonaktifkan" : "Aktifkan lagi"}
-      </button>
-      {isOpen && (
-        <ConfirmDialog
-          title={isActive ? `Nonaktifkan ${name}?` : `Aktifkan ${name} lagi?`}
-          text={
-            isActive
-              ? "HR dan semua karyawannya langsung keluar dan tidak bisa masuk. Bisa diaktifkan lagi kapan saja."
-              : "HR dan karyawannya bisa masuk lagi dengan password terakhir."
-          }
-          confirmLabel={isActive ? "Ya, nonaktifkan" : "Ya, aktifkan"}
-          isPending={isPending}
-          error={error}
-          onConfirm={() => run(id, !isActive)}
-          onClose={() => setIsOpen(false)}
         />
       )}
     </>

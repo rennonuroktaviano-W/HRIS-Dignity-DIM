@@ -193,7 +193,7 @@ async function readEmployee(user: CurrentUser, form: FormData) {
   };
 }
 
-function explainDuplicate(error: unknown): never {
+export function explainDuplicate(error: unknown): never {
   if (!isDuplicate(error)) throw error;
   throw invalid(
     String((error as Error).message).includes("uq_users_login")
