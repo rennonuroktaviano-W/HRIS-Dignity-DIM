@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/core/utils/formatters.dart';
 import 'package:hris_dignity_dim/features/attendance/data/demo_office.dart';
-import 'package:hris_dignity_dim/features/attendance/domain/attendance.dart';
 import 'package:hris_dignity_dim/services/location_service.dart';
 
 import 'fake_devices.dart';
@@ -18,17 +17,6 @@ void main() {
         holidays: {DateTime(2027)},
       ),
       2,
-    );
-  });
-
-  test('absen setelah pukul 08.00 dihitung terlambat', () {
-    expect(
-      const WorkSchedule().statusFor(DateTime(2026, 12, 28, 8, 0, 40)),
-      AttendanceStatus.present,
-    );
-    expect(
-      const WorkSchedule().statusFor(DateTime(2026, 12, 28, 8, 1)),
-      AttendanceStatus.late,
     );
   });
 

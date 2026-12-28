@@ -9,6 +9,7 @@ import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/notification/domain/app_notification.dart';
 import '../features/resign/domain/resign_request.dart';
 import '../shared/models/attachment.dart';
 import '../shared/models/company.dart';
@@ -103,6 +104,18 @@ abstract interface class HrisBackend {
 
   /// Membatalkan pengajuan yang belum diputuskan HR.
   Future<List<ResignRequest>> cancelResign();
+
+  Future<NotificationOverview> notifications();
+
+  Future<NotificationOverview> readNotifications(
+    Iterable<NotificationType> types,
+  );
+
+  /// Kunci untuk mendaftarkan perangkat. Kosong kalau server tidak mengirim
+  /// notifikasi latar belakang.
+  Future<String?> pushKey();
+
+  Future<void> savePushDevice(Map<String, Object?> device);
 
   Future<List<Announcement>> announcements();
 

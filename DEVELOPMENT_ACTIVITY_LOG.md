@@ -1475,3 +1475,53 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 **Commit terkait:**
 
 - Menambahkan mode Kota dan Orbit di halaman struktur
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Web admin (Dashboard, Absen, Layanan, Pengumuman), aplikasi karyawan (Notifikasi)
+
+**Ringkasan:** Karyawan mendapat notifikasi dan badge untuk setiap kabar baru, HR mendapat rekap absen lengkap dalam PDF, dan pengumuman bisa diberi lampiran.
+
+#### Fixed
+
+- [x] Halaman rekap absen tidak lagi melebar di layar HP.
+
+#### Add
+
+- [x] Lonceng dan halaman notifikasi di aplikasi karyawan.
+- [x] Badge angka di navbar, layanan, dan riwayat absen untuk hal yang belum dilihat.
+- [x] Notifikasi latar belakang di aplikasi karyawan versi web. Versi APK belum, karena membutuhkan Firebase.
+- [x] Lampiran foto dan PDF di pengumuman, sampai tiga file.
+- [x] Halaman ringkasan layanan dengan daftar kiriman yang belum dijawab.
+- [x] Rekap absen setahun, sebulan, atau rentang tanggal lain, lengkap dengan grafik, urutan paling rajin, dan paling sering terlambat.
+- [x] Rekap harian untuk satu karyawan.
+
+#### UI Update
+
+- [x] Beranda web admin berganti nama menjadi Dashboard.
+- [x] Menu Layanan di sidebar terbuka seperti akar dan menampilkan semua layanannya.
+- [x] Detail absen menampilkan tepat waktu atau terlambat berapa menit, hanya di web admin.
+
+#### Logic Update
+
+- [x] Status terlambat tidak lagi dikirim ke aplikasi karyawan.
+- [x] Rekap absen hanya bisa diunduh sebagai PDF. Unduhan Excel dihapus.
+
+#### Backend Update
+
+- [x] API notifikasi dan pendaftaran perangkat.
+- [x] Pengumuman terjadwal memberi tahu karyawan saat waktunya tiba.
+- [x] Pembuat PDF tanpa paket tambahan.
+
+#### Database Update
+
+- [x] Migrasi 020 sampai 022 untuk lampiran pengumuman, jam kerja di absen, notifikasi, dan perangkat penerima.
+
+#### Integration Update
+
+- [x] Pengiriman notifikasi terenkripsi lewat layanan push browser, dicoba di Chrome.
+
+**Commit terkait:**
+
+- Menambahkan rekap absen PDF, lampiran pengumuman, akar layanan, dan notifikasi di web dan API
+- Menambahkan notifikasi, badge, dan lampiran pengumuman di aplikasi karyawan

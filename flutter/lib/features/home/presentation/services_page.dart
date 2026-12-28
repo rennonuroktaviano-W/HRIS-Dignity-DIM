@@ -7,11 +7,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/count_badge.dart';
 import '../../../shared/widgets/press_scale.dart';
 import '../../company/presentation/company_page.dart';
 import '../../company/presentation/regulation_page.dart';
 import '../../document/presentation/document_page.dart';
 import '../../medical/presentation/medical_page.dart';
+import '../../notification/domain/app_notification.dart';
 import '../../payslip/presentation/payslip_page.dart';
 import '../../performance/presentation/performance_page.dart';
 import '../../plan/presentation/plan_page.dart';
@@ -20,24 +22,46 @@ import '../../ticket/presentation/ticket_page.dart';
 
 /// Layanan untuk karyawan. Layanan baru cukup ditambah di sini.
 enum HomeService {
-  ticket('Tiket HR', Icons.confirmation_number_outlined, TicketPage()),
+  ticket('Tiket HR', Icons.confirmation_number_outlined, TicketPage(), [
+    NotificationType.ticket,
+  ]),
   plan('Plan route', Icons.route_rounded, PlanPage()),
-  medical('Medical', Icons.medical_services_outlined, MedicalPage()),
-  payslip('Slip gaji', Icons.receipt_long_outlined, PayslipPage()),
+  medical('Medical', Icons.medical_services_outlined, MedicalPage(), [
+    NotificationType.medical,
+  ]),
+  payslip('Slip gaji', Icons.receipt_long_outlined, PayslipPage(), [
+    NotificationType.payslip,
+  ]),
   document('Dokumen', Icons.folder_outlined, DocumentPage()),
-  performance('Kinerja', Icons.bar_chart_rounded, PerformancePage()),
-  resign('Resign', Icons.door_front_door_outlined, ResignPage()),
+  performance('Kinerja', Icons.bar_chart_rounded, PerformancePage(), [
+    NotificationType.performance,
+  ]),
+  resign('Resign', Icons.door_front_door_outlined, ResignPage(), [
+    NotificationType.resign,
+  ]),
   company('Perusahaan', Icons.apartment_rounded, CompanyPage()),
-  regulation('Peraturan', Icons.menu_book_rounded, RegulationPage());
+  regulation('Peraturan', Icons.menu_book_rounded, RegulationPage(), [
+    NotificationType.regulation,
+  ]);
 
-  const HomeService(this.label, this.icon, this.page);
+  const HomeService(
+    this.label,
+    this.icon,
+    this.page, [
+    this.notifications = const [],
+  ]);
 
   final String label;
   final IconData icon;
   final Widget page;
 
-  void open(BuildContext context) =>
-      Navigator.of(context).push(AppRoutes.open<void>(page));
+  /// Kabar yang dianggap sudah dilihat setelah layanan ini dibuka.
+  final List<NotificationType> notifications;
+
+  void open(BuildContext context) {
+    AppStateScope.read(context).markSeen(notifications);
+    Navigator.of(context).push(AppRoutes.open<void>(page));
+  }
 }
 
 class ServicesPage extends StatelessWidget {
@@ -47,7 +71,8 @@ class ServicesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasResign = AppStateScope.of(context).activeResign != null;
+    final state = AppStateScope.of(context);
+    final hasResign = state.activeResign != null;
     const services = HomeService.values;
     return AppPage(
       title: 'Layanan',
@@ -103,6 +128,9 @@ class ServicesPage extends StatelessWidget {
                       service,
                       // Titik kecil menandai pengajuan yang berjalan.
                       isMarked: hasResign && service == HomeService.resign,
+                      count: state.notifications.countUnread(
+                        service.notifications,
+                      ),
                     ),
                   ),
               ],
@@ -114,10 +142,17 @@ class ServicesPage extends StatelessWidget {
 }
 
 class _ServiceCard extends StatelessWidget {
-  const _ServiceCard(this.service, {required this.isMarked});
+  const _ServiceCard(
+    this.service, {
+    required this.isMarked,
+    required this.count,
+  });
 
   final HomeService service;
   final bool isMarked;
+
+  /// Kabar yang belum dilihat.
+  final int count;
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -128,11 +163,14 @@ class _ServiceCard extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       spacing: 22,
       children: [
-        Badge(
-          isLabelVisible: isMarked,
-          backgroundColor: AppColors.primary,
-          smallSize: 12,
-          child: IconTile(service.icon, size: 46),
+        CountBadge(
+          count: count,
+          child: Badge(
+            isLabelVisible: isMarked && count == 0,
+            backgroundColor: AppColors.primary,
+            smallSize: 12,
+            child: IconTile(service.icon, size: 46),
+          ),
         ),
         Text(
           service.label,

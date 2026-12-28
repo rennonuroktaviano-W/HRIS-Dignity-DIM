@@ -122,6 +122,9 @@ abstract final class AppColors {
   static const info = Color(0xFF1D4488);
   static const infoSoft = Color(0xFFDDE9FF);
   static const like = Color(0xFFD8344F);
+
+  /// Penanda hal baru. Tulisan di atasnya putih.
+  static const badge = Color(0xFFC9302B);
 }
 
 /// Pasangan warna untuk label status dan ikon.

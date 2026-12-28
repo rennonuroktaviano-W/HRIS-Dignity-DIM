@@ -17,7 +17,9 @@ import 'team_leave_page.dart';
 import 'widgets/leave_balance_card.dart';
 
 class LeavePage extends StatelessWidget {
-  const LeavePage({super.key});
+  const LeavePage({this.showBack = false, super.key});
+
+  final bool showBack;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +37,7 @@ class LeavePage extends StatelessWidget {
         .fold(0, (total, request) => total + request.days);
     return AppPage(
       title: 'Cuti dan izin',
+      showBack: showBack,
       onRefresh: () => refreshPage(context),
       spacing: 14,
       children: [

@@ -7,6 +7,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/attachment_list.dart';
 import '../../../shared/widgets/entrance.dart';
 import '../../../shared/widgets/message.dart';
 import '../domain/announcement.dart';
@@ -114,6 +115,14 @@ class _AnnouncementDetailPageState extends State<AnnouncementDetailPage>
               ],
             ),
           ),
+          if (announcement.files.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 12),
+              child: Entrance(
+                index: announcement.paragraphs.length + 2,
+                child: AttachmentList(announcement.files),
+              ),
+            ),
           if (announcement.allowLikes || announcement.allowComments)
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 12),

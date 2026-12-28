@@ -11,6 +11,8 @@ import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/notification/data/sample_notifications.dart';
+import '../features/notification/domain/app_notification.dart';
 import '../features/resign/domain/resign_request.dart';
 import '../shared/models/attachment.dart';
 import '../shared/models/avatars.dart';
@@ -43,6 +45,7 @@ class DemoBackend implements HrisBackend {
   List<TeamLeave> _team = [];
   List<ResignRequest> _resigns = [];
   List<Announcement> _announcements = sampleAnnouncements;
+  NotificationOverview _notifications = const NotificationOverview();
   Map<int, List<AnnouncementComment>> _comments = {};
   int _lastCommentId = 100;
   String _name = '';
@@ -88,6 +91,7 @@ class DemoBackend implements HrisBackend {
       ),
     ];
     services = DemoServices(_clock);
+    _notifications = sampleNotifications;
     _announcements = sampleAnnouncements;
     _comments = {
       for (final MapEntry(:key, :value) in sampleComments.entries)
@@ -226,7 +230,7 @@ class DemoBackend implements HrisBackend {
     final checkIn = isCheckOut ? _today!.checkIn! : proof.takenAt;
     _today = AttendanceRecord(
       date: dateOnly(proof.takenAt),
-      status: _schedule.statusFor(checkIn),
+      status: AttendanceStatus.present,
       checkIn: checkIn,
       checkOut: isCheckOut ? proof.takenAt : null,
       outside: proof.outside ?? (isCheckOut ? _today!.outside : null),
@@ -258,7 +262,7 @@ class DemoBackend implements HrisBackend {
     ).add(Duration(minutes: date.day % 8 == 0 ? 31 : date.day * 7 % 14));
     return AttendanceRecord(
       date: date,
-      status: _schedule.statusFor(checkIn),
+      status: AttendanceStatus.present,
       checkIn: checkIn,
       checkOut: DateTime(date.year, date.month, date.day, 17, date.day % 11),
     );
@@ -390,6 +394,20 @@ class DemoBackend implements HrisBackend {
     submittedAt: start,
     status: LeaveStatus.approved,
   );
+
+  @override
+  Future<NotificationOverview> notifications() async => _notifications;
+
+  @override
+  Future<NotificationOverview> readNotifications(
+    Iterable<NotificationType> types,
+  ) async => _notifications = _notifications.markRead(types);
+
+  @override
+  Future<String?> pushKey() async => null;
+
+  @override
+  Future<void> savePushDevice(Map<String, Object?> device) async {}
 
   @override
   Future<List<Announcement>> announcements() async => [

@@ -13,7 +13,9 @@ import 'announcement_detail_page.dart';
 import 'widgets/featured_announcement.dart';
 
 class AnnouncementPage extends StatefulWidget {
-  const AnnouncementPage({super.key});
+  const AnnouncementPage({this.showBack = false, super.key});
+
+  final bool showBack;
 
   @override
   State<AnnouncementPage> createState() => _AnnouncementPageState();
@@ -34,6 +36,7 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
         : all;
     return AppPage(
       title: 'Info',
+      showBack: widget.showBack,
       onRefresh: () => refreshPage(context),
       spacing: 16,
       children: [
@@ -73,6 +76,8 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
       '${announcement.sender}, ${formatShortDate(announcement.date)}',
       if (announcement.reactionLabel case final label when label.isNotEmpty)
         label,
+      if (announcement.files.length case final total when total > 0)
+        '$total lampiran',
     ].join('\n'),
     trailing: announcement.isRead
         ? const Icon(Icons.chevron_right_rounded)

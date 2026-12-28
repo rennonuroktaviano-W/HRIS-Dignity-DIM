@@ -12,6 +12,7 @@ import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/notification/domain/app_notification.dart';
 import '../features/resign/domain/resign_request.dart';
 import '../services/api_backend.dart';
 import '../services/api_client.dart';
@@ -19,6 +20,7 @@ import '../services/demo_backend.dart';
 import '../services/employee_services.dart';
 import '../services/hris_backend.dart';
 import '../services/location_service.dart';
+import '../services/push/push_service.dart';
 import '../services/selfie_camera.dart';
 import '../shared/models/attachment.dart';
 import '../shared/models/company.dart';
@@ -33,15 +35,23 @@ class AppState extends ChangeNotifier {
     HrisBackend? backend,
     this.locationService = const LocationService(),
     this.createCamera = DeviceSelfieCamera.new,
+    PushService? push,
   }) : _clock = clock ?? DateTime.now,
+       _push = push ?? PushService(),
        _backend =
            backend ??
-           (AppConfig.isDemo ? DemoBackend(clock: clock) : ApiBackend());
+           (AppConfig.isDemo ? DemoBackend(clock: clock) : ApiBackend()) {
+    _push.listen(
+      onReceived: checkNotifications,
+      onOpened: () => _hasOpenedPush.value = true,
+    );
+  }
 
   final LocationService locationService;
   final SelfieCamera Function() createCamera;
   final HrisBackend _backend;
   final DateTime Function() _clock;
+  final PushService _push;
 
   /// Dipanggil saat server meminta pengguna login lagi.
   VoidCallback? onSessionEnded;
@@ -85,6 +95,21 @@ class AppState extends ChangeNotifier {
 
   List<Announcement> _announcements = [];
   List<Announcement> get announcements => _announcements;
+
+  NotificationOverview _notifications = const NotificationOverview();
+  NotificationOverview get notifications => _notifications;
+
+  /// Bernilai true setelah notifikasi di luar aplikasi diketuk. Beranda lalu
+  /// membuka daftar notifikasi dan mengembalikannya ke false.
+  ValueNotifier<bool> get hasOpenedPush => _hasOpenedPush;
+  final _hasOpenedPush = ValueNotifier(false);
+
+  /// Kunci pendaftaran perangkat, disiapkan sebelum pengguna menekan tombol
+  /// karena browser hanya mau bertanya sesaat setelah ketukan.
+  String? _pushKey;
+
+  PushPermission get pushPermission =>
+      _pushKey == null ? PushPermission.unavailable : _push.permission;
 
   /// Versi terbaru dari pengumuman ini.
   Announcement latest(Announcement announcement) => _announcements.firstWhere(
@@ -132,12 +157,15 @@ class AppState extends ChangeNotifier {
     _employee = session.employee;
     brand.value = AppColors.brand = session.brand;
     _company = null;
+    _notifications = const NotificationOverview();
     await _load();
+    unawaited(_preparePush());
   }
 
   @override
   void dispose() {
     brand.dispose();
+    _hasOpenedPush.dispose();
     super.dispose();
   }
 
@@ -157,6 +185,69 @@ class AppState extends ChangeNotifier {
     _announcements = announcements;
     notifyListeners();
     unawaited(_loadCompany());
+    unawaited(_loadNotifications());
+  }
+
+  /// Pelengkap seperti profil perusahaan. Hasilnya false kalau tidak ada yang
+  /// baru sejak terakhir dimuat.
+  Future<bool> _loadNotifications() async {
+    final session = _session;
+    try {
+      final overview = await _backend.notifications();
+      if (session != _session) return false;
+      final last = _notifications.items.firstOrNull?.id;
+      _notifications = overview;
+      notifyListeners();
+      return overview.items.firstOrNull?.id != last;
+    } on ApiException {
+      return false;
+    }
+  }
+
+  /// Dijalankan berkala. Data lain hanya diambil lagi kalau ada kabar baru.
+  Future<void> checkNotifications() async {
+    if (_session != null && await _loadNotifications()) await refreshQuietly();
+  }
+
+  /// Menghilangkan tanda baru dari fitur yang sedang dibuka.
+  Future<void> markSeen(Iterable<NotificationType> types) async {
+    if (_notifications.countUnread(types) == 0) return;
+    _notifications = _notifications.markRead(types);
+    notifyListeners();
+    try {
+      _notifications = await _guard(() => _backend.readNotifications(types));
+      notifyListeners();
+    } on ApiException {
+      // Tandanya muncul lagi saat data dimuat ulang.
+    }
+  }
+
+  /// Setiap login punya sesi baru, jadi perangkat yang sudah diizinkan
+  /// didaftarkan lagi tanpa bertanya.
+  Future<void> _preparePush() async {
+    try {
+      _pushKey = await _backend.pushKey();
+      if (pushPermission == PushPermission.granted) await enablePush();
+      notifyListeners();
+    } on ApiException {
+      // Dicoba lagi saat aplikasi dibuka berikutnya.
+    }
+  }
+
+  /// Hasilnya false kalau pengguna tidak mengizinkan.
+  Future<bool> enablePush() async {
+    final Map<String, Object?>? device;
+    try {
+      // Browser bisa diam lama kalau layanan notifikasinya tidak menjawab.
+      device = await _push
+          .subscribe(_pushKey!)
+          .timeout(const Duration(seconds: 45));
+    } on Object {
+      throw const ApiException('Notifikasi belum bisa dinyalakan di sini.');
+    }
+    if (device != null) await _guard(() => _backend.savePushDevice(device!));
+    notifyListeners();
+    return device != null;
   }
 
   /// Logo dan kontak hanya pelengkap, jadi tidak menahan halaman lain.
@@ -251,6 +342,8 @@ class AppState extends ChangeNotifier {
     if (announcement.isRead) return;
     await _backend.markRead(announcement);
     _update(announcement, (item) => item.copyWith(isRead: true));
+    // Server ikut menandai notifikasinya, jadi angka di lonceng berkurang.
+    unawaited(_loadNotifications());
   });
 
   void _update(

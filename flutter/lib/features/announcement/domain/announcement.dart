@@ -1,3 +1,5 @@
+import '../../../shared/models/attachment.dart';
+
 class Announcement {
   const Announcement({
     required this.id,
@@ -12,6 +14,7 @@ class Announcement {
     this.likes = 0,
     this.isLiked = false,
     this.comments = 0,
+    this.files = const [],
   });
 
   final int id;
@@ -31,6 +34,7 @@ class Announcement {
   /// Disukai oleh pengguna aplikasi ini.
   final bool isLiked;
   final int comments;
+  final List<Attachment> files;
 
   Announcement copyWith({
     bool? isRead,
@@ -50,6 +54,7 @@ class Announcement {
     likes: likes ?? this.likes,
     isLiked: isLiked ?? this.isLiked,
     comments: comments ?? this.comments,
+    files: files,
   );
 
   /// Hasil di layar sebelum server menjawab.

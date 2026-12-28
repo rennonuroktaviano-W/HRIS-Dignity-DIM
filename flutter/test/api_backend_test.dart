@@ -11,11 +11,13 @@ import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dar
 import 'package:hris_dignity_dim/features/document/domain/employee_document.dart';
 import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
 import 'package:hris_dignity_dim/features/medical/domain/medical_claim.dart';
+import 'package:hris_dignity_dim/features/notification/domain/app_notification.dart';
 import 'package:hris_dignity_dim/features/performance/domain/performance.dart';
 import 'package:hris_dignity_dim/features/plan/domain/plan.dart';
 import 'package:hris_dignity_dim/features/ticket/domain/ticket.dart';
 import 'package:hris_dignity_dim/services/api_backend.dart';
 import 'package:hris_dignity_dim/services/api_client.dart';
+import 'package:hris_dignity_dim/services/push/push_service.dart';
 import 'package:hris_dignity_dim/services/token_store.dart';
 import 'package:hris_dignity_dim/shared/models/attachment.dart';
 import 'package:hris_dignity_dim/shared/models/avatars.dart';
@@ -37,6 +39,24 @@ class MemoryTokenStore implements TokenStore {
 
   @override
   Future<void> clear() async => token = null;
+}
+
+class FakePush implements PushService {
+  bool isAllowed = false;
+
+  @override
+  PushPermission get permission =>
+      isAllowed ? PushPermission.granted : PushPermission.ask;
+
+  @override
+  Future<Map<String, Object?>?> subscribe(String key) async =>
+      isAllowed ? {'endpoint': 'https://push.test/$key'} : null;
+
+  @override
+  void listen({
+    required void Function() onReceived,
+    required void Function() onOpened,
+  }) {}
 }
 
 const _profile = {
@@ -109,8 +129,10 @@ void main() {
   late bool sessionEnded;
   late List<Map<String, Object?>> announcements;
   Future<void>? likeDelay;
+  late FakePush push;
 
   setUp(() {
+    push = FakePush();
     tokens = MemoryTokenStore();
     requests = [];
     sessionEnded = false;
@@ -122,6 +144,7 @@ void main() {
     clock: () => DateTime(2026, 12, 28, 3),
     locationService: FakeLocationService(),
     createCamera: FakeSelfieCamera.new,
+    push: push,
     backend: ApiBackend(
       tokenStore: tokens,
       api: ApiClient(
@@ -327,6 +350,30 @@ void main() {
               'address': 'Jalan Uji 1',
               'logo': _pixel,
             },
+            '/notifications' || '/notifications/read' => {
+              'notifications': [
+                {
+                  'id': 21,
+                  'type': 'team_leave',
+                  'targetId': 3,
+                  'title': 'Rina mengajukan cuti',
+                  'body': '4 Januari 2027',
+                  'sentAt': '2026-12-28T07:40:00',
+                  'isRead': isPost,
+                },
+                {
+                  'id': 20,
+                  'type': 'jenis_baru',
+                  'targetId': null,
+                  'title': 'Belum dikenal',
+                  'body': '-',
+                  'sentAt': '2026-12-28T07:30:00',
+                  'isRead': false,
+                },
+              ],
+              'unread': isPost ? <String, int>{} : {'team_leave': 1},
+            },
+            '/push' => isPost ? null : {'webKey': 'kunci'},
             '/announcements' => {'announcements': announcements},
             '/announcements/7/comments' => _comments(request),
             _ => null,
@@ -338,6 +385,37 @@ void main() {
       ),
     ),
   );
+
+  test('notifikasi dibaca per fitur dan perangkat didaftarkan', () async {
+    final state = buildState();
+    await state.signIn(companyCode: 'DIM01', name: 'Budi', password: 'x');
+    await pumpEventQueue();
+    // Jenis yang belum dikenal aplikasi versi ini dilewati.
+    expect(state.notifications.items.single.type, NotificationType.teamLeave);
+    expect(state.notifications.totalUnread, 1);
+    expect(state.pushPermission, PushPermission.ask);
+
+    await state.markSeen([NotificationType.ticket]);
+    expect(requests.any((item) => item.url.path.endsWith('read')), isFalse);
+    await state.markSeen([NotificationType.teamLeave]);
+    expect(requests.last.body, '{"types":["team_leave"]}');
+    expect(state.notifications.totalUnread, 0);
+
+    expect(await state.enablePush(), isFalse);
+    push.isAllowed = true;
+    expect(await state.enablePush(), isTrue);
+    expect(requests.last.url.path, '/push');
+    expect(requests.last.body, '{"endpoint":"https://push.test/kunci"}');
+
+    // Login berikutnya mendaftarkan perangkat lagi tanpa bertanya.
+    requests.clear();
+    await state.signIn(companyCode: 'DIM01', name: 'Budi', password: 'x');
+    await pumpEventQueue();
+    expect(
+      requests.where((item) => item.url.path == '/push' && item.body != ''),
+      hasLength(1),
+    );
+  });
 
   test('foto profil diganti dan dihapus', () async {
     final state = buildState();
@@ -564,6 +642,7 @@ void main() {
         'likes': 4,
         'isLiked': false,
         'comments': 4,
+        'files': <Object>[],
       },
     ];
     final state = buildState();

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/count_badge.dart';
 import '../../../../shared/widgets/press_scale.dart';
 
 /// Menu bawah dengan bola yang menyelam lalu muncul di menu baru.
@@ -10,15 +11,15 @@ class HomeNavBar extends StatefulWidget {
   const HomeNavBar({
     required this.index,
     required this.onChanged,
-    required this.unread,
+    required this.counts,
     super.key,
   });
 
   final int index;
   final ValueChanged<int> onChanged;
 
-  /// Jumlah pengumuman yang belum dibaca.
-  final int unread;
+  /// Jumlah hal baru yang belum dilihat di setiap menu.
+  final List<int> counts;
 
   @override
   State<HomeNavBar> createState() => _HomeNavBarState();
@@ -32,7 +33,6 @@ class _HomeNavBarState extends State<HomeNavBar>
     (label: 'Cuti', icon: Icons.calendar_today_rounded),
     (label: 'Profil', icon: Icons.person_outline_rounded),
   ];
-  static const _infoIndex = 1;
 
   static const _barHeight = 78.0;
   static const _ballSize = 54.0;
@@ -159,15 +159,9 @@ class _HomeNavBarState extends State<HomeNavBar>
                 opacity: away,
                 child: Transform.translate(
                   offset: Offset(0, (1 - away) * -14),
-                  child: Badge(
-                    isLabelVisible: i == _infoIndex && widget.unread > 0,
-                    backgroundColor: AppColors.highlight,
-                    textColor: AppColors.text,
-                    label: Text(
-                      widget.unread > 9 ? '9+' : '${widget.unread}',
-                      textScaler: TextScaler.noScaling,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                  child: CountBadge(
+                    count: widget.counts[i],
+                    offset: const Offset(12, -9),
                     child: Icon(item.icon, color: AppColors.muted, size: 25),
                   ),
                 ),

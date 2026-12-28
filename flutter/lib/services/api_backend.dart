@@ -10,6 +10,7 @@ import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/notification/domain/app_notification.dart';
 import '../features/resign/domain/resign_request.dart';
 import '../shared/models/avatars.dart';
 import '../shared/models/attachment.dart';
@@ -280,6 +281,52 @@ class ApiBackend implements HrisBackend {
   ];
 
   @override
+  Future<NotificationOverview> notifications() async =>
+      _notifications(await _api.request('GET', 'notifications'));
+
+  @override
+  Future<NotificationOverview> readNotifications(
+    Iterable<NotificationType> types,
+  ) async => _notifications(
+    await _api.request(
+      'POST',
+      'notifications/read',
+      body: {
+        'types': [for (final type in types) type.code],
+      },
+    ),
+  );
+
+  NotificationOverview _notifications(Object? response) => NotificationOverview(
+    items: [
+      for (final json in jsonList(response, 'notifications'))
+        if (NotificationType.fromCode(json['type']) case final type?)
+          AppNotification(
+            id: json['id']! as int,
+            type: type,
+            targetId: json['targetId'] as int?,
+            title: json['title']! as String,
+            body: json['body']! as String,
+            sentAt: jsonTime(json['sentAt']),
+            isRead: json['isRead']! as bool,
+          ),
+    ],
+    unread: {
+      for (final MapEntry(:key, :value)
+          in ((response! as Json)['unread']! as Json).entries)
+        ?NotificationType.fromCode(key): value! as int,
+    },
+  );
+
+  @override
+  Future<String?> pushKey() async =>
+      (await _api.request('GET', 'push') as Json)['webKey'] as String?;
+
+  @override
+  Future<void> savePushDevice(Map<String, Object?> device) =>
+      _api.request('POST', 'push', body: device);
+
+  @override
   Future<List<Announcement>> announcements() async => [
     for (final json in jsonList(
       await _api.request('GET', 'announcements'),
@@ -301,6 +348,7 @@ class ApiBackend implements HrisBackend {
         likes: json['likes']! as int,
         isLiked: json['isLiked']! as bool,
         comments: json['comments']! as int,
+        files: jsonAttachments(json, _api),
       ),
   ];
 
@@ -397,7 +445,9 @@ class ApiBackend implements HrisBackend {
     for (final json in jsonList(response, 'records'))
       AttendanceRecord(
         date: jsonTime(json['date']),
-        status: AttendanceStatus.values.byName(json['status']! as String),
+        status:
+            AttendanceStatus.values.asNameMap()[json['status']] ??
+            AttendanceStatus.present,
         checkIn: jsonOptionalTime(json['checkIn']),
         checkOut: jsonOptionalTime(json['checkOut']),
         note: switch (json['leaveType']) {

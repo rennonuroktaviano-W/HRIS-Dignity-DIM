@@ -52,6 +52,18 @@ Kalau `API_BASE_URL` diisi, semua data berasal dari API. Token login disimpan di
 
 Jam di aplikasi mengikuti jam server, bukan jam HP.
 
+## Notifikasi
+
+Semua kabar ada di lonceng kanan atas beranda. Angka di navbar dan di setiap layanan menunjukkan hal yang belum dilihat, dan hilang setelah fiturnya dibuka.
+
+Selama aplikasi terbuka, kabar baru dicek setiap menit. Di versi web, notifikasi juga masuk saat aplikasi ditutup setelah karyawan menekan "Nyalakan notifikasi". Syaratnya:
+
+- Alamatnya HTTPS atau `localhost`.
+- Kunci pengirim sudah dibuat di server, lihat `../web/README.md`.
+- Di iPhone, aplikasinya sudah dipasang ke Layar Utama.
+
+APK belum menerima notifikasi saat ditutup karena membutuhkan Firebase.
+
 ## Absen dengan lokasi dan selfie
 
 1. Lokasi dicek. Absen kantor berlaku sampai 100 meter dari titik kantor.

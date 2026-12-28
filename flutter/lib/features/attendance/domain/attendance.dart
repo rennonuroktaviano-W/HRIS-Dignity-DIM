@@ -1,9 +1,9 @@
 import '../../../core/utils/formatters.dart';
 import 'attendance_proof.dart';
 
+/// Tepat waktu atau terlambat hanya dilihat HR di web admin.
 enum AttendanceStatus {
   present('Hadir'),
-  late('Terlambat'),
   permit('Izin'),
   holiday('Libur');
 
@@ -48,12 +48,6 @@ class WorkSchedule {
 
   DateTime startOf(DateTime day) => _at(day, start);
   DateTime endOf(DateTime day) => _at(day, end);
-
-  AttendanceStatus statusFor(DateTime checkIn) =>
-      // Menit yang sama dengan jam masuk masih dihitung tepat waktu.
-      checkIn.isBefore(_at(checkIn, start).add(const Duration(minutes: 1)))
-      ? AttendanceStatus.present
-      : AttendanceStatus.late;
 
   static DateTime _at(DateTime day, Duration time) =>
       DateTime(day.year, day.month, day.day, 0, time.inMinutes);

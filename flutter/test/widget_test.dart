@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/features/announcement/data/sample_announcements.dart';
+import 'package:hris_dignity_dim/features/notification/presentation/widgets/notification_bell.dart';
 import 'package:hris_dignity_dim/services/device_problem.dart';
 import 'package:hris_dignity_dim/shared/models/avatars.dart';
 import 'package:hris_dignity_dim/shared/widgets/person_avatar.dart';
+import 'package:hris_dignity_dim/shared/widgets/press_scale.dart';
 
 import 'fake_devices.dart';
 
@@ -102,6 +104,14 @@ void main() {
 
   Future<void> sendAttendance(WidgetTester tester) async {
     await tester.tap(find.textContaining('Kirim absen'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openNotifications(WidgetTester tester) async {
+    final bell = find.byType(NotificationBell);
+    await tester.ensureVisible(bell);
+    await tester.pump();
+    await tester.tap(bell);
     await tester.pumpAndSettle();
   }
 
@@ -263,6 +273,38 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Geser untuk absen masuk'), findsOneWidget);
+  });
+
+  testWidgets('lonceng dan badge hilang setelah notifikasi dibuka', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    Finder badge(String label) => find.descendant(
+      of: find.ancestor(
+        of: find.text(label).last,
+        matching: find.byType(PressScale),
+      ),
+      matching: find.text('1'),
+    );
+    expect(badge('Slip gaji'), findsOneWidget);
+    expect(badge('Cuti'), findsOneWidget);
+
+    await openNotifications(tester);
+    expect(find.text('Baru'), findsOneWidget);
+    await tapText(tester, 'Slip gaji Desember 2026');
+    await back(tester);
+    await tapText(tester, 'Izin disetujui');
+    expect(find.text('Cuti dan izin'), findsOneWidget);
+    await back(tester);
+    await tapText(tester, 'Libur Tahun Baru');
+    expect(find.text('Sudah saya baca'), findsOneWidget);
+    await back(tester);
+    expect(find.text('Baru'), findsNothing);
+    expect(find.text('Tandai dibaca'), findsNothing);
+    await back(tester);
+    expect(badge('Slip gaji'), findsNothing);
+    expect(badge('Cuti'), findsNothing);
   });
 
   testWidgets('pengumuman disaring dan ditandai sudah dibaca', (tester) async {
@@ -704,6 +746,8 @@ void main() {
       expect(find.text('Aktifkan izin lokasi'), findsOneWidget);
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
+      await openNotifications(tester);
+      await back(tester);
       await tapText(tester, 'Riwayat');
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();

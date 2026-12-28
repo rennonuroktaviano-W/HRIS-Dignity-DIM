@@ -9,7 +9,6 @@ import '../../domain/attendance.dart';
 /// Warna untuk tiap status absen, dipakai di beranda dan riwayat.
 Tone attendanceTone(AttendanceStatus status) => switch (status) {
   AttendanceStatus.present => Tone.success,
-  AttendanceStatus.late => Tone.warning,
   AttendanceStatus.permit => Tone.info,
   AttendanceStatus.holiday => Tone.neutral,
 };

@@ -30,8 +30,8 @@ class AttendanceHistoryPage extends StatelessWidget {
           children: [
             for (final status in [
               AttendanceStatus.present,
-              AttendanceStatus.late,
               AttendanceStatus.permit,
+              AttendanceStatus.holiday,
             ])
               _Stat(
                 records.where((record) => record.status == status).length,
