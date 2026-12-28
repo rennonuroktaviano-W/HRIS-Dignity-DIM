@@ -38,7 +38,7 @@ export function Interactions({
   return (
     <section className={`${panel} mt-5 grid gap-5`}>
       <div className="flex gap-3">
-        <span className="text-[#c41f3e]">
+        <span className="text-like">
           <Icon name="heart" />
         </span>
         <div className="min-w-0">
@@ -114,7 +114,7 @@ function CommentRow({
   const { run, isPending, error } = useServerAction(deleteCommentAction);
   const linkStyle = "h-11 rounded-xl px-3 text-sm font-semibold";
   return (
-    <li className="rounded-2xl bg-canvas py-3 pr-2 pl-4">
+    <li className="rounded-2xl bg-row py-3 pr-2 pl-4">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-[15px]">
@@ -136,7 +136,7 @@ function CommentRow({
             <button
               type="button"
               onClick={() => setIsAsking(false)}
-              className={`${linkStyle} hover:bg-pale`}
+              className={`${linkStyle} hover:bg-segment`}
             >
               Batal
             </button>

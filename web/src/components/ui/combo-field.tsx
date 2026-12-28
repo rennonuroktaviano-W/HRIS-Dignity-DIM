@@ -133,8 +133,8 @@ export function ComboField({
                 onPointerMove={() => setActive(index)}
                 onClick={() => pick(item)}
                 className={`flex min-h-11 cursor-pointer items-center rounded-[14px] px-3 py-2 text-[15px] leading-5 wrap-break-word ${
-                  index === active ? "bg-pale" : ""
-                } ${item === text ? "font-bold text-brand" : "font-medium"}`}
+                  index === active ? "bg-segment" : ""
+                } ${item === text ? "font-bold" : "font-medium"}`}
               >
                 {item}
               </li>

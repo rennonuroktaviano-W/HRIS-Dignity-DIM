@@ -35,7 +35,7 @@ export function PayslipRow({ row, period }: { row: Row; period: string }) {
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-2xl bg-canvas p-3 pl-4">
+    <li className="flex flex-wrap items-center gap-3 rounded-2xl bg-row p-3 pl-4">
       <div className="min-w-0 flex-1 basis-44">
         <b className="block wrap-break-word">{row.name}</b>
         <span className="text-[13px] text-muted">

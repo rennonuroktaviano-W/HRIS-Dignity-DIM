@@ -26,15 +26,17 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             aria-current={isActive ? "page" : undefined}
             className={`relative flex h-14 min-w-17 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs transition lg:h-12 lg:min-w-0 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-[15px] ${
               isActive
-                ? "bg-brand-orange font-bold text-brand-navy"
-                : "font-medium text-[#c6d4ef] hover:bg-white/10"
+                ? "bg-accent font-bold text-ink"
+                : "font-medium text-muted hover:bg-white/10"
             }`}
           >
             <Icon name={icon} />
             <span className="lg:hidden">{short}</span>
             <span className="hidden lg:inline">{label}</span>
             {waiting > 0 && (
-              <span className="absolute top-1 right-2 rounded-full bg-white px-1.5 text-xs leading-5 font-bold text-brand-navy lg:static lg:ml-auto lg:px-2">
+              <span
+                className={`absolute top-1 right-2 rounded-full px-1.5 text-xs leading-5 font-bold lg:static lg:ml-auto lg:px-2 ${isActive ? "bg-ink text-content" : "bg-accent text-ink"}`}
+              >
                 {waiting}
                 <span className="sr-only"> menunggu keputusan</span>
               </span>

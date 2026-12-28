@@ -54,7 +54,7 @@ export default async function PerformancePage({
             <li key={row.id} className="group">
               <Link
                 href={`${PATH}/${row.id}?bulan=${period}`}
-                className="grid min-h-17 items-center gap-x-6 gap-y-2 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-canvas hover:bg-pale md:grid-cols-2"
+                className="grid min-h-17 items-center gap-x-6 gap-y-2 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment md:grid-cols-2"
               >
                 <span className="min-w-0">
                   <b className="block font-bold wrap-break-word">{row.name}</b>

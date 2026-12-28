@@ -20,8 +20,8 @@ export function SectionTabs({
           aria-current={pathname === item.href ? "page" : undefined}
           className={`inline-flex h-11 items-center rounded-2xl px-4 text-[15px] font-semibold transition ${
             pathname === item.href
-              ? "bg-brand-navy text-white"
-              : "bg-white hover:bg-pale"
+              ? "bg-accent text-ink"
+              : "glass hover:bg-field"
           }`}
         >
           {item.label}

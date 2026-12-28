@@ -113,7 +113,7 @@ function HolidayYear({
         {holidays.map(({ date, name }) => (
           <li
             key={date}
-            className="flex items-center justify-between gap-4 rounded-2xl bg-canvas py-2 pr-2 pl-4"
+            className="flex items-center justify-between gap-4 rounded-2xl bg-row py-2 pr-2 pl-4"
           >
             <p className="min-w-0">
               <b className="block text-[15px] wrap-break-word">{name}</b>

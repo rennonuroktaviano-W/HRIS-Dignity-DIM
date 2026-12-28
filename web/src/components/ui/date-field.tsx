@@ -136,9 +136,9 @@ export function DateField({
     return (
       <div
         ref={frame}
-        className="relative flex h-12 items-center gap-2.5 rounded-2xl bg-field px-4 focus-within:ring-2 focus-within:ring-brand"
+        className="relative flex h-12 items-center gap-2.5 rounded-2xl bg-field px-4 focus-within:ring-2 focus-within:ring-accent"
       >
-        <span className="text-brand">
+        <span className="text-silver">
           <Icon name="calendar" size={20} />
         </span>
         <span id={`${id}-label`} className="sr-only">
@@ -156,7 +156,7 @@ export function DateField({
       error={error}
       frameRef={frame}
       action={
-        <span className="text-brand">
+        <span className="text-silver">
           <Icon name="calendar" size={20} />
         </span>
       }
@@ -169,9 +169,9 @@ export function DateField({
 const cell =
   "grid h-10 place-items-center rounded-xl text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-30";
 const arrow =
-  "grid size-10 place-items-center rounded-xl text-brand hover:bg-pale disabled:opacity-30";
+  "grid size-10 place-items-center rounded-xl text-silver hover:bg-segment disabled:opacity-30";
 const footer =
-  "h-10 rounded-xl px-3 text-sm font-semibold text-brand hover:bg-pale disabled:opacity-30";
+  "h-10 rounded-xl px-3 text-sm font-semibold text-silver hover:bg-segment disabled:opacity-30";
 
 function Calendar({
   current,
@@ -247,7 +247,7 @@ function Calendar({
           aria-live="polite"
           disabled={view === "years"}
           onClick={() => setView(view === "days" ? "months" : "years")}
-          className="h-10 flex-1 rounded-xl font-bold enabled:hover:bg-pale"
+          className="h-10 flex-1 rounded-xl font-bold enabled:hover:bg-segment"
         >
           {title}
         </button>
@@ -295,8 +295,8 @@ function Calendar({
                   onClick={() => onPick(date)}
                   className={`${cell} ${
                     isSelected
-                      ? "bg-brand font-bold text-white"
-                      : `enabled:hover:bg-pale ${date === today ? "font-bold ring-2 ring-brand-orange ring-inset" : "font-medium"} ${
+                      ? "bg-accent font-bold text-ink"
+                      : `enabled:hover:bg-segment ${date === today ? "font-bold ring-2 ring-steel ring-inset" : "font-medium"} ${
                           isOther
                             ? "text-muted opacity-50"
                             : index % 7 === 6
@@ -338,8 +338,8 @@ function Calendar({
                 }}
                 className={`${cell} h-14 ${
                   isSelected
-                    ? "bg-brand font-bold text-white"
-                    : "font-semibold enabled:hover:bg-pale"
+                    ? "bg-accent font-bold text-ink"
+                    : "font-semibold enabled:hover:bg-segment"
                 }`}
               >
                 {isMonths ? longMonth(text).split(" ")[0] : text}

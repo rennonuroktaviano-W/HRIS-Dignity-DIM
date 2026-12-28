@@ -95,7 +95,7 @@ export function TargetRow({ target }: { target: PerformanceTarget }) {
     setIsDeleting(false),
   );
   return (
-    <li className="grid gap-4 rounded-[20px] bg-canvas p-4">
+    <li className="grid gap-4 rounded-[20px] bg-row p-4">
       <div>
         <b className="block wrap-break-word">{target.name}</b>
         <ProgressBar

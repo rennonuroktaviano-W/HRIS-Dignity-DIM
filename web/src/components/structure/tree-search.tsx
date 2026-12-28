@@ -38,7 +38,7 @@ export function TreeSearch({
       }}
       className="absolute top-3 left-3 w-[min(280px,calc(100%-24px))] cursor-default"
     >
-      <label className="flex h-12 items-center gap-2.5 rounded-2xl bg-white px-4">
+      <label className="flex h-12 items-center gap-2.5 glass rounded-2xl px-4">
         <Icon name="search" size={20} />
         <span className="sr-only">Cari orang di pohon</span>
         <input
@@ -50,13 +50,13 @@ export function TreeSearch({
         />
       </label>
       {query && (
-        <ul className="mt-2 grid gap-1 rounded-2xl bg-white p-2">
+        <ul className="mt-2 grid gap-1 glass rounded-2xl p-2">
           {results.map((person) => (
             <li key={person.id}>
               <button
                 type="button"
                 onClick={() => pick(person)}
-                className="w-full rounded-xl px-3 py-2 text-left hover:bg-pale"
+                className="w-full rounded-xl px-3 py-2 text-left hover:bg-segment"
               >
                 <b className="block text-sm">{person.name}</b>
                 <span className="text-xs text-muted">{person.position}</span>

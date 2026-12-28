@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { Branch, PlacedNode } from "@/utils/org-tree";
 
 const LEAF = "M0 0C5-10 18-11 24-1C17 8 6 8 0 0Z";
-const LEAF_COLORS = ["#7fe0ae", "#feac25", "#70c7fc", "#3fbf8a"];
+const LEAF_COLORS = ["#c3cad8", "#5f7fc4", "#7e8aa3", "#8fa6d8"];
 
 /** Daun yang mengelilingi kotak BOD, seperti tajuk pohon. */
 function crownLeaves({ x, y, width, height }: PlacedNode) {
@@ -62,10 +62,10 @@ export const TreeBranches = memo(function TreeBranches({
           x2={0}
           y2={Math.max(height, 500)}
         >
-          <stop offset="0" stopColor="#feac25" />
-          <stop offset="0.4" stopColor="#5fd39a" />
-          <stop offset="0.65" stopColor="#4f9df5" />
-          <stop offset="1" stopColor="#70c7fc" />
+          <stop offset="0" stopColor="#e3e8f2" />
+          <stop offset="0.4" stopColor="#9aa5ba" />
+          <stop offset="0.65" stopColor="#5f7fc4" />
+          <stop offset="1" stopColor="#7e8aa3" />
         </linearGradient>
       </defs>
       <g

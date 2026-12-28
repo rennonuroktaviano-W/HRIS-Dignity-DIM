@@ -28,7 +28,7 @@ export function Dialog({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[min(520px,calc(100vw-32px))] animate-rise rounded-[32px] bg-white p-6 text-brand-navy backdrop:bg-brand-navy/60 sm:p-8"
+      className="m-auto w-[min(520px,calc(100vw-32px))] animate-rise glass-panel rounded-[32px] p-6 text-content backdrop:bg-black/50 sm:p-8"
     >
       <div className="grid gap-5">
         <h2

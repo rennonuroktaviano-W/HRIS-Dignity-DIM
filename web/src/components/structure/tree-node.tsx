@@ -56,9 +56,9 @@ export const TreeNode = memo(function TreeNode({
         />
       )}
       {node.kind === "loose" && (
-        <div className="grid size-full place-content-center rounded-[22px] border-2 border-dashed border-brand-sky bg-brand-navy text-center text-white">
+        <div className="grid size-full place-content-center rounded-[22px] border-2 border-dashed border-steel bg-canvas text-center">
           <b className="text-sm">Belum masuk divisi</b>
-          <span className="text-xs text-[#c6d4ef]">{node.size} orang</span>
+          <span className="text-xs text-muted">{node.size} orang</span>
         </div>
       )}
       {node.kind === "division" && (
@@ -69,7 +69,7 @@ export const TreeNode = memo(function TreeNode({
           type="button"
           aria-haspopup="dialog"
           onClick={() => open()}
-          className="flex size-full items-center gap-3 rounded-[22px] bg-brand-sky px-3.5 text-left hover:bg-[#9ad7fd]"
+          className="flex size-full items-center gap-3 rounded-[22px] bg-slate px-3.5 text-left hover:bg-[#4a5160]"
         >
           <Icon name="building" size={26} />
           <span className="min-w-0">
@@ -96,7 +96,7 @@ export const TreeNode = memo(function TreeNode({
           onClick={() => onToggle(node.key)}
           aria-expanded={!isCollapsed}
           aria-label={`${isCollapsed ? "Buka" : "Tutup"} cabang ${labelOf(node)}, ${node.size} orang`}
-          className="absolute -bottom-5 left-1/2 h-7 min-w-12 -translate-x-1/2 rounded-full border-2 border-brand-navy bg-brand-orange px-2.5 text-[13px] font-bold text-brand-navy hover:bg-[#ffc45c]"
+          className="absolute -bottom-5 left-1/2 h-7 min-w-12 -translate-x-1/2 rounded-full border-2 border-canvas bg-accent px-2.5 text-[13px] font-bold text-ink hover:bg-silver"
         >
           {isCollapsed ? `+${node.size}` : node.size}
         </button>
@@ -135,7 +135,7 @@ function Board({
   return (
     <div
       style={{ padding: BOARD.padding }}
-      className="size-full rounded-[32px] bg-linear-to-br from-[#ffc45c] to-brand-orange"
+      className="size-full rounded-[32px] bg-linear-to-br from-accent to-silver text-ink"
     >
       <div
         style={{ height: BOARD.header }}
@@ -158,14 +158,14 @@ function Board({
         <div
           aria-hidden="true"
           style={{ height: BOARD.link }}
-          className="mx-auto w-1 bg-brand-navy"
+          className="mx-auto w-1 bg-ink"
         />
       )}
       {directors.length > 0 && row(directors)}
       {ceos.length + directors.length === 0 && (
         <p
           style={{ height: BOARD.seat.height }}
-          className="grid place-items-center rounded-[18px] border-2 border-dashed border-brand-navy px-4 text-center text-sm font-semibold"
+          className="grid place-items-center rounded-[18px] border-2 border-dashed border-ink px-4 text-center text-sm font-semibold"
         >
           Belum ada CEO atau Direktur. Atur tingkatnya di tombol Jabatan.
         </p>
@@ -193,12 +193,12 @@ function Division({
 }) {
   const { division, head } = node;
   return (
-    <div className="flex size-full flex-col rounded-[24px] border-2 border-brand-sky bg-brand p-1.5 text-white">
+    <div className="flex size-full flex-col rounded-[24px] border-2 border-steel bg-navy p-1.5">
       <button
         type="button"
         aria-haspopup="dialog"
         onClick={() => onOpen()}
-        className="flex min-h-0 flex-1 items-center gap-2.5 rounded-[16px] px-2.5 text-left hover:bg-brand-dark"
+        className="flex min-h-0 flex-1 items-center gap-2.5 rounded-[16px] px-2.5 text-left hover:bg-navy-light"
       >
         <Icon name="tree" size={24} />
         <span className="min-w-0">
@@ -221,7 +221,7 @@ function Division({
           type="button"
           aria-haspopup="dialog"
           onClick={() => onOpen()}
-          className="h-15 rounded-[18px] border-2 border-dashed border-brand-sky text-sm font-semibold hover:bg-brand-dark"
+          className="h-15 rounded-[18px] border-2 border-dashed border-steel text-sm font-semibold hover:bg-navy-light"
         >
           Pilih head divisi
         </button>
@@ -250,7 +250,7 @@ function Seat({
       data-person={person.id}
       aria-haspopup="dialog"
       onClick={() => onOpen(person)}
-      className={`flex items-center gap-2.5 bg-white px-3 text-left text-brand-navy hover:bg-pale ${className} ${isSelected ? "ring-4 ring-brand-navy outline-3 outline-white" : ""}`}
+      className={`flex items-center gap-2.5 bg-surface px-3 text-left text-content hover:bg-slate ${className} ${isSelected ? "ring-4 ring-navy-bright outline-3 outline-accent" : ""}`}
     >
       <Avatar id={person.id} name={person.name} />
       <span className="min-w-0">

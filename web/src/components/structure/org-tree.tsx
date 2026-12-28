@@ -24,7 +24,7 @@ const MAX_ANIMATED = 80;
 const LEVEL_DELAY = 0.12;
 
 const toolStyle =
-  "grid h-11 min-w-11 place-items-center rounded-xl px-3 text-sm font-bold hover:bg-pale";
+  "grid h-11 min-w-11 place-items-center rounded-xl px-3 text-sm font-bold hover:bg-segment";
 
 type OpenDialog =
   | { type: "department"; id?: number; divisionId?: number }
@@ -157,7 +157,7 @@ export function OrgTree({
         {...handlers}
         // Browser menggulir bidang ini saat kartu di luar layar mendapat fokus.
         onScroll={(event) => event.currentTarget.scrollTo(0, 0)}
-        className="relative h-[calc(100dvh-250px)] min-h-[520px] cursor-grab touch-none overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_-10%,#0f5bd0_0%,#062f7d_38%,#001c4f_72%,#00102f_100%)] select-none active:cursor-grabbing"
+        className="relative h-[calc(100dvh-250px)] min-h-[520px] cursor-grab touch-none overflow-hidden rounded-[26px] bg-[radial-gradient(circle_at_50%_-10%,#3b414d_0%,#1b2233_45%,#0c0e13_100%)] select-none active:cursor-grabbing"
       >
         <div
           ref={layer}
@@ -189,7 +189,7 @@ export function OrgTree({
         <TreeSearch people={data.people} onPick={find} />
         <div
           data-fixed
-          className="absolute bottom-3 left-3 flex cursor-default gap-1 rounded-2xl bg-white p-1"
+          className="absolute bottom-3 left-3 flex cursor-default gap-1 glass-panel rounded-2xl p-1"
         >
           <button
             type="button"

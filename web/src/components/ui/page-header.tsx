@@ -19,7 +19,7 @@ export function PageHeader({
         <Link
           href={backHref}
           aria-label="Kembali"
-          className="grid size-12 place-items-center rounded-2xl bg-white transition hover:bg-pale"
+          className="grid size-12 place-items-center glass rounded-2xl transition hover:bg-field"
         >
           <Icon name="back" />
         </Link>

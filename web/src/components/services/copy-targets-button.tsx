@@ -30,7 +30,7 @@ export function CopyTargetsButton({
           setNote("");
           run(period);
         }}
-        className={`${buttons.soft} bg-white`}
+        className={buttons.soft}
       >
         {isPending ? "Menyalin" : `Salin target ${from}`}
       </button>

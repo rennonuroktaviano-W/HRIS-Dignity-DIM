@@ -40,7 +40,7 @@ async function Account() {
       />
       <div className="min-w-0">
         <p className="truncate text-sm font-bold">{employee?.name}</p>
-        <p title={company.name} className="truncate text-[13px] text-[#c6d4ef]">
+        <p title={company.name} className="truncate text-[13px] text-muted">
           {company.name}
         </p>
       </div>

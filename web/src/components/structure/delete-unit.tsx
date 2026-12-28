@@ -38,14 +38,14 @@ export function DeleteUnit({
           type="button"
           disabled={isPending}
           onClick={() => run()}
-          className={`${buttons.danger} bg-white`}
+          className={buttons.danger}
         >
           {isPending ? "Menghapus..." : "Ya, hapus"}
         </button>
         <button
           type="button"
           onClick={() => setIsAsking(false)}
-          className={`${buttons.soft} bg-white`}
+          className={buttons.soft}
         >
           Tidak jadi
         </button>

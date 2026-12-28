@@ -38,7 +38,7 @@ export default async function ClientPage({
         </Tag>
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-[334px_minmax(0,1fr)]">
-        <section className="grid gap-9 overflow-hidden rounded-[26px] bg-pale px-6 py-9">
+        <section className="grid gap-9 overflow-hidden glass rounded-[26px] px-6 py-9">
           <IdCard name={client.name} code={client.code} />
           <Facts
             rows={[
@@ -55,7 +55,7 @@ export default async function ClientPage({
           />
           <Link
             href={`/pemilik/klien/${client.id}/ubah`}
-            className={`${buttons.soft} bg-white`}
+            className={buttons.soft}
           >
             Ubah data
           </Link>

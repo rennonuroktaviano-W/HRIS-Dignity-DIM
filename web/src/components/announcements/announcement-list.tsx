@@ -27,7 +27,7 @@ export function AnnouncementList({
         <li key={item.id} className="group">
           <Link
             href={`/pengumuman/${item.id}`}
-            className="grid gap-x-6 gap-y-2 rounded-2xl px-4 py-4 text-[15px] leading-[21px] transition group-odd:bg-canvas hover:bg-pale lg:grid-cols-[minmax(0,1fr)_230px_110px] lg:items-center"
+            className="grid gap-x-6 gap-y-2 rounded-2xl px-4 py-4 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment lg:grid-cols-[minmax(0,1fr)_230px_110px] lg:items-center"
           >
             <span className="min-w-0">
               <b className="block font-bold wrap-break-word">{item.title}</b>

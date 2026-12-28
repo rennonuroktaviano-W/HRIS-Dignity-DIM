@@ -75,9 +75,9 @@ export function RegulationForm() {
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className="grid min-h-32 place-items-center gap-2 rounded-[22px] border-2 border-dashed border-segment bg-canvas px-4 py-5 text-center transition hover:border-brand hover:bg-pale"
+        className="grid min-h-32 place-items-center gap-2 rounded-[22px] border-2 border-dashed border-segment bg-row px-4 py-5 text-center transition hover:border-accent hover:bg-segment"
       >
-        <span className="text-brand">
+        <span className="text-silver">
           <Icon name="document" size={32} />
         </span>
         <span className="min-w-0 max-w-full">
@@ -134,9 +134,9 @@ export function RegulationList({
         {regulations.map((regulation) => (
           <li
             key={regulation.id}
-            className="flex flex-wrap items-center gap-3 rounded-2xl bg-canvas p-3"
+            className="flex flex-wrap items-center gap-3 rounded-2xl bg-row p-3"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-pale text-brand">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-navy text-silver">
               <Icon name="document" size={24} />
             </span>
             <p className="min-w-0 flex-1 basis-40">

@@ -1,4 +1,4 @@
-const COLORS = ["#0a4fc0", "#07503d", "#8a4b00", "#7a2f8f", "#a3211a", "#0b6477"];
+const COLORS = ["#2f5099", "#4b556a", "#1f3869", "#5d6980", "#3a5a8c", "#6a5f78"];
 
 /** Inisial dengan warna tetap untuk setiap orang. */
 export function Avatar({ id, name }: { id: number; name: string }) {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { OfflineNotice } from "@/components/layout/offline-notice";
 import { siteConfig } from "@/lib/config";
@@ -21,6 +21,11 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
   },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#0c0e13",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

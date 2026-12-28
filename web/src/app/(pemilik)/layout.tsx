@@ -46,7 +46,7 @@ async function Account() {
   return (
     <div className="min-w-0">
       <p className="truncate text-sm font-bold">{owner.name}</p>
-      <p className="truncate text-[13px] text-[#c6d4ef]">Superadmin</p>
+      <p className="truncate text-[13px] text-muted">Superadmin</p>
     </div>
   );
 }

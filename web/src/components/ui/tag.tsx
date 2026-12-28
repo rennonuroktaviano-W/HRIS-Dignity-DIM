@@ -3,7 +3,7 @@ const TONES = {
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
   neutral: "bg-neutral-soft text-neutral",
-  brand: "bg-pale text-brand",
+  brand: "bg-navy text-content",
 };
 
 export type Tone = keyof typeof TONES;

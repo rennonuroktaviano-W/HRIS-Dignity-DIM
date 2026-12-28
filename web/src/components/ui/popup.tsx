@@ -34,7 +34,7 @@ export function placePopup(
 }
 
 export const popupStyle =
-  "fixed inset-auto m-0 overflow-hidden rounded-[22px] border border-segment bg-white p-2 text-brand-navy shadow-[0_18px_44px_-12px_rgb(0_28_79/0.28)] open:flex open:flex-col open:animate-drop";
+  "fixed inset-auto m-0 overflow-hidden glass-panel rounded-[22px] p-2 text-content open:flex open:flex-col open:animate-drop";
 
 export function usePopup(anchor: RefObject<HTMLElement | null>, width?: number) {
   const id = useId();

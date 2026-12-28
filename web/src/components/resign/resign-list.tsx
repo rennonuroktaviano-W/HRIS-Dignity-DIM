@@ -25,7 +25,7 @@ export function ResignList({ rows }: { rows: Row[] }) {
           <li key={row.id} className="group">
             <Link
               href={`/karyawan/resign/${row.id}`}
-              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-canvas hover:bg-pale ${columns}`}
+              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
             >
               <span className="min-w-0">
                 <b className="block font-bold wrap-break-word">{row.name}</b>

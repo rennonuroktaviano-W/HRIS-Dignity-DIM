@@ -123,7 +123,7 @@ export function AnnouncementForm({
             {options.map(({ value, label }) => (
               <label
                 key={value}
-                className="flex h-12 cursor-pointer items-center gap-2.5 rounded-2xl bg-field px-4 text-[15px] font-semibold has-checked:bg-brand-navy has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-brand-orange"
+                className="flex h-12 cursor-pointer items-center gap-2.5 rounded-2xl bg-field px-4 text-[15px] font-semibold has-checked:bg-accent has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-accent"
               >
                 <input
                   type="radio"
@@ -205,25 +205,23 @@ function Preview({
   return (
     <section aria-label="Pratinjau di aplikasi" className="grid gap-3">
       <p className="text-[15px] text-muted">Pratinjau di aplikasi</p>
-      <div className="overflow-hidden rounded-[32px] bg-brand">
+      <div className="overflow-hidden rounded-[32px] bg-surface">
         <div className="relative overflow-hidden px-6 pt-24 pb-7 text-white">
           <BrandArc
-            className="-top-10 -right-20 w-64"
-            light="#1b84ea"
-            dark="#083b93"
+            className="-top-10 -right-20 w-64 blur-md"
           />
           <p className="relative text-[28px] leading-8 font-bold tracking-tight wrap-break-word">
             {title || "Judul pengumuman"}
           </p>
         </div>
-        <div className="rounded-t-[28px] bg-white p-6">
+        <div className="glass-panel rounded-t-[28px] p-6">
           <p className="min-h-32 text-[15px] leading-6 wrap-break-word whitespace-pre-line">
             {body || "Isi pengumuman tampil di sini."}
           </p>
           {(allowLikes || allowComments) && (
             <div className="mt-4 flex gap-5 text-sm font-semibold">
               {allowLikes && (
-                <span className="flex items-center gap-1.5 text-[#c41f3e]">
+                <span className="flex items-center gap-1.5 text-like">
                   <Icon name="heart" size={20} />
                   Suka
                 </span>

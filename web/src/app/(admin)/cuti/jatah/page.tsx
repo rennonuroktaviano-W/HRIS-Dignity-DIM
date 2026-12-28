@@ -52,8 +52,8 @@ export default async function QuotaPage({
                 aria-current={value === year ? "true" : undefined}
                 className={`inline-flex h-12 items-center rounded-2xl px-4 text-[15px] font-semibold transition ${
                   value === year
-                    ? "bg-brand-navy text-white"
-                    : "bg-field hover:bg-pale"
+                    ? "bg-accent text-ink"
+                    : "bg-field hover:bg-segment"
                 }`}
               >
                 {value}

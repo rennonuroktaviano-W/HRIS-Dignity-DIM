@@ -66,7 +66,7 @@ export function LoginScreen() {
               aria-pressed={showPassword}
               aria-label="Tampilkan password"
               onClick={() => setShowPassword((shown) => !shown)}
-              className="-mr-2 h-10 rounded-xl px-3 text-sm font-semibold text-brand"
+              className="-mr-2 h-10 rounded-xl px-3 text-sm font-semibold text-silver"
             >
               {showPassword ? "Tutup" : "Lihat"}
             </button>

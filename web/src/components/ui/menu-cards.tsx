@@ -23,9 +23,9 @@ export function MenuCards({
         <Link
           key={href}
           href={href}
-          className="flex items-center gap-3.5 rounded-[22px] bg-white p-4 transition hover:bg-pale active:scale-[0.98]"
+          className="flex items-center gap-3.5 glass rounded-[22px] p-4 transition hover:bg-field active:scale-[0.98]"
         >
-          <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-pale text-brand">
+          <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-navy text-silver">
             <Icon name={icon} size={26} />
           </span>
           <span className="min-w-0 flex-1">
@@ -33,7 +33,7 @@ export function MenuCards({
             <span className="block text-sm text-muted">{text}</span>
           </span>
           {waiting > 0 && (
-            <span className="rounded-full bg-brand-orange px-2.5 text-sm leading-6 font-bold">
+            <span className="rounded-full bg-accent px-2.5 text-ink text-sm leading-6 font-bold">
               {waiting}
               <span className="sr-only"> menunggu keputusan</span>
             </span>

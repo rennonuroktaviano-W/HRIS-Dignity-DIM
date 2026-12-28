@@ -22,33 +22,33 @@ export function LoginFrame({
 }) {
   return (
     <main
-      className={`grid flex-1 lg:grid-cols-2 lg:grid-rows-1 ${isCompact ? "" : "grid-rows-[auto_1fr]"}`}
+      className={`relative grid flex-1 overflow-hidden lg:grid-cols-2 lg:grid-rows-1 ${isCompact ? "" : "grid-rows-[auto_1fr]"}`}
     >
+      <BrandArc className="top-24 -left-32 hidden w-[900px] max-w-none blur-xl lg:block" />
       <div
-        className={`relative overflow-hidden bg-brand px-6 py-12 lg:p-14 ${isCompact ? "hidden lg:block" : ""}`}
+        className={`relative px-6 py-12 lg:p-14 ${isCompact ? "hidden lg:block" : ""}`}
       >
-        <BrandArc
-          light="#1c66d6"
-          dark="#083b93"
-          className="top-24 -left-32 w-[820px] max-w-none"
-        />
         <div className="relative lg:mt-8">
           <IdCard name={card.name} code={card.code} />
         </div>
-        <p className="absolute inset-x-14 bottom-12 hidden text-[46px] leading-[52px] font-bold tracking-tight text-white lg:block">
+        <p className="absolute inset-x-14 bottom-12 hidden text-[46px] leading-[52px] font-bold tracking-tight lg:block">
           Kelola tim dari satu tempat
         </p>
       </div>
-      <div className="grid place-items-center px-5 py-10 sm:px-10">
+      <div
+        className={`glass-panel relative grid place-items-center px-5 py-10 sm:px-10 lg:rounded-l-[36px] ${isCompact ? "" : "rounded-t-[36px] lg:rounded-tr-none"}`}
+      >
         <div className={`w-full max-w-[380px] animate-rise ${isCompact ? "text-center" : ""}`}>
-          <Image
-            src="/images/logo.png"
-            alt="Dignity HRIS"
-            width={784}
-            height={227}
-            priority
-            className={`mb-7 h-auto w-52 ${isCompact ? "mx-auto" : ""}`}
-          />
+          <div className="mb-6 inline-block rounded-[18px] bg-white px-4 py-3">
+            <Image
+              src="/images/logo.png"
+              alt="Dignity HRIS"
+              width={784}
+              height={227}
+              priority
+              className="h-auto w-44"
+            />
+          </div>
           <h1 className="text-[32px] leading-10 font-bold tracking-tight">
             {title}
           </h1>

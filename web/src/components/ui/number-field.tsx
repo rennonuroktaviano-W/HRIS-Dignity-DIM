@@ -5,7 +5,7 @@ import { changeValue } from "@/utils/native-input";
 import { control, Frame, useFieldError, type FieldProps } from "./field";
 
 const button =
-  "grid size-10 place-items-center rounded-xl bg-white text-xl leading-none font-bold text-brand transition hover:bg-pale active:scale-95 disabled:opacity-40";
+  "grid size-10 place-items-center rounded-xl bg-segment text-xl leading-none font-bold text-silver transition hover:bg-white/30 active:scale-95 disabled:opacity-40";
 
 /** Angka bulat dengan tombol kurang dan tambah. */
 export function NumberField({

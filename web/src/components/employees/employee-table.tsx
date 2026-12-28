@@ -40,7 +40,7 @@ export function EmployeeTable({
           <li key={employee.id} className="group">
             <Link
               href={`/karyawan/${employee.id}${isEditing ? "/ubah" : ""}`}
-              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-canvas hover:bg-pale ${columns}`}
+              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
             >
               <span className="min-w-0">
                 <b className="block font-bold wrap-break-word">

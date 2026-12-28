@@ -86,10 +86,10 @@ export function PinScreen() {
             key={index}
             className={`size-5 rounded-full border-2 transition duration-200 ${
               index < pin.length
-                ? "scale-110 border-brand bg-brand"
+                ? "scale-110 border-accent bg-accent"
                 : hasFailed
                   ? "border-danger"
-                  : "border-[#a9b7d1]"
+                  : "border-steel"
             } ${isLocked ? "animate-pulse" : ""}`}
           />
         ))}
@@ -122,8 +122,8 @@ export function PinScreen() {
                 key === ERASE
                   ? "text-muted hover:bg-field"
                   : typed === key
-                    ? "scale-90 bg-brand text-white"
-                    : "bg-field hover:bg-pale active:bg-brand active:text-white"
+                    ? "scale-90 bg-accent text-ink"
+                    : "bg-field hover:bg-segment active:bg-accent active:text-ink"
               }`}
             >
               {key === ERASE ? <Icon name="erase" size={28} /> : key}

@@ -35,13 +35,13 @@ export function NewLoginDialog({
 
   return (
     <Dialog title={title} onClose={onDone}>
-      <dl className="grid gap-3 rounded-[20px] bg-brand-navy p-5 text-white">
+      <dl className="grid gap-3 rounded-[20px] bg-navy p-5">
         {rows.map(([label, value]) => (
           <div
             key={label}
             className="flex flex-wrap items-center justify-between gap-x-4"
           >
-            <dt className="text-sm text-[#c6d4ef]">{label}</dt>
+            <dt className="text-sm text-muted">{label}</dt>
             <dd
               className={
                 label === "Password"

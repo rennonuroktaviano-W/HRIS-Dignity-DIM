@@ -19,7 +19,7 @@ export function HrList({ accounts }: { accounts: Account[] }) {
       {accounts.map(({ id, name, isActive, lastLoginAt, company, code }) => (
         <li
           key={id}
-          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-canvas px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-row px-4 py-3"
         >
           <p className="min-w-0 flex-1 basis-44">
             <b className="block wrap-break-word">{name}</b>

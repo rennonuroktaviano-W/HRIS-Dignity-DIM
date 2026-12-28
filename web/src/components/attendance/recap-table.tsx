@@ -29,7 +29,7 @@ export function RecapTable({ rows }: { rows: Recap["rows"] }) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="odd:bg-canvas">
+            <tr key={row.id} className="odd:bg-row">
               <th
                 scope="row"
                 className="rounded-l-2xl px-4 py-3 text-left font-normal"

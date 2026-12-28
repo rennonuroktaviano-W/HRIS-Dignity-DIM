@@ -31,7 +31,7 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
   ];
   return (
     <li
-      className={`grid gap-3 rounded-2xl px-4 py-3 text-[15px] leading-[21px] odd:bg-canvas ${quotaColumns}`}
+      className={`grid gap-3 rounded-2xl px-4 py-3 text-[15px] leading-[21px] odd:bg-row ${quotaColumns}`}
     >
       <div className="min-w-0">
         <b className="block wrap-break-word">{row.name}</b>
@@ -72,7 +72,7 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
               setIsSaved(false);
             }}
             aria-label={`Jatah cuti ${row.name}`}
-            className="h-12 w-20 rounded-2xl border border-segment bg-white px-3 text-center text-base font-bold outline-none focus:border-brand focus:ring-2 focus:ring-brand"
+            className="h-12 w-20 rounded-2xl border border-segment bg-field px-3 text-center text-base font-bold outline-none focus:border-accent focus:ring-2 focus:ring-accent"
           />
           <span className="text-muted">hari</span>
           <button

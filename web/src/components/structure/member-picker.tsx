@@ -34,7 +34,7 @@ export function MemberPicker({
             key={person.id}
             // Yang tidak cocok disembunyikan saja, supaya centangnya tetap.
             hidden={!person.name.toLowerCase().includes(query)}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-canvas px-3 py-1.5 text-sm transition hover:bg-pale has-checked:bg-pale [&[hidden]]:hidden"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-row px-3 py-1.5 text-sm transition hover:bg-segment has-checked:bg-segment [&[hidden]]:hidden"
           >
             <input
               type="checkbox"

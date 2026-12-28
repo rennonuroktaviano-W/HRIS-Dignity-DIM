@@ -15,7 +15,7 @@ import {
 } from "@/utils/native-input";
 
 export const control =
-  "block h-6 w-full bg-transparent text-left text-base font-semibold text-brand-navy outline-none placeholder:font-normal placeholder:text-muted";
+  "block h-6 w-full bg-transparent text-left text-base font-semibold text-content outline-none placeholder:font-normal placeholder:text-muted";
 
 export type FieldProps = {
   label: string;
@@ -61,7 +61,7 @@ export function Frame({
     <div className="min-w-0">
       <div
         ref={frameRef}
-        className={`relative flex items-center gap-2 rounded-[18px] border-2 px-4 py-2 transition focus-within:border-brand focus-within:bg-white has-[input:disabled]:opacity-60 ${
+        className={`relative flex items-center gap-2 rounded-[18px] border-2 px-4 py-2 transition focus-within:border-accent focus-within:bg-segment has-[input:disabled]:opacity-60 ${
           error ? "border-danger bg-danger-soft" : "border-transparent bg-field"
         }`}
       >
@@ -141,7 +141,7 @@ export function TextAreaField({
         aria-describedby={error || hint ? `${id}-hint` : undefined}
         aria-invalid={Boolean(error)}
         // Tingginya mengikuti isi kalau browsernya mendukung.
-        className="block field-sizing-content max-h-[60vh] w-full resize-y bg-transparent text-base leading-7 text-brand-navy outline-none placeholder:text-muted supports-[field-sizing:content]:resize-none"
+        className="block field-sizing-content max-h-[60vh] w-full resize-y bg-transparent text-base leading-7 text-content outline-none placeholder:text-muted supports-[field-sizing:content]:resize-none"
         onInvalid={showInvalid}
         onChange={(event) => {
           clearError();
@@ -159,7 +159,7 @@ export function CheckField({
   ...input
 }: FieldProps & ComponentProps<"input">) {
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-[18px] border-2 border-transparent bg-field px-4 py-2.5 transition hover:bg-pale has-checked:border-brand has-checked:bg-white has-disabled:cursor-not-allowed has-disabled:opacity-60">
+    <label className="flex cursor-pointer items-center gap-4 rounded-[18px] border-2 border-transparent bg-field px-4 py-2.5 transition hover:bg-segment has-checked:border-accent has-checked:bg-segment has-disabled:cursor-not-allowed has-disabled:opacity-60">
       <input type="checkbox" className="size-6" {...input} />
       <span>
         <span className="block text-[15px] font-semibold">{label}</span>

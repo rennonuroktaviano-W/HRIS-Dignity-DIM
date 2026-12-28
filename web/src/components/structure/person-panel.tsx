@@ -47,7 +47,7 @@ export function PersonPanel({
       role="dialog"
       aria-label={person.name}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="absolute inset-x-3 bottom-3 z-10 grid max-h-[72%] cursor-default gap-4 overflow-y-auto rounded-[26px] bg-white p-5 sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-24px)] sm:w-86"
+      className="absolute inset-x-3 bottom-3 z-10 grid max-h-[72%] cursor-default gap-4 overflow-y-auto glass-panel rounded-[26px] p-5 sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-24px)] sm:w-86"
     >
       <div className="flex items-start gap-3">
         <Avatar id={person.id} name={person.name} />
@@ -59,7 +59,7 @@ export function PersonPanel({
           // Pengguna keyboard langsung berada di panel ini.
           autoFocus
           onClick={onClose}
-          className="h-11 rounded-xl px-3 text-sm font-semibold text-brand hover:bg-field"
+          className="h-11 rounded-xl px-3 text-sm font-semibold text-silver hover:bg-field"
         >
           Tutup
         </button>
@@ -139,7 +139,7 @@ export function PersonPanel({
       </form>
       <Link
         href={`/karyawan/${person.id}`}
-        className="text-[15px] font-semibold text-brand underline"
+        className="text-[15px] font-semibold text-silver underline"
       >
         Buka data karyawan
       </Link>

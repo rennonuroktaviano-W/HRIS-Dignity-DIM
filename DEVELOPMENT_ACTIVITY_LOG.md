@@ -987,3 +987,37 @@ Jawaban HR selalu tampil di sisi kiri, berlawanan dengan pesan karyawan.
 
 **Commit terkait:**
 - Memperbaiki posisi jawaban HR di percakapan tiket
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tema web admin
+
+**Ringkasan:**
+Web admin HR dan superadmin memakai tema gelap kaca buram yang sama dengan aplikasi karyawan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Warna, latar, kartu, tombol, tabel, dan isian mengikuti palet abu gelap dengan sedikit navy.
+- [x] Sidebar, dialog, kalender, dan daftar pilihan memakai kaca buram.
+- [x] Halaman login HR, layar PIN, dan halaman superadmin ikut bertema gelap.
+- [x] Pohon struktur perusahaan memakai warna abu dan navy.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menerapkan tema gelap kaca buram di web admin

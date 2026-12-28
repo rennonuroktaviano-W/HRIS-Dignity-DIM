@@ -41,7 +41,7 @@ export function AttendanceList({
                   ? `/absen/${row.attendanceId}`
                   : `/karyawan/${row.employeeId}`
               }
-              className={`grid min-h-17 gap-x-4 gap-y-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-canvas hover:bg-pale ${columns}`}
+              className={`grid min-h-17 gap-x-4 gap-y-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
             >
               <Avatar photoId={row.photoId} name={row.name} />
               <span className="min-w-0">
@@ -101,12 +101,12 @@ function Time({ label, value }: { label: string; value: string | null }) {
 
 function Avatar({ photoId, name }: { photoId: number | null; name: string }) {
   const frame =
-    "row-span-5 size-13 rounded-2xl bg-pale lg:row-span-1";
+    "row-span-5 size-13 rounded-2xl bg-segment lg:row-span-1";
   if (photoId === null) {
     return (
       <span
         aria-hidden="true"
-        className={`grid place-items-center text-lg font-bold text-brand ${frame}`}
+        className={`grid place-items-center text-lg font-bold text-silver ${frame}`}
       >
         {name.charAt(0)}
       </span>

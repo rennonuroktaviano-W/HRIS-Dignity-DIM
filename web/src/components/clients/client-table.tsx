@@ -24,7 +24,7 @@ export function ClientTable({ clients }: { clients: Row[] }) {
           <li key={client.id} className="group">
             <Link
               href={`/pemilik/klien/${client.id}`}
-              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-canvas hover:bg-pale ${columns}`}
+              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
             >
               <b className="min-w-0 font-bold wrap-break-word">{client.name}</b>
               <span>{client.code}</span>

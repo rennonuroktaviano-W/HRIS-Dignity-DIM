@@ -53,7 +53,7 @@ export default async function EmployeePage({
         </Tag>
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-[334px_minmax(0,1fr)]">
-        <section className="grid gap-9 overflow-hidden rounded-[26px] bg-pale px-6 py-9">
+        <section className="grid gap-9 overflow-hidden glass rounded-[26px] px-6 py-9">
           <IdCard name={employee.name} code={employee.companyCode} />
           <dl className="grid gap-3 text-[15px]">
             {facts.map(([label, value]) => (
@@ -67,7 +67,7 @@ export default async function EmployeePage({
           </dl>
           <Link
             href={`/karyawan/${employee.id}/ubah`}
-            className={`${buttons.soft} bg-white`}
+            className={buttons.soft}
           >
             Ubah data
           </Link>
@@ -110,9 +110,9 @@ export default async function EmployeePage({
           <section className={panel}>
             <h2 className="text-[19px] font-bold">Bulan ini</h2>
             <dl className="mt-3.5 grid grid-cols-3 gap-3">
-              <Stat label="Hadir" value={summary.present} tone="bg-brand text-white" />
-              <Stat label="Terlambat" value={summary.late} tone="bg-brand-orange" />
-              <Stat label="Sisa cuti" value={summary.leaveLeft} tone="bg-brand-sky" />
+              <Stat label="Hadir" value={summary.present} tone="bg-accent text-ink" />
+              <Stat label="Terlambat" value={summary.late} tone="bg-navy-bright" />
+              <Stat label="Sisa cuti" value={summary.leaveLeft} tone="bg-segment" />
             </dl>
           </section>
           {!isSelf && (

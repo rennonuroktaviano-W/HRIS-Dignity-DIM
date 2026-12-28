@@ -40,13 +40,13 @@ export default async function TicketPage({
               className={`max-w-[85%] min-w-0 ${message.isHr ? "justify-self-end" : "justify-self-start"}`}
             >
               <p className="mb-1 px-1 text-[13px] text-muted">
-                <b className="text-brand-navy">{message.name}</b>
+                <b className="text-content">{message.name}</b>
                 {message.isHr && " (HR)"}, {dateTime(message.sentAt)}
               </p>
               <p
                 className={`w-fit max-w-full rounded-[20px] px-4 py-3 text-[15px] leading-6 wrap-break-word whitespace-pre-line ${
                   message.isHr
-                    ? "ml-auto rounded-tr-md bg-brand text-white"
+                    ? "ml-auto rounded-tr-md bg-accent text-ink"
                     : "rounded-tl-md bg-field"
                 }`}
               >

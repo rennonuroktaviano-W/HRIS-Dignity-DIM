@@ -16,12 +16,12 @@ export function FilterTabs({
           aria-current={item.isActive ? "true" : undefined}
           className={`inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-[15px] font-semibold transition ${
             item.isActive
-              ? "bg-brand-navy text-white"
-              : "bg-white hover:bg-pale"
+              ? "bg-accent text-ink"
+              : "glass hover:bg-field"
           }`}
         >
           {item.label}
-          <span className={item.isActive ? "text-brand-sky" : "text-muted"}>
+          <span className={item.isActive ? "text-ink/70" : "text-muted"}>
             {item.count}
           </span>
         </Link>
