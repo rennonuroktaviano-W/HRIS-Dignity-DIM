@@ -61,7 +61,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 
 HR hanya bisa melihat dan mengubah data perusahaannya. Setiap server action memeriksa sesi dan perusahaan lagi. Password baru hanya tampil sekali dan tidak tersimpan sebagai teks biasa.
 
-Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta dimuat setelah tombolnya ditekan, karena titik lokasi dikirim ke OpenStreetMap atau Google.
+Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta di detail absen memakai OpenStreetMap, jadi titik lokasi absen dikirim ke sana saat halaman dibuka.
 
 Isi `NEXT_PUBLIC_SITE_URL` dengan alamat `https://` saat dipasang di server, supaya cookie hanya dikirim lewat koneksi terenkripsi.
 

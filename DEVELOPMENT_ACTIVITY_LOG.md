@@ -402,3 +402,32 @@
 
 **Commit terkait:**
 - Menambahkan halaman absen dan cuti di web admin
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Detail absen di web admin
+
+**Ringkasan:** Peta lokasi absen masuk dan pulang langsung tampil saat halaman dibuka.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Menampilkan peta langsung tanpa tombol buka dan tutup.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menampilkan peta absen secara langsung
