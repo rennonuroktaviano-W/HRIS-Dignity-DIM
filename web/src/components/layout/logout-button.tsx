@@ -1,14 +1,19 @@
 "use client";
 
-import { logoutAction } from "@/app/login/actions";
 import { Icon } from "@/components/ui/icon";
 import { useServerAction } from "@/hooks/use-server-action";
+import type { ActionResult } from "@/types/admin";
 
-export function LogoutButton() {
-  const { run, isPending } = useServerAction(logoutAction, () => {
+export function LogoutButton({
+  action,
+  loginPath,
+}: {
+  action: () => Promise<ActionResult>;
+  loginPath: string;
+}) {
+  const { run, isPending } = useServerAction(action, () => {
     // Muat ulang penuh, supaya data perusahaan tidak tersisa di browser.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/login");
+    window.location.assign(loginPath);
   });
   return (
     <button

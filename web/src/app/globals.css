@@ -50,9 +50,12 @@ body {
   }
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-brand-orange);
-  outline-offset: 2px;
+/* Di layer base, supaya kolom isian bisa memakai garis fokusnya sendiri. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-brand-orange);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

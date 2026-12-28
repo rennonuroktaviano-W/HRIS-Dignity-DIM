@@ -85,3 +85,12 @@ export type Announcement = {
   /** Waktu terbit setempat, kosong kalau masih draf. */
   publishedAt: string | null;
 };
+
+/** Perusahaan klien yang bisa diubah pemilik Dignity. */
+export type Client = {
+  id: number;
+  name: string;
+  code: string;
+  workStart: string;
+  workEnd: string;
+};

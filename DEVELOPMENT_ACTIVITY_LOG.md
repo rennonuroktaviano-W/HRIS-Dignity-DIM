@@ -493,3 +493,37 @@
 
 **Commit terkait:**
 - Memisahkan admin dan superadmin ke tabel sendiri
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Halaman pemilik Dignity
+
+**Ringkasan:** Pemilik Dignity bisa masuk memakai PIN dan mengelola perusahaan klien.
+
+#### Fixed
+- [x] Menutup celah banyak tebakan password atau PIN bersamaan yang bisa melewati kunci akun.
+
+#### Add
+- [x] Halaman login pemilik dengan PIN 4 angka di `/pemilik`.
+- [x] Daftar, pencarian, tambah, dan ubah perusahaan klien beserta akun HR pertamanya.
+- [x] Reset password HR klien, serta nonaktifkan dan aktifkan klien.
+- [x] Halaman ubah PIN dan perintah `npm run db:superadmin` untuk PIN yang lupa.
+
+#### UI Update
+- [x] Memakai kerangka menu yang sama untuk HR dan pemilik.
+- [x] Merapikan garis fokus ganda di kolom isian.
+
+#### Logic Update
+- [x] Mengunci login pemilik selama 1 jam setelah 5 kali salah.
+
+#### Backend Update
+- [x] Memisahkan sesi pemilik dari sesi HR dan karyawan.
+
+#### Database Update
+- [x] Membuat tabel `superadmin_sessions` dan mengisi akun pemilik di `hris_v2`.
+
+#### Integration Update
+- [x] Menguji klien baru dari halaman pemilik sampai HR-nya bisa masuk, di database percobaan.
+- [x] Memeriksa login pemilik, HR, dan karyawan di `hris_v2`.
+
+**Commit terkait:**
+- Menambahkan halaman pemilik untuk mengelola klien

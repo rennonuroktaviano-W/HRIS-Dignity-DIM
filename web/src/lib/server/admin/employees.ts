@@ -373,6 +373,21 @@ export async function setActive(
   });
 }
 
+/** Mengganti password, membuka kunci, dan mengeluarkan semua perangkat. */
+export async function replacePassword(
+  userId: number,
+  passwordHash: string,
+  db: PoolConnection,
+) {
+  await execute(
+    `UPDATE users SET password_hash = ?, password_changed_at = ?,
+       failed_attempts = 0, locked_until = NULL WHERE id = ?`,
+    [passwordHash, new Date(), userId],
+    db,
+  );
+  await execute("DELETE FROM sessions WHERE user_id = ?", [userId], db);
+}
+
 /**
  * Membuat password baru dan mengeluarkan akun itu dari semua perangkat.
  * Karyawan yang belum punya akun langsung dibuatkan.
@@ -403,17 +418,7 @@ export async function resetPassword(
     if (account.userId === user.userId) {
       throw invalid("Ubah password akunmu sendiri lewat aplikasi karyawan");
     }
-    await execute(
-      `UPDATE users SET password_hash = ?, password_changed_at = ?,
-         failed_attempts = 0, locked_until = NULL WHERE id = ?`,
-      [passwordHash, new Date(), account.userId],
-      db,
-    );
-    await execute(
-      "DELETE FROM sessions WHERE user_id = ?",
-      [account.userId],
-      db,
-    );
+    await replacePassword(account.userId, passwordHash, db);
     return login;
   }).catch(explainDuplicate);
 }

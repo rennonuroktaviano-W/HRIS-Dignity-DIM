@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:akun": "node --env-file=.env.local scripts/siapkan-akun.mjs",
+    "db:superadmin": "node --env-file=.env.local scripts/superadmin.mjs",
     "db:impor": "node --env-file=.env.local scripts/impor-karyawan.mjs"
   },
   "dependencies": {

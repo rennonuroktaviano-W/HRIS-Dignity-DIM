@@ -6,11 +6,12 @@ import { cache } from "react";
 import { adminCookie, siteConfig } from "@/lib/config";
 import { ADMIN_SESSION_HOURS, findUser, login, logout } from "../auth";
 
-const cookieOptions = {
+export const cookieOptions = {
   httpOnly: true,
   sameSite: "lax",
   secure: siteConfig.url.startsWith("https:"),
   path: "/",
+  maxAge: ADMIN_SESSION_HOURS * 3600,
 } as const;
 
 export const findHr = cache(async () => {
@@ -32,10 +33,7 @@ export async function startSession(
   password: string,
 ) {
   const token = await login(companyCode, name, password, { forAdmin: true });
-  (await cookies()).set(adminCookie, token, {
-    ...cookieOptions,
-    maxAge: ADMIN_SESSION_HOURS * 3600,
-  });
+  (await cookies()).set(adminCookie, token, cookieOptions);
 }
 
 export async function endSession() {

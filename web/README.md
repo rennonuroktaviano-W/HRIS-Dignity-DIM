@@ -38,7 +38,9 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 `database/003_admins_dan_superadmin.sql` membuat dua tabel dan wajib dijalankan sebelum versi ini dipakai:
 
 - `admins`: akun yang boleh masuk ke web admin perusahaannya. Kolom `users.role` tidak dipakai lagi.
-- `superadmin`: pemilik Dignity. Halaman loginnya belum ada.
+- `superadmin`: pemilik Dignity.
+
+`database/004_sesi_superadmin.sql` menyimpan sesi pemilik Dignity. Setelah itu jalankan `npm run db:superadmin` untuk mengisi PIN 4 angka. Perintah yang sama mengganti PIN yang lupa dan membuka akun yang terkunci.
 
 ### Memindahkan karyawan dari HRIS lama
 
@@ -67,6 +69,21 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/kantor` | Titik kantor dan jarak absen |
 
 HR hanya bisa melihat dan mengubah data perusahaannya. Setiap server action memeriksa sesi dan perusahaan lagi. Password baru hanya tampil sekali dan tidak tersimpan sebagai teks biasa.
+
+## Halaman pemilik Dignity
+
+Masuk di `/pemilik` memakai PIN 4 angka. Sesinya terpisah dari HR dan berlaku 12 jam. Setelah 5 kali salah, login terkunci 1 jam.
+
+| Alamat | Fungsi |
+| --- | --- |
+| `/pemilik/klien` | Daftar dan pencarian perusahaan klien |
+| `/pemilik/klien/tambah` | Tambah klien beserta akun HR pertamanya |
+| `/pemilik/klien/{id}` | Detail, reset password HR, nonaktifkan klien |
+| `/pemilik/pin` | Ubah PIN |
+
+PIN 4 angka hanya punya 10.000 kemungkinan. Ganti PIN awal dan batasi akses ke `/pemilik` sebelum web dibuka ke internet.
+
+## Berkas dan alamat
 
 Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta di detail absen memakai OpenStreetMap, jadi titik lokasi absen dikirim ke sana saat halaman dibuka.
 

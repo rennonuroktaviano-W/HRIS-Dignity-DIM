@@ -11,6 +11,14 @@ export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 200;
 
 /**
+ * PIN pemilik Dignity: tepat 4 angka.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export const isPin = (value) =>
+  typeof value === "string" && /^\d{4}$/.test(value);
+
+/**
  * Password 8 angka untuk akun baru atau yang di-reset. Angka pertama bukan nol,
  * supaya tidak hilang saat daftarnya dibuka di Excel.
  */

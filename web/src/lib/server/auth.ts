@@ -9,7 +9,8 @@ const APP_SESSION_HOURS = 30 * 24;
 /** Komputer kantor sering dipakai bersama, jadi sesi admin lebih pendek. */
 export const ADMIN_SESSION_HOURS = 12;
 const MAX_ATTEMPTS = 5;
-const LOCK_MINUTES = 15;
+/** PIN pemilik hanya 4 angka, jadi kuncinya lebih lama. */
+const LOCK_MINUTES = { users: 15, superadmin: 60 };
 
 export type CurrentUser = {
   userId: number;
@@ -25,10 +26,13 @@ export type CurrentUser = {
   tokenHash: Buffer;
 };
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest();
+export const newToken = () => randomBytes(32).toString("base64url");
+
+export const hashToken = (token: string) =>
+  createHash("sha256").update(token).digest();
 
 /** Membuang spasi berlebih dan tanda kutip yang ikut tersalin. */
-const tidy = (value: string) =>
+export const tidy = (value: string) =>
   value.replace(/\s+/g, " ").replace(/^[\s"“”;]+|[\s"“”;]+$/g, "");
 
 /** Tanda hubung dan spasi pada kode boleh terlewat. */
@@ -68,14 +72,12 @@ export async function login(
 ): Promise<string> {
   const now = new Date();
   const companyId = await findCompany(companyCode);
-  const [user] = await query<{
+  const [found] = await query<{
     id: number;
     is_hr: number;
     password_hash: string;
-    locked_until: Date | null;
   }>(
-    `SELECT u.id, ad.login_name IS NOT NULL AS is_hr, u.password_hash,
-            u.locked_until
+    `SELECT u.id, ad.login_name IS NOT NULL AS is_hr, u.password_hash
      FROM users u
      LEFT JOIN admins ad
        ON ad.company_id = u.company_id AND ad.login_name = u.login_name
@@ -83,22 +85,7 @@ export async function login(
      WHERE u.company_id = ? AND u.login_name = ? AND u.is_active`,
     [companyId, tidy(name)],
   );
-  if (user?.locked_until && user.locked_until > now) {
-    throw new ApiError(
-      429,
-      "locked",
-      `Terlalu banyak percobaan. Coba lagi dalam ${LOCK_MINUTES} menit.`,
-    );
-  }
-  dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
-  const matches = await passwordMatches(
-    password,
-    user?.password_hash ?? (await dummyHash),
-  );
-  if (!user || !matches) {
-    if (user) await recordFailure(user.id, now);
-    throw new ApiError(401, "wrong_login", "Nama atau password tidak cocok");
-  }
+  const user = await checkPassword("users", found, password, now);
   if (forAdmin && !user.is_hr) {
     throw new ApiError(
       403,
@@ -107,15 +94,12 @@ export async function login(
     );
   }
 
-  await execute(
-    "UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?",
-    [now, user.id],
-  );
+  await recordSuccess("users", user.id, now);
   await execute("DELETE FROM sessions WHERE user_id = ? AND expires_at < ?", [
     user.id,
     now,
   ]);
-  const token = randomBytes(32).toString("base64url");
+  const token = newToken();
   await execute(
     "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
     [
@@ -130,20 +114,72 @@ export async function login(
   return token;
 }
 
-async function recordFailure(userId: number, now: Date) {
-  // MariaDB menjalankan SET berurutan, jadi locked_until dihitung lebih dulu.
+/** Tabel yang menyimpan password dan jumlah percobaan gagal. */
+type AccountTable = keyof typeof LOCK_MINUTES;
+
+/**
+ * Akun yang passwordnya benar. Percobaan dihitung sebelum password dicocokkan,
+ * supaya banyak tebakan bersamaan tidak bisa mendahului kunci.
+ */
+export async function checkPassword<
+  T extends { id: number; password_hash: string },
+>(
+  table: AccountTable,
+  account: T | undefined,
+  password: string,
+  now: Date,
+): Promise<T> {
+  if (account && !(await countAttempt(table, account.id, now))) {
+    throw new ApiError(
+      429,
+      "locked",
+      `Terlalu banyak percobaan. Coba lagi dalam ${LOCK_MINUTES[table]} menit.`,
+    );
+  }
+  dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
+  const matches = await passwordMatches(
+    password,
+    account?.password_hash ?? (await dummyHash),
+  );
+  if (!account || !matches) {
+    throw new ApiError(
+      401,
+      "wrong_login",
+      table === "superadmin" ? "PIN salah" : "Nama atau password tidak cocok",
+    );
+  }
+  return account;
+}
+
+export async function recordSuccess(
+  table: AccountTable,
+  id: number,
+  now: Date,
+) {
   await execute(
-    `UPDATE users SET
-       locked_until = IF(failed_attempts + 1 >= ?, ?, locked_until),
+    `UPDATE ${table} SET failed_attempts = 0, locked_until = NULL,
+       last_login_at = ? WHERE id = ?`,
+    [now, id],
+  );
+}
+
+/** Bernilai false kalau akunnya sedang terkunci. */
+async function countAttempt(table: AccountTable, id: number, now: Date) {
+  // MariaDB menjalankan SET berurutan, jadi locked_until dihitung lebih dulu.
+  const result = await execute(
+    `UPDATE ${table} SET
+       locked_until = IF(failed_attempts + 1 >= ?, ?, NULL),
        failed_attempts = IF(failed_attempts + 1 >= ?, 0, failed_attempts + 1)
-     WHERE id = ?`,
+     WHERE id = ? AND (locked_until IS NULL OR locked_until <= ?)`,
     [
       MAX_ATTEMPTS,
-      new Date(now.getTime() + LOCK_MINUTES * 60_000),
+      new Date(now.getTime() + LOCK_MINUTES[table] * 60_000),
       MAX_ATTEMPTS,
-      userId,
+      id,
+      now,
     ],
   );
+  return result.affectedRows > 0;
 }
 
 export async function authenticate(request: Request): Promise<CurrentUser> {

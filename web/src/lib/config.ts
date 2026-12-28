@@ -7,4 +7,7 @@ export const siteConfig = {
 /** Nama cookie sesi HR di web admin. */
 export const adminCookie = "dignity_admin";
 
+/** Nama cookie sesi pemilik Dignity. */
+export const ownerCookie = "dignity_pemilik";
+
 export const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";

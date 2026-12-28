@@ -2,21 +2,36 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { loginAction } from "@/app/login/actions";
 import { BrandArc } from "@/components/ui/brand-arc";
 import { TextField } from "@/components/ui/field";
 import { IdCard } from "@/components/ui/id-card";
 import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
+import type { ActionResult } from "@/types/admin";
 
-export function LoginScreen() {
+export function LoginScreen({
+  title,
+  description,
+  help,
+  homePath,
+  isOwner = false,
+  action,
+}: {
+  title: string;
+  description: string;
+  help: string;
+  homePath: string;
+  /** Pemilik Dignity masuk hanya dengan PIN. */
+  isOwner?: boolean;
+  action: (form: FormData) => Promise<ActionResult>;
+}) {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
+  const secret = isOwner ? "PIN" : "Password";
   const [showPassword, setShowPassword] = useState(false);
-  const { run, isPending, error } = useServerAction(loginAction, () => {
+  const { run, isPending, error } = useServerAction(action, () => {
     // Muat ulang penuh, supaya password tidak tersisa di halaman.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/");
+    window.location.assign(homePath);
   });
 
   return (
@@ -28,7 +43,10 @@ export function LoginScreen() {
           className="top-24 -left-32 w-[820px] max-w-none"
         />
         <div className="relative lg:mt-8">
-          <IdCard name={name.trim() || "Nama kamu"} code={code || "KODE"} />
+          <IdCard
+            name={isOwner ? "Dignity" : name.trim() || "Nama kamu"}
+            code={isOwner ? "PEMILIK" : code || "KODE"}
+          />
         </div>
         <p className="absolute inset-x-14 bottom-12 hidden text-[46px] leading-[52px] font-bold tracking-tight text-white lg:block">
           Kelola tim dari satu tempat
@@ -45,9 +63,9 @@ export function LoginScreen() {
             className="mb-7 h-auto w-52"
           />
           <h1 className="text-[32px] leading-10 font-bold tracking-tight">
-            Masuk admin
+            {title}
           </h1>
-          <p className="mb-6 text-[15px] text-muted">Untuk HR perusahaan</p>
+          <p className="mb-6 text-[15px] text-muted">{description}</p>
           <form
             method="post"
             onSubmit={(event) => {
@@ -56,40 +74,51 @@ export function LoginScreen() {
             }}
             className="grid gap-3"
           >
-            <TextField
-              label="Kode perusahaan"
-              placeholder="Kode dari tim Dignity"
-              name="companyCode"
-              value={code}
-              onChange={(event) => setCode(event.target.value.toUpperCase())}
-              autoComplete="organization"
-              spellCheck={false}
-              maxLength={20}
-              required
-            />
-            <TextField
-              label="Nama"
-              placeholder="Nama lengkap"
-              name="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              autoComplete="username"
-              spellCheck={false}
-              maxLength={150}
-              required
-            />
+            {!isOwner && (
+              <>
+                <TextField
+                  label="Kode perusahaan"
+                  placeholder="Kode dari tim Dignity"
+                  name="companyCode"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.toUpperCase())}
+                  autoComplete="organization"
+                  spellCheck={false}
+                  maxLength={20}
+                  required
+                />
+                <TextField
+                  label="Nama"
+                  placeholder="Nama lengkap"
+                  name="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  autoComplete="username"
+                  spellCheck={false}
+                  maxLength={150}
+                  required
+                />
+              </>
+            )}
             <div className="relative [&_input]:pr-16">
               <TextField
-                label="Password"
+                label={secret}
                 name="password"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
+                {...(isOwner && {
+                  inputMode: "numeric",
+                  pattern: "[0-9]{4}",
+                  maxLength: 4,
+                  placeholder: "4 angka",
+                  autoFocus: true,
+                })}
                 required
               />
               <button
                 type="button"
                 aria-pressed={showPassword}
-                aria-label="Tampilkan password"
+                aria-label={`Tampilkan ${secret}`}
                 onClick={() => setShowPassword((shown) => !shown)}
                 className="absolute inset-y-1.5 right-2 rounded-xl px-3 text-sm font-semibold text-brand"
               >
@@ -107,9 +136,7 @@ export function LoginScreen() {
               {isPending ? "Sebentar..." : "Masuk"}
             </button>
           </form>
-          <p className="mt-6 text-center text-sm text-muted">
-            Lupa password? Hubungi HR lain atau tim Dignity
-          </p>
+          <p className="mt-6 text-center text-sm text-muted">{help}</p>
         </div>
       </div>
     </main>

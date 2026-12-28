@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { MAX_PASSWORD_LENGTH } from "./password.mjs";
 
 export class ApiError extends Error {
   constructor(
@@ -74,6 +75,15 @@ export function text(value: unknown, message: string, max: number): string {
   if (!clean) throw invalid(message);
   if (clean.length > max) throw invalid(`Isian paling panjang ${max} huruf.`);
   return clean;
+}
+
+/** Password apa adanya, tanpa membuang spasi. */
+export function readPassword(value: unknown, message = "Isi password"): string {
+  if (typeof value !== "string" || !value) throw invalid(message);
+  if (value.length > MAX_PASSWORD_LENGTH) {
+    throw invalid("Password terlalu panjang");
+  }
+  return value;
 }
 
 export function number(

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { adminCookie } from "@/lib/config";
+import { adminCookie, ownerCookie } from "@/lib/config";
 
 /** Alamat aplikasi karyawan versi web yang boleh memakai API. */
 const allowedOrigins = new Set(
@@ -12,8 +12,11 @@ const allowedOrigins = new Set(
 export function proxy(request: NextRequest) {
   if (!request.nextUrl.pathname.startsWith("/api/")) {
     // Hanya pintasan. Sesi tetap diperiksa di setiap halaman dan aksi.
-    return request.method === "GET" && !request.cookies.has(adminCookie)
-      ? NextResponse.redirect(new URL("/login", request.url))
+    const [cookie, loginPath] = request.nextUrl.pathname.startsWith("/pemilik/")
+      ? [ownerCookie, "/pemilik/masuk"]
+      : [adminCookie, "/login"];
+    return request.method === "GET" && !request.cookies.has(cookie)
+      ? NextResponse.redirect(new URL(loginPath, request.url))
       : NextResponse.next();
   }
   const origin = request.headers.get("origin");
@@ -43,5 +46,7 @@ export const config = {
     "/cuti/:path*",
     "/pengumuman/:path*",
     "/kantor/:path*",
+    "/pemilik/klien/:path*",
+    "/pemilik/pin",
   ],
 };
