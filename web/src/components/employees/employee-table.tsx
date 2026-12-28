@@ -15,7 +15,14 @@ type Row = {
 const columns =
   "lg:grid-cols-[1.8fr_1.6fr_1.3fr_0.8fr_0.8fr] lg:items-center lg:gap-4";
 
-export function EmployeeTable({ employees }: { employees: Row[] }) {
+export function EmployeeTable({
+  employees,
+  isEditing,
+}: {
+  employees: Row[];
+  /** Setiap nama langsung membuka formulir ubah data. */
+  isEditing: boolean;
+}) {
   return (
     <>
       <div
@@ -32,7 +39,7 @@ export function EmployeeTable({ employees }: { employees: Row[] }) {
         {employees.map((employee) => (
           <li key={employee.id} className="group">
             <Link
-              href={`/karyawan/${employee.id}`}
+              href={`/karyawan/${employee.id}${isEditing ? "/ubah" : ""}`}
               className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-canvas hover:bg-pale ${columns}`}
             >
               <span className="min-w-0">

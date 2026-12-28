@@ -327,6 +327,35 @@ void main() {
     expect(find.text('2 hari menunggu persetujuan'), findsOneWidget);
   });
 
+  testWidgets('resign diajukan dari menu lainnya lalu dibatalkan', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Resign');
+    await tapText(tester, 'Ajukan resign');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(find.text('Pilih hari kerja terakhir'), findsOneWidget);
+    expect(find.text('Isi alasan'), findsOneWidget);
+
+    await tapText(tester, 'Hari kerja terakhir');
+    await tester.tap(find.text('31'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'OKE');
+    await tester.enterText(find.byType(TextFormField), 'Pindah kota');
+    await tapText(tester, 'Kirim pengajuan');
+    await tapText(tester, 'Ya, kirim');
+    expect(find.text('Pengajuan terkirim'), findsOneWidget);
+    await tapText(tester, 'Kembali');
+    expect(find.text('Menunggu'), findsOneWidget);
+    expect(find.text('Ajukan resign'), findsNothing);
+
+    await tapText(tester, 'Batalkan pengajuan');
+    await tapText(tester, 'Ya, batalkan');
+    expect(find.text('Dibatalkan'), findsOneWidget);
+    expect(find.text('Ajukan resign'), findsOneWidget);
+  });
+
   testWidgets('ubah password diperiksa dan keluar kembali ke login', (
     tester,
   ) async {
@@ -370,6 +399,20 @@ void main() {
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Riwayat');
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Profil perusahaan');
+      expect(find.text('021 5550100'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Peraturan');
+      expect(find.text('Peraturan jam kerja'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Resign');
+      await tapText(tester, 'Ajukan resign');
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Info');

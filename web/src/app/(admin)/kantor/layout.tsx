@@ -12,6 +12,7 @@ export default function OfficeLayout({ children }: LayoutProps<"/kantor">) {
         label="Bagian kantor"
         items={[
           { href: "/kantor", label: "Profil perusahaan" },
+          { href: "/kantor/peraturan", label: "Peraturan" },
           { href: "/kantor/titik", label: "Titik absen" },
           { href: "/kantor/jadwal", label: "Jam kerja dan libur" },
         ]}

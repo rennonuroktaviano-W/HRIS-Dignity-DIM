@@ -9,6 +9,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/employee_card.dart';
 import '../../../shared/widgets/refresh.dart';
+import '../../home/presentation/widgets/menu_grid.dart';
 import 'attendance_history_page.dart';
 import 'location_check_page.dart';
 import 'widgets/attendance_button.dart';
@@ -146,6 +147,7 @@ class _AttendancePageState extends State<AttendancePage> {
             ),
           ),
         ),
+        const MenuGrid(),
       ],
     );
   }

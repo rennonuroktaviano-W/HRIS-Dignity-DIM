@@ -9,6 +9,7 @@ class AppTile extends StatelessWidget {
   const AppTile({
     required this.title,
     this.subtitle,
+    this.icon,
     this.trailing,
     this.onTap,
     this.color = Colors.white,
@@ -18,6 +19,9 @@ class AppTile extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Gambar kecil di sisi kiri.
+  final IconData? icon;
   final Widget? trailing;
   final VoidCallback? onTap;
   final Color color;
@@ -37,6 +41,18 @@ class AppTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
             child: Row(
               children: [
+                if (icon case final icon?) ...[
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppColors.pale,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Icon(icon, color: AppColors.brand, size: 25),
+                  ),
+                  const SizedBox(width: 14),
+                ],
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

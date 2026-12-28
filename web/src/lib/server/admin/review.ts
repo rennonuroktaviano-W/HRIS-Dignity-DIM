@@ -23,7 +23,11 @@ export function readDecision(value: unknown, note: unknown) {
 
 /** Jumlah yang menunggu keputusan HR, untuk menu. */
 export async function pendingCounts(user: CurrentUser) {
-  const [counts] = await query<{ attendance: number; leave: number }>(
+  const [counts] = await query<{
+    attendance: number;
+    leave: number;
+    resign: number;
+  }>(
     `SELECT
        (SELECT COUNT(DISTINCT l.attendance_id) FROM attendance_logs l
         JOIN attendances a ON a.id = l.attendance_id
@@ -31,8 +35,11 @@ export async function pendingCounts(user: CurrentUser) {
         WHERE l.review_status = 'pending' AND e.company_id = ?) AS attendance,
        (SELECT COUNT(*) FROM leave_requests r
         JOIN employees e ON e.id = r.employee_id
-        WHERE r.status = 'pending' AND e.company_id = ?) AS \`leave\``,
-    [user.companyId, user.companyId],
+        WHERE r.status = 'pending' AND e.company_id = ?) AS \`leave\`,
+       (SELECT COUNT(*) FROM resignations r
+        JOIN employees e ON e.id = r.employee_id
+        WHERE r.status = 'pending' AND e.company_id = ?) AS resign`,
+    [user.companyId, user.companyId, user.companyId],
   );
   return counts;
 }

@@ -207,9 +207,12 @@ const DELETE_STEPS = [
    JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?`,
   `DELETE r FROM leave_requests r
    JOIN employees e ON e.id = r.employee_id WHERE e.company_id = ?`,
+  `DELETE r FROM resignations r
+   JOIN employees e ON e.id = r.employee_id WHERE e.company_id = ?`,
   `DELETE q FROM leave_quotas q
    JOIN employees e ON e.id = q.employee_id WHERE e.company_id = ?`,
   "DELETE FROM announcements WHERE company_id = ?",
+  "DELETE FROM company_regulations WHERE company_id = ?",
   "DELETE FROM holidays WHERE company_id = ?",
   "DELETE FROM users WHERE company_id = ?",
   "DELETE FROM divisions WHERE company_id = ?",
@@ -246,17 +249,19 @@ export async function deleteClient(id: number, typedCode: unknown) {
        WHERE e.company_id = ? AND r.attachment_path IS NOT NULL
        UNION ALL
        SELECT logo_path FROM companies
-       WHERE id = ? AND logo_path IS NOT NULL`,
-      [id, id, id],
+       WHERE id = ? AND logo_path IS NOT NULL
+       UNION ALL
+       SELECT file_path FROM company_regulations WHERE company_id = ?`,
+      [id, id, id, id],
       db,
     );
     for (const sql of DELETE_STEPS) await execute(sql, [id], db);
     return uploads;
   });
-  // Foto dihapus terakhir, supaya tidak hilang kalau databasenya gagal.
+  // File dihapus terakhir, supaya tidak hilang kalau databasenya gagal.
   for (const file of files) {
     await removeUpload(file.path).catch((error) =>
-      console.error("Foto belum terhapus", error),
+      console.error("File belum terhapus", error),
     );
   }
 }

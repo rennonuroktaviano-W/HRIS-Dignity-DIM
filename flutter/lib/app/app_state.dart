@@ -8,7 +8,9 @@ import '../features/announcement/domain/announcement.dart';
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
+import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/resign/domain/resign_request.dart';
 import '../services/api_backend.dart';
 import '../services/api_client.dart';
 import '../services/demo_backend.dart';
@@ -63,6 +65,16 @@ class AppState extends ChangeNotifier {
   LeaveOverview _leave = const LeaveOverview();
   LeaveOverview get leave => _leave;
 
+  List<ResignRequest> _resigns = [];
+
+  /// Riwayat pengajuan resign, dari yang terbaru.
+  List<ResignRequest> get resigns => _resigns;
+
+  /// Pengajuan resign yang masih berjalan, kalau ada.
+  ResignRequest? get activeResign => _resigns
+      .where((request) => request.isActiveOn(dateOnly(now)))
+      .firstOrNull;
+
   List<Announcement> _announcements = [];
   List<Announcement> get announcements => _announcements;
 
@@ -114,16 +126,18 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _load() async {
-    final (attendance, leave, announcements) =
+    final (attendance, leave, resigns, announcements) =
         await (
           _backend.attendance(),
           _backend.leave(),
+          _backend.resigns(),
           _backend.announcements(),
         ).wait.onError<ParallelWaitError<Object?, Object?>>(
           (error, _) => throw _firstError(error.errors),
         );
     _attendance = attendance;
     _leave = leave;
+    _resigns = resigns;
     _announcements = announcements;
     notifyListeners();
     unawaited(_loadCompany());
@@ -143,9 +157,13 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Selalu diambil baru karena tautan filenya hanya berlaku sebentar.
+  Future<List<Regulation>> regulations() => _guard(_backend.regulations);
+
   Object _firstError(Object? errors) {
-    final (a, b, c) = errors! as (AsyncError?, AsyncError?, AsyncError?);
-    return (a ?? b ?? c)!.error;
+    final (a, b, c, d) =
+        errors! as (AsyncError?, AsyncError?, AsyncError?, AsyncError?);
+    return (a ?? b ?? c ?? d)!.error;
   }
 
   /// Mengambil data terbaru dari server.
@@ -179,6 +197,19 @@ class AppState extends ChangeNotifier {
 
   Future<void> submitLeave(LeaveDraft draft) => _guard(() async {
     _leave = await _backend.submitLeave(draft);
+    notifyListeners();
+  });
+
+  Future<void> submitResign({
+    required DateTime lastDay,
+    required String reason,
+  }) => _guard(() async {
+    _resigns = await _backend.submitResign(lastDay: lastDay, reason: reason);
+    notifyListeners();
+  });
+
+  Future<void> cancelResign() => _guard(() async {
+    _resigns = await _backend.cancelResign();
     notifyListeners();
   });
 

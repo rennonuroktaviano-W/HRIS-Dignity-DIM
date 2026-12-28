@@ -50,6 +50,10 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/008_departemen_di_dalam_divisi.sql` memindahkan departemen ke dalam divisi dan menandai jabatan BOD.
 
+`database/009_pengajuan_resign.sql` membuat tabel `resignations` untuk pengajuan resign.
+
+`database/010_peraturan_perusahaan.sql` membuat tabel `company_regulations` untuk dokumen peraturan.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -65,9 +69,10 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 
 | Alamat | Fungsi |
 | --- | --- |
-| `/karyawan` | Daftar dan pencarian karyawan |
+| `/karyawan` | Daftar, pencarian, dan menu kelola karyawan |
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
+| `/karyawan/resign` | Pengajuan resign dan karyawan yang sudah keluar |
 | `/struktur` | Pohon struktur, atur BOD, divisi, head divisi, departemen, dan jabatan |
 | `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
@@ -77,6 +82,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
 | `/kantor` | Logo dan profil perusahaan |
+| `/kantor/peraturan` | Unggah dan hapus dokumen peraturan (PDF, paling besar 8 MB) |
 | `/kantor/titik` | Titik kantor dan jarak absen |
 | `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
 
@@ -117,6 +123,8 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | POST | `/attendance/location` | Cek jarak ke kantor |
 | GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |
 | GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan |
+| GET, POST, DELETE | `/resign` | Riwayat, kirim, dan batalkan pengajuan resign |
+| GET | `/regulations` | Dokumen peraturan dan tautan filenya yang berlaku satu jam |
 | GET | `/announcements` | Pengumuman yang sudah terbit |
 | POST | `/announcements/{id}/read` | Tandai sudah dibaca |
 | POST | `/announcements/{id}/like` | Beri atau batalkan like |

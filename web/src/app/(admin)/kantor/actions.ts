@@ -10,6 +10,10 @@ import {
 } from "@/lib/server/admin/company";
 import { readId } from "@/lib/server/admin/id";
 import { saveOffice } from "@/lib/server/admin/offices";
+import {
+  addRegulation,
+  deleteRegulation,
+} from "@/lib/server/admin/regulations";
 
 export async function saveOfficeAction(id: number | null, form: FormData) {
   return runHrAction(async (user) => {
@@ -41,4 +45,12 @@ export async function addHolidaysAction(form: FormData) {
 
 export async function removeHolidayAction(date: string) {
   return runHrAction((user) => removeHoliday(user, date));
+}
+
+export async function addRegulationAction(form: FormData) {
+  return runHrAction((user) => addRegulation(user, form));
+}
+
+export async function deleteRegulationAction(id: number) {
+  return runHrAction((user) => deleteRegulation(user, readId(id)));
 }

@@ -4,7 +4,8 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { invalid } from "./api";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_PHOTO_MB = 5;
+const MAX_DOCUMENT_MB = 8;
 
 const signatures = {
   jpg: (b: Buffer) => b.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])),
@@ -12,6 +13,7 @@ const signatures = {
   webp: (b: Buffer) =>
     b.toString("latin1", 0, 4) === "RIFF" &&
     b.toString("latin1", 8, 12) === "WEBP",
+  pdf: (b: Buffer) => b.toString("latin1", 0, 5) === "%PDF-",
 };
 
 type Kind = keyof typeof signatures;
@@ -22,6 +24,7 @@ const CONTENT_TYPES: Record<Kind, string> = {
   jpg: "image/jpeg",
   png: "image/png",
   webp: "image/webp",
+  pdf: "application/pdf",
 };
 
 // Folder ini berada di luar `public`, jadi file tidak bisa dibuka lewat URL.
@@ -35,15 +38,38 @@ export async function saveUpload(
   file: File,
   folder: "selfie" | "lampiran" | "logo",
 ): Promise<string> {
-  if (file.size === 0 || file.size > MAX_BYTES) {
-    throw invalid("Ukuran foto paling besar 5 MB.", "file_size");
+  if (file.size === 0 || file.size > MAX_PHOTO_MB * 1024 * 1024) {
+    throw invalid(`Ukuran foto paling besar ${MAX_PHOTO_MB} MB.`, "file_size");
   }
+  return store(
+    file,
+    folder,
+    ["jpg", "png", "webp"],
+    "File harus berupa foto JPG, PNG, atau WebP.",
+  );
+}
+
+/** Seperti `saveUpload`, khusus dokumen PDF. */
+export async function saveDocument(
+  file: File,
+  folder: "peraturan",
+): Promise<string> {
+  if (file.size === 0 || file.size > MAX_DOCUMENT_MB * 1024 * 1024) {
+    throw invalid(`Ukuran PDF paling besar ${MAX_DOCUMENT_MB} MB.`, "file_size");
+  }
+  return store(file, folder, ["pdf"], "File harus berupa PDF.");
+}
+
+async function store(
+  file: File,
+  folder: string,
+  kinds: Kind[],
+  message: string,
+) {
   const bytes = Buffer.from(await file.arrayBuffer());
   // Jenis file dilihat dari isinya, bukan dari namanya.
-  const kind = KINDS.find((candidate) => signatures[candidate](bytes));
-  if (!kind) {
-    throw invalid("File harus berupa foto JPG, PNG, atau WebP.", "file_type");
-  };
+  const kind = kinds.find((candidate) => signatures[candidate](bytes));
+  if (!kind) throw invalid(message, "file_type");
 
   const month = new Date().toISOString().slice(0, 7);
   const relative = `${folder}/${month}/${randomUUID()}.${kind}`;
@@ -53,7 +79,7 @@ export async function saveUpload(
   return relative;
 }
 
-/** Isi foto yang tersimpan, atau null kalau filenya tidak ada. */
+/** Isi file yang tersimpan, atau null kalau filenya tidak ada. */
 export async function readUpload(relative: string) {
   const kind = KINDS.find((candidate) => relative.endsWith(`.${candidate}`));
   const target = path.resolve(root(), relative);
@@ -66,16 +92,23 @@ export async function readUpload(relative: string) {
   }
 }
 
-/** Mengirim foto yang tersimpan. Hak aksesnya diperiksa oleh pemanggil. */
-export async function uploadResponse(relative: string): Promise<Response> {
+/** Mengirim file yang tersimpan. Hak aksesnya diperiksa oleh pemanggil. */
+export async function uploadResponse(
+  relative: string,
+  /** Nama file saat diunduh. */
+  title?: string,
+): Promise<Response> {
   const upload = await readUpload(relative);
-  if (!upload) return new Response("Foto tidak ditemukan", { status: 404 });
+  if (!upload) return new Response("File tidak ditemukan", { status: 404 });
   return new Response(new Uint8Array(upload.bytes), {
     headers: {
       "Content-Type": upload.type,
       // Foto karyawan tidak boleh tertinggal di komputer bersama.
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
+      ...(title && {
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(title).replace(/['()*]/g, "")}${path.extname(relative)}`,
+      }),
     },
   });
 }

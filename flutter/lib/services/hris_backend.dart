@@ -2,7 +2,9 @@ import '../features/announcement/domain/announcement.dart';
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
+import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/resign/domain/resign_request.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'location_service.dart';
@@ -39,6 +41,8 @@ abstract interface class HrisBackend {
 
   Future<Company> company();
 
+  Future<List<Regulation>> regulations();
+
   /// Melupakan login di perangkat ini tanpa menghubungi server.
   Future<void> forget();
 
@@ -58,6 +62,17 @@ abstract interface class HrisBackend {
   Future<LeaveOverview> leave();
 
   Future<LeaveOverview> submitLeave(LeaveDraft draft);
+
+  /// Riwayat pengajuan resign, dari yang terbaru.
+  Future<List<ResignRequest>> resigns();
+
+  Future<List<ResignRequest>> submitResign({
+    required DateTime lastDay,
+    required String reason,
+  });
+
+  /// Membatalkan pengajuan yang belum diputuskan HR.
+  Future<List<ResignRequest>> cancelResign();
 
   Future<List<Announcement>> announcements();
 

@@ -37,7 +37,7 @@ class ApiClient {
   String? token;
 
   Future<Object?> request(String method, String path, {Object? body}) async {
-    final request = http.Request(method, _uri(path));
+    final request = http.Request(method, resolve(path));
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
@@ -50,7 +50,7 @@ class ApiClient {
     required Map<String, String> fields,
     Map<String, List<int>> files = const {},
   }) async {
-    final request = http.MultipartRequest('POST', _uri(path))
+    final request = http.MultipartRequest('POST', resolve(path))
       ..fields.addAll(fields);
     for (final MapEntry(:key, :value) in files.entries) {
       request.files.add(
@@ -60,7 +60,8 @@ class ApiClient {
     return _send(request);
   }
 
-  Uri _uri(String path) {
+  /// Alamat lengkap untuk [path] di server.
+  Uri resolve(String path) {
     if (baseUrl.isEmpty) throw StateError('API_BASE_URL belum diatur.');
     final base = baseUrl.replaceFirst(RegExp(r'/+$'), '');
     return Uri.parse('$base/${path.replaceFirst(RegExp(r'^/+'), '')}');

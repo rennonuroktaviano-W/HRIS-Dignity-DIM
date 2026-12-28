@@ -5,7 +5,9 @@ import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/data/demo_office.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
+import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/resign/domain/resign_request.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
@@ -28,6 +30,7 @@ class DemoBackend implements HrisBackend {
   OfficeLocation? _office;
   AttendanceRecord? _today;
   List<LeaveRequest> _requests = [];
+  List<ResignRequest> _resigns = [];
   List<Announcement> _announcements = sampleAnnouncements;
   Map<int, List<AnnouncementComment>> _comments = {};
   int _lastCommentId = 100;
@@ -53,6 +56,7 @@ class DemoBackend implements HrisBackend {
     _office = null;
     _today = null;
     _name = name;
+    _resigns = [];
     _announcements = sampleAnnouncements;
     _comments = {
       for (final MapEntry(:key, :value) in sampleComments.entries)
@@ -89,6 +93,16 @@ class DemoBackend implements HrisBackend {
     email: 'hr@contoh.test',
     address: 'Jalan Contoh 1, Jakarta',
   );
+
+  @override
+  Future<List<Regulation>> regulations() async => [
+    Regulation(
+      title: 'Peraturan jam kerja',
+      size: 420000,
+      addedAt: DateTime(2026, 11, 2),
+      file: Uri.parse('https://contoh.test/jam-kerja.pdf'),
+    ),
+  ];
 
   @override
   Future<void> forget() async {}
@@ -209,6 +223,36 @@ class DemoBackend implements HrisBackend {
     );
     return leave();
   }
+
+  @override
+  Future<List<ResignRequest>> resigns() async => _resigns;
+
+  @override
+  Future<List<ResignRequest>> submitResign({
+    required DateTime lastDay,
+    required String reason,
+  }) async => _resigns = [
+    ResignRequest(
+      lastDay: lastDay,
+      reason: reason,
+      submittedAt: _clock(),
+      status: LeaveStatus.pending,
+    ),
+    ..._resigns,
+  ];
+
+  @override
+  Future<List<ResignRequest>> cancelResign() async => _resigns = [
+    for (final item in _resigns)
+      item.status == LeaveStatus.pending
+          ? ResignRequest(
+              lastDay: item.lastDay,
+              reason: item.reason,
+              submittedAt: item.submittedAt,
+              status: LeaveStatus.cancelled,
+            )
+          : item,
+  ];
 
   LeaveRequest _approved(
     LeaveType type,

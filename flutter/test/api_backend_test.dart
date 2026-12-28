@@ -141,6 +141,29 @@ void main() {
               'holidays': ['2027-01-01'],
               'requests': <Object>[],
             },
+            '/resign' => {
+              'requests': [
+                if (request.method != 'GET')
+                  {
+                    'id': 1,
+                    'lastDay': '2027-01-29',
+                    'reason': 'Pindah kota',
+                    'status': isPost ? 'pending' : 'cancelled',
+                    'reviewNote': null,
+                    'submittedAt': '2026-12-28T07:52:00',
+                  },
+              ],
+            },
+            '/regulations' => {
+              'regulations': [
+                {
+                  'title': 'Jam kerja',
+                  'size': 1572864,
+                  'addedAt': '2026-12-28T07:52:00',
+                  'file': 'regulations/3/file?u=1&s=abc',
+                },
+              ],
+            },
             '/company' => {
               'name': 'PT Uji',
               'phone': '021 555',
@@ -178,6 +201,36 @@ void main() {
     await state.signOut();
     expect(requests.last.headers['Authorization'], 'Bearer abc');
     expect(tokens.token, isNull);
+  });
+
+  test('peraturan membawa tautan lengkap', () async {
+    final state = buildState();
+    await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'p');
+    final regulation = (await state.regulations()).single;
+    expect(regulation.sizeLabel, '1,5 MB');
+    expect(
+      '${regulation.file}',
+      'https://api.test/regulations/3/file?u=1&s=abc',
+    );
+  });
+
+  test('resign dikirim lalu dibatalkan', () async {
+    final state = buildState();
+    await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'p');
+    expect(state.activeResign, isNull);
+    await state.submitResign(
+      lastDay: DateTime(2027, 1, 29),
+      reason: 'Pindah kota',
+    );
+    expect(jsonDecode(requests.last.body), {
+      'lastDay': '2027-01-29',
+      'reason': 'Pindah kota',
+    });
+    expect(state.activeResign!.lastDay, DateTime(2027, 1, 29));
+    await state.cancelResign();
+    expect(requests.last.method, 'DELETE');
+    expect(state.activeResign, isNull);
+    expect(state.resigns, hasLength(1));
   });
 
   test('absen mengirim bukti dan membaca hasil server', () async {

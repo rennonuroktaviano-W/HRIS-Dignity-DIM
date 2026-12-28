@@ -782,3 +782,39 @@
 
 **Commit terkait:**
 - Mengubah struktur menjadi BOD, divisi, lalu departemen
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Karyawan, Resign, Peraturan, Profil perusahaan, dan navbar aplikasi
+
+**Ringkasan:** Karyawan bisa mengajukan resign serta melihat profil dan peraturan perusahaan dari menu lainnya, lalu HR mengelolanya di web admin.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Pengajuan resign di aplikasi beserta pembatalannya.
+- [x] Halaman Resign di admin untuk menyetujui, menolak, dan menutup akun.
+- [x] Unggah dan hapus dokumen peraturan berbentuk PDF di halaman Kantor.
+- [x] Halaman profil perusahaan dan peraturan di aplikasi.
+
+#### UI Update
+- [x] Navbar aplikasi baru dengan bola yang berpindah ke menu terpilih.
+- [x] Kotak menu lainnya di bawah absen.
+- [x] Menu Tambah karyawan, Edit karyawan, dan Resign di halaman Karyawan.
+
+#### Logic Update
+- [x] Karyawan hanya bisa punya satu pengajuan resign yang berjalan.
+- [x] Akun tetap aktif setelah resign disetujui sampai HR menutupnya.
+
+#### Backend Update
+- [x] API resign dan peraturan, dengan tautan dokumen yang berlaku satu jam dan mati saat karyawan keluar.
+- [x] Data resign dan peraturan perusahaan lain tidak bisa dibuka.
+
+#### Database Update
+- [x] Migrasi 009 menambah tabel pengajuan resign dan migrasi 010 menambah tabel peraturan.
+
+#### Integration Update
+- [x] Aplikasi membaca resign, profil, dan peraturan dari API.
+
+**Commit terkait:**
+- Menambahkan resign, profil perusahaan, peraturan, dan navbar baru

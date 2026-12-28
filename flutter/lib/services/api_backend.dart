@@ -4,7 +4,9 @@ import '../features/announcement/domain/announcement.dart';
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
+import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../features/resign/domain/resign_request.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
@@ -87,6 +89,20 @@ class ApiBackend implements HrisBackend {
   }
 
   @override
+  Future<List<Regulation>> regulations() async => [
+    for (final json in _list(
+      await _api.request('GET', 'regulations'),
+      'regulations',
+    ))
+      Regulation(
+        title: json['title']! as String,
+        size: json['size']! as int,
+        addedAt: _time(json['addedAt']),
+        file: _api.resolve(json['file']! as String),
+      ),
+  ];
+
+  @override
   Future<void> changePassword({
     required String current,
     required String next,
@@ -162,6 +178,37 @@ class ApiBackend implements HrisBackend {
       files: {'attachment': ?draft.photo},
     ),
   );
+
+  @override
+  Future<List<ResignRequest>> resigns() async =>
+      _resigns(await _api.request('GET', 'resign'));
+
+  @override
+  Future<List<ResignRequest>> submitResign({
+    required DateTime lastDay,
+    required String reason,
+  }) async => _resigns(
+    await _api.request(
+      'POST',
+      'resign',
+      body: {'lastDay': _date(lastDay), 'reason': reason},
+    ),
+  );
+
+  @override
+  Future<List<ResignRequest>> cancelResign() async =>
+      _resigns(await _api.request('DELETE', 'resign'));
+
+  List<ResignRequest> _resigns(Object? response) => [
+    for (final json in _list(response, 'requests'))
+      ResignRequest(
+        lastDay: _time(json['lastDay']),
+        reason: json['reason']! as String,
+        submittedAt: _time(json['submittedAt']),
+        status: LeaveStatus.values.byName(json['status']! as String),
+        reviewNote: json['reviewNote'] as String?,
+      ),
+  ];
 
   @override
   Future<List<Announcement>> announcements() async => [

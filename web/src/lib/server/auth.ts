@@ -192,8 +192,11 @@ export async function authenticate(request: Request): Promise<CurrentUser> {
 }
 
 /** Pemilik token yang sesinya masih berlaku. */
-export async function findUser(token: string): Promise<CurrentUser | null> {
-  const tokenHash = hashToken(token);
+export const findUser = (token: string) => findUserByHash(hashToken(token));
+
+export async function findUserByHash(
+  tokenHash: Buffer,
+): Promise<CurrentUser | null> {
   const [row] = await query<{
     user_id: number;
     is_hr: number;

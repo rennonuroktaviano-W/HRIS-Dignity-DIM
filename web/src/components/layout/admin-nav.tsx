@@ -3,12 +3,18 @@ import { NavLinks } from "./nav-links";
 export function AdminNav({
   pending,
 }: {
-  pending: { attendance: number; leave: number };
+  pending: { attendance: number; leave: number; resign: number };
 }) {
   return (
     <NavLinks
       items={[
-        { href: "/karyawan", label: "Karyawan", short: "Karyawan", icon: "user" },
+        {
+          href: "/karyawan",
+          label: "Karyawan",
+          short: "Karyawan",
+          icon: "user",
+          waiting: pending.resign,
+        },
         {
           href: "/struktur",
           label: "Struktur",
