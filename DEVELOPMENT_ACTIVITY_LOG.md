@@ -179,3 +179,38 @@
 
 **Commit terkait:**
 - Menambahkan rancangan tabel HRIS v2
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Sambungan aplikasi karyawan ke database HRIS v2
+
+**Ringkasan:** Membuat API di Next.js dan menyambungkan semua fitur aplikasi karyawan ke database. Alur login sampai absen diuji dengan database percobaan.
+
+#### Fixed
+- [x] Memperbaiki halaman pengumuman agar tidak gagal saat belum ada pengumuman.
+
+#### Add
+- [x] Menambahkan perintah `npm run db:akun` untuk membuat perusahaan, titik kantor, dan akun karyawan.
+- [x] Menambahkan lampiran foto atau PDF pada pengajuan cuti.
+
+#### UI Update
+- [x] Menambahkan tanda proses, pesan kesalahan server, dan tarik ke bawah untuk memuat ulang.
+- [x] Menampilkan tanda pengumuman baru serta status dan catatan HR pada pengajuan.
+
+#### Logic Update
+- [x] Melanjutkan login tanpa mengisi ulang data dan kembali ke login saat sesi berakhir.
+- [x] Memakai jam, jadwal, hari libur, dan jatah cuti dari server.
+
+#### Backend Update
+- [x] Membuat API login, absen, cuti, pengumuman, dan ubah password.
+- [x] Memeriksa ulang jarak, izin absen luar, absen ganda, dan sisa cuti di server.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menyambungkan API ke database MariaDB `hris_v2`.
+- [x] Menyambungkan aplikasi Flutter ke API.
+
+**Commit terkait:**
+- Menambahkan API karyawan ke database HRIS v2
+- Menyambungkan aplikasi karyawan ke API
