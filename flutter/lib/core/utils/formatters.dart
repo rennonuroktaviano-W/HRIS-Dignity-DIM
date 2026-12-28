@@ -1,0 +1,59 @@
+const _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const _months = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+String formatMonth(DateTime date) => '${_months[date.month - 1]} ${date.year}';
+
+String formatDate(DateTime date) => '${date.day} ${formatMonth(date)}';
+
+String formatShortDate(DateTime date) =>
+    '${date.day} ${_months[date.month - 1].substring(0, 3)} ${date.year}';
+
+String formatDayDate(DateTime date) =>
+    '${_days[date.weekday - 1]}, ${formatDate(date)}';
+
+String formatShortDay(DateTime date) =>
+    '${_days[date.weekday - 1]}, ${date.day} '
+    '${_months[date.month - 1].substring(0, 3)}';
+
+String formatTime(DateTime time) =>
+    '${time.hour.toString().padLeft(2, '0')}.'
+    '${time.minute.toString().padLeft(2, '0')}';
+
+String formatRange(DateTime start, DateTime end) {
+  if (isSameDay(start, end)) return formatDate(start);
+  if (start.year == end.year && start.month == end.month) {
+    return '${start.day} sampai ${formatDate(end)}';
+  }
+  return '${formatDate(start)} sampai ${formatDate(end)}';
+}
+
+bool isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
+
+/// Jumlah hari Senin sampai Jumat, termasuk tanggal awal dan akhir.
+int countWorkdays(DateTime start, DateTime end) {
+  var total = 0;
+  for (
+    var day = dateOnly(start);
+    !day.isAfter(end);
+    day = DateTime(day.year, day.month, day.day + 1)
+  ) {
+    if (day.weekday <= DateTime.friday) total++;
+  }
+  return total;
+}

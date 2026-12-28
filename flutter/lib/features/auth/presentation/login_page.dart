@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/app_routes.dart';
+import '../../../app/app_state.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/employee_card.dart';
+import '../../../shared/widgets/entrance.dart';
+import '../data/auth_service.dart';
+import 'login_success_page.dart';
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({this.authService = const AuthService(), super.key});
+
+  final AuthService authService;
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _buttonKey = GlobalKey();
+  final _code = TextEditingController();
+  final _name = TextEditingController();
+  final _password = TextEditingController();
+
+  bool _entering = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _name.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_entering || !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _entering = true);
+
+    final result = await widget.authService.login(
+      companyCode: _code.text,
+      name: _name.text,
+      password: _password.text,
+    );
+    if (!mounted) return;
+    if (result != LoginResult.success) {
+      setState(() {
+        _entering = false;
+        _error = result == LoginResult.invalid
+            ? 'Data login tidak cocok'
+            : 'Login belum tersedia karena server belum terhubung';
+      });
+      return;
+    }
+
+    AppStateScope.read(context)
+        .signIn(companyCode: _code.text, name: _name.text);
+    // Beri waktu kartu berputar sebelum halaman berganti.
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      await Future<void>.delayed(const Duration(milliseconds: 620));
+      if (!mounted) return;
+    }
+    await Navigator.of(context).pushReplacement(
+      AppRoutes.reveal<void>(
+        _buttonKey.currentContext!,
+        const LoginSuccessPage(),
+      ),
+    );
+  }
+
+  void _refresh(String _) => setState(() => _error = null);
+
+  FormFieldValidator<String> _required(String message) =>
+      (value) => value == null || value.trim().isEmpty ? message : null;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = _name.text.trim();
+    final code = _code.text.trim().toUpperCase();
+    return SheetPage(
+      background: AppColors.pale,
+      header: Padding(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          MediaQuery.paddingOf(context).top + 56,
+          24,
+          60,
+        ),
+        child: Entrance(
+          child: ExcludeSemantics(
+            child: EmployeeCard(
+              name: name.isEmpty ? 'Nama kamu' : name,
+              companyCode: code.isEmpty ? 'KODE' : code,
+              fanned: !_entering,
+              turns: _entering ? 1 : 0,
+            ),
+          ),
+        ),
+      ),
+      sheet: Form(
+        key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Entrance(
+                index: 1,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    width: 168,
+                    semanticLabel: AppConfig.appName,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Entrance(
+                index: 2,
+                child: AppField(
+                  label: 'Kode perusahaan',
+                  hint: 'Contoh: DIM01',
+                  controller: _code,
+                  onChanged: _refresh,
+                  capitalization: TextCapitalization.characters,
+                  validator: _required('Isi kode perusahaan'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Entrance(
+                index: 3,
+                child: AppField(
+                  label: 'Nama',
+                  hint: 'Masukkan nama',
+                  controller: _name,
+                  onChanged: _refresh,
+                  autofillHint: AutofillHints.username,
+                  capitalization: TextCapitalization.words,
+                  validator: _required('Isi nama'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Entrance(
+                index: 4,
+                child: PasswordField(
+                  label: 'Password',
+                  controller: _password,
+                  errorText: _error,
+                  onChanged: _refresh,
+                  onSubmitted: _submit,
+                  validator: _required('Isi password'),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Entrance(
+                index: 5,
+                child: AppButton(
+                  key: _buttonKey,
+                  label: 'Masuk',
+                  onPressed: _submit,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Entrance(
+                index: 6,
+                child: Text(
+                  AppConfig.isDemo
+                      ? 'Mode contoh: isi data apa saja untuk masuk'
+                      : 'Lupa password? Hubungi HR',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

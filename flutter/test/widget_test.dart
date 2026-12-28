@@ -1,18 +1,223 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app.dart';
+import 'package:hris_dignity_dim/features/announcement/data/sample_announcements.dart';
 
 void main() {
-  testWidgets('menampilkan beranda dan mengganti tema', (tester) async {
-    await tester.pumpWidget(const HrisApp());
-    expect(find.text('HRIS Dignity DIM'), findsOneWidget);
+  var now = DateTime(2026, 12, 28, 7, 52);
 
-    Brightness brightness() =>
-        Theme.of(tester.element(find.byType(Scaffold))).brightness;
-    expect(brightness(), Brightness.light);
+  setUpAll(() async {
+    final font = FontLoader('Plus Jakarta Sans')
+      ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans.ttf'));
+    await font.load();
+  });
 
-    await tester.tap(find.byTooltip('Ganti tema'));
+  setUp(() => now = DateTime(2026, 12, 28, 7, 52));
+
+  Future<void> open(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+    double textScale = 1,
+    bool animated = false,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        FakeAccessibilityFeatures(disableAnimations: !animated);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(HrisApp(clock: () => now));
+    await tester.pump();
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    final finder = find.text(text).last;
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
     await tester.pumpAndSettle();
-    expect(brightness(), Brightness.dark);
+  }
+
+  Future<void> fillLogin(
+    WidgetTester tester, {
+    String password = 'rahasia',
+  }) async {
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'dim01');
+    await tester.enterText(fields.at(1), 'Budi Santoso');
+    await tester.enterText(fields.at(2), password);
+    await tester.pump();
+  }
+
+  Future<void> signIn(WidgetTester tester) async {
+    await fillLogin(tester);
+    await tapText(tester, 'Masuk');
+    await tapText(tester, 'Buka beranda');
+  }
+
+  testWidgets('login memeriksa isian kosong', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Masuk');
+    expect(find.text('Isi kode perusahaan'), findsOneWidget);
+    expect(find.text('Isi nama'), findsOneWidget);
+    expect(find.text('Isi password'), findsOneWidget);
+  });
+
+  testWidgets('kartu mengikuti ketikan dan login gagal terlihat', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Nama kamu'), findsOneWidget);
+    await fillLogin(tester, password: 'salah');
+    expect(find.text('Nama kamu'), findsNothing);
+    expect(find.text('DIM01'), findsOneWidget);
+
+    await tapText(tester, 'Masuk');
+    expect(find.text('Data login tidak cocok'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(2), 'baru');
+    await tester.pump();
+    expect(find.text('Data login tidak cocok'), findsNothing);
+  });
+
+  testWidgets('absen masuk dan pulang tercatat di riwayat', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    expect(find.text('Halo, Budi'), findsOneWidget);
+    expect(find.text('Senin, 28 Desember 2026'), findsOneWidget);
+
+    await tapText(tester, 'Absen masuk');
+    expect(find.text('Absen pulang'), findsOneWidget);
+
+    // Pulang sebelum waktunya harus dikonfirmasi dulu.
+    await tapText(tester, 'Absen pulang');
+    expect(find.text('Absen pulang sekarang?'), findsOneWidget);
+    await tapText(tester, 'Batal');
+    expect(find.text('Selesai'), findsNothing);
+
+    now = DateTime(2026, 12, 28, 17, 21);
+    await tapText(tester, 'Absen pulang');
+    expect(find.text('Selesai'), findsOneWidget);
+
+    await tapText(tester, 'Riwayat');
+    expect(find.text('07.52 sampai 17.21'), findsOneWidget);
+    expect(find.text('Libur Natal'), findsOneWidget);
+  });
+
+  testWidgets('pengumuman bisa digeser dan dibuka', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Info');
+    final first = sampleAnnouncements.first;
+    await tester.drag(find.text(first.summary), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(sampleAnnouncements[1].summary));
+    await tester.pumpAndSettle();
+    expect(find.text(sampleAnnouncements[1].paragraphs.first), findsOneWidget);
+    await tapText(tester, 'Sudah saya baca');
+    expect(find.text('Semua pengumuman'), findsOneWidget);
+  });
+
+  testWidgets('pengajuan cuti diperiksa lalu masuk daftar', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Cuti');
+    await tapText(tester, 'Ajukan cuti atau izin');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(find.text('Pilih tanggal mulai dan selesai'), findsOneWidget);
+    expect(find.text('Isi alasan'), findsOneWidget);
+
+    await tapText(tester, 'Mulai');
+    await tester.tap(find.text('29'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'OKE');
+    await tapText(tester, 'Selesai');
+    await tester.tap(find.text('30'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'OKE');
+    expect(find.text('Lama cuti: 2 hari kerja'), findsOneWidget);
+    expect(find.text('Sisa jadi 6 hari'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'Acara keluarga');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(find.text('Pengajuan terkirim'), findsOneWidget);
+    await tapText(tester, 'Kembali ke halaman cuti');
+    expect(find.text('Menunggu'), findsOneWidget);
+    expect(find.text('2 hari menunggu persetujuan'), findsOneWidget);
+  });
+
+  testWidgets('ubah password diperiksa dan keluar kembali ke login', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Profil');
+    await tapText(tester, 'Ubah password');
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'passwordlama');
+    await tester.enterText(fields.at(1), 'pendek');
+    await tester.enterText(fields.at(2), 'beda');
+    await tapText(tester, 'Simpan password');
+    expect(find.text('Pakai minimal 8 karakter'), findsOneWidget);
+    expect(find.text('Password baru tidak sama'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Keluar');
+    expect(find.text('Nama kamu'), findsOneWidget);
+  });
+
+  for (final (name, size, scale) in [
+    ('layar kecil', const Size(320, 568), 1.0),
+    ('teks besar', const Size(360, 740), 1.6),
+    ('layar lebar', const Size(1280, 800), 1.0),
+  ]) {
+    testWidgets('semua halaman muat di $name', (tester) async {
+      await open(tester, size: size, textScale: scale);
+      await signIn(tester);
+      await tapText(tester, 'Absen masuk');
+      await tapText(tester, 'Riwayat');
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Info');
+      await tester.tap(find.text(sampleAnnouncements.first.summary));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Sudah saya baca');
+      await tapText(tester, 'Cuti');
+      await tapText(tester, 'Ajukan cuti atau izin');
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Profil');
+      await tapText(tester, 'Ubah password');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('alur dengan animasi berjalan tanpa error', (tester) async {
+    await open(tester, animated: true);
+    Future<void> wait() async {
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+      }
+    }
+
+    await wait();
+    await fillLogin(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await wait();
+    await tester.tap(find.text('Buka beranda'));
+    await wait();
+    await tester.tap(find.text('Absen masuk'));
+    await wait();
+    expect(find.text('Absen pulang'), findsOneWidget);
+    for (final tab in ['Info', 'Cuti', 'Profil']) {
+      await tester.tap(find.text(tab));
+      await wait();
+    }
+    await tester.tap(find.bySemanticsLabel(RegExp('Kartu karyawan')));
+    await wait();
+    expect(find.text('NIK 2403017'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
