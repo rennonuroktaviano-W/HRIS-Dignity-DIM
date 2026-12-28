@@ -23,6 +23,8 @@ String formatDate(DateTime date) => '${date.day} ${formatMonth(date)}';
 String formatShortDate(DateTime date) =>
     '${date.day} ${_months[date.month - 1].substring(0, 3)} ${date.year}';
 
+String formatDayName(DateTime date) => _days[date.weekday - 1];
+
 String formatDayDate(DateTime date) =>
     '${_days[date.weekday - 1]}, ${formatDate(date)}';
 

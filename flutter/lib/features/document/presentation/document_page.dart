@@ -9,7 +9,7 @@ import '../../../services/api_client.dart';
 import '../../../services/employee_services.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_tile.dart';
-import '../../../shared/widgets/glass.dart';
+import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/loaded_page.dart';
 import '../../../shared/widgets/message.dart';
 import '../../../shared/widgets/open_link.dart';
@@ -120,6 +120,7 @@ class _DocumentPageState extends State<DocumentPage> {
     load: (state) => state.ask((services) => services.documents()),
     bottomBuilder: (_, update) => AppButton(
       label: 'Tambah dokumen lain',
+      icon: Icons.upload_rounded,
       onPressed: () => _addOther(update),
     ),
     builder: (documents, update) {
@@ -158,6 +159,7 @@ class _DocumentPageState extends State<DocumentPage> {
   );
 
   Widget _tile(EmployeeDocument document, _Update update) => AppTile(
+    tone: Tone.success,
     icon: document.isPdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded,
     title: document.name,
     subtitle:
@@ -178,31 +180,32 @@ class _Progress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = DocumentType.required.length;
-    return GlassCard(
-      radius: BorderRadius.circular(22),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Text(
-              filled == total
-                  ? 'Semua dokumen sudah lengkap'
-                  : '$filled dari $total dokumen sudah ada',
-              style: AppText.item,
+    return HeroCard(
+      child: Row(
+        spacing: 18,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              '$filled/$total',
+              style: HeroCard.heading.copyWith(fontSize: 38),
             ),
-            ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: filled / total,
-                minHeight: 10,
-                borderRadius: BorderRadius.circular(5),
-                backgroundColor: AppColors.segment,
-                color: filled == total ? AppColors.success : AppColors.accent,
-              ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                Text(
+                  filled == total
+                      ? 'Semua dokumen sudah lengkap'
+                      : '$filled dari $total dokumen sudah ada',
+                  style: AppText.item.copyWith(color: Colors.white),
+                ),
+                AppProgress(value: filled / total, isOnDeep: true),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

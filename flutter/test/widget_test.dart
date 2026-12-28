@@ -92,7 +92,23 @@ void main() {
     await tapText(tester, 'Ambil selfie');
     await tester.tap(find.byTooltip('Ambil foto'));
     await tester.pumpAndSettle();
-    expect(find.text('Periksa selfie'), findsOneWidget);
+    expect(find.text('Sudah jelas?'), findsOneWidget);
+  }
+
+  Future<void> sendAttendance(WidgetTester tester) async {
+    await tester.tap(find.textContaining('Kirim absen'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openService(WidgetTester tester, String name) async {
+    await tapText(tester, 'Semua');
+    await tapText(tester, name);
+  }
+
+  /// Kembali dari halaman layanan sampai ke beranda.
+  Future<void> closeService(WidgetTester tester) async {
+    await back(tester);
+    await back(tester);
   }
 
   testWidgets('login memeriksa isian kosong', (tester) async {
@@ -122,33 +138,33 @@ void main() {
   testWidgets('absen masuk dan pulang tercatat di riwayat', (tester) async {
     await open(tester);
     await signIn(tester);
-    expect(find.text('Halo, Budi'), findsOneWidget);
+    expect(find.text('Pagi, Budi'), findsOneWidget);
     expect(find.text('Senin, 28 Desember 2026'), findsOneWidget);
 
-    await tapText(tester, 'Absen masuk');
+    await tapText(tester, 'Geser untuk absen masuk');
     expect(find.text('Kamu di area kantor'), findsOneWidget);
     await takeSelfie(tester);
     expect(find.text('Absen masuk, 07.52'), findsOneWidget);
 
     // Foto bisa diulang sebelum dikirim.
-    await tapText(tester, 'Ulangi');
+    await tapText(tester, 'Foto ulang');
     await tester.tap(find.byTooltip('Ambil foto'));
     await tester.pumpAndSettle();
     expect(camera.photosTaken, 2);
-    await tapText(tester, 'Kirim absen');
-    expect(find.text('Absen pulang'), findsOneWidget);
+    await sendAttendance(tester);
+    expect(find.text('Geser untuk absen pulang'), findsOneWidget);
     expect(camera.isRunning, isFalse);
 
     // Pulang sebelum waktunya harus dikonfirmasi dulu.
-    await tapText(tester, 'Absen pulang');
+    await tapText(tester, 'Geser untuk absen pulang');
     expect(find.text('Absen pulang sekarang?'), findsOneWidget);
     await tapText(tester, 'Batal');
     expect(find.text('Selesai'), findsNothing);
 
     now = DateTime(2026, 12, 28, 17, 21);
-    await tapText(tester, 'Absen pulang');
+    await tapText(tester, 'Geser untuk absen pulang');
     await takeSelfie(tester);
-    await tapText(tester, 'Kirim absen');
+    await sendAttendance(tester);
     expect(find.text('Selesai'), findsOneWidget);
 
     await tapText(tester, 'Riwayat');
@@ -159,7 +175,7 @@ void main() {
   testWidgets('absen lapangan menunggu pemeriksaan HR', (tester) async {
     await open(tester);
     await signIn(tester, code: 'luar');
-    await tapText(tester, 'Absen masuk');
+    await tapText(tester, 'Geser untuk absen masuk');
     expect(find.text('Kamu di luar area kantor'), findsOneWidget);
     expect(find.text('820 meter dari titik kantor'), findsOneWidget);
 
@@ -170,7 +186,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'PT Maju');
     await tester.enterText(find.byType(TextFormField).at(1), 'Pasang mesin');
     await takeSelfie(tester);
-    await tapText(tester, 'Kirim absen');
+    await sendAttendance(tester);
     expect(find.text('Absen masuk terkirim'), findsOneWidget);
     expect(find.text('PT Maju'), findsOneWidget);
 
@@ -185,21 +201,21 @@ void main() {
 
     // Isian absen pulang mengikuti absen masuk, tapi bisa diganti ke WFH.
     now = DateTime(2026, 12, 28, 17, 21);
-    await tapText(tester, 'Absen pulang');
+    await tapText(tester, 'Geser untuk absen pulang');
     await tapText(tester, 'Absen dari luar kantor');
     expect(find.text('PT Maju'), findsOneWidget);
     await tapText(tester, 'Kerja dari rumah');
     expect(find.text('Rencana kerja hari ini'), findsOneWidget);
     expect(find.text('Nama tempat'), findsNothing);
     await takeSelfie(tester);
-    await tapText(tester, 'Kirim absen');
+    await sendAttendance(tester);
     expect(find.text('Absen pulang terkirim'), findsOneWidget);
   });
 
   testWidgets('tanpa izin HR tidak bisa absen dari luar', (tester) async {
     await open(tester);
     await signIn(tester, code: 'tolak');
-    await tapText(tester, 'Absen masuk');
+    await tapText(tester, 'Geser untuk absen masuk');
     expect(find.text('Kamu di luar area kantor'), findsOneWidget);
     expect(find.text('Absen dari luar kantor'), findsNothing);
     expect(find.text('Ambil selfie'), findsNothing);
@@ -212,7 +228,7 @@ void main() {
     await open(tester);
     await signIn(tester);
     location.problem = DeviceProblem.locationBlocked;
-    await tapText(tester, 'Absen masuk');
+    await tapText(tester, 'Geser untuk absen masuk');
     expect(find.text('Aktifkan izin lokasi'), findsOneWidget);
     await tapText(tester, 'Buka pengaturan');
     expect(location.settingsOpened, 1);
@@ -233,36 +249,50 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
-    await tapText(tester, 'Absen masuk');
+    await tapText(tester, 'Geser untuk absen masuk');
     await takeSelfie(tester);
     now = now.add(const Duration(minutes: 11));
-    await tapText(tester, 'Kirim absen');
+    await sendAttendance(tester);
     expect(
       find.text('Waktu absen habis. Ulangi dari awal, ya.'),
       findsOneWidget,
     );
-    expect(find.text('Absen masuk'), findsOneWidget);
+    expect(find.text('Geser untuk absen masuk'), findsOneWidget);
   });
 
-  testWidgets('pengumuman bisa digeser dan dibuka', (tester) async {
+  testWidgets('pengumuman disaring dan ditandai sudah dibaca', (tester) async {
     await open(tester);
     await signIn(tester);
     await tapText(tester, 'Info');
     final first = sampleAnnouncements.first;
-    await tester.drag(find.text(first.summary), const Offset(-200, 0));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(sampleAnnouncements[1].summary));
-    await tester.pumpAndSettle();
-    expect(find.text(sampleAnnouncements[1].paragraphs.first), findsOneWidget);
+    await tapText(tester, first.summary);
+    expect(find.text(first.paragraphs.first), findsOneWidget);
     await tapText(tester, 'Sudah saya baca');
-    expect(find.text('Semua pengumuman'), findsOneWidget);
+    expect(find.text(first.title), findsOneWidget);
+    await tapText(tester, 'Belum dibaca');
+    expect(find.text(first.title), findsNothing);
+    // Pengumuman berikutnya naik ke kartu besar.
+    expect(find.text(sampleAnnouncements[1].summary), findsOneWidget);
+  });
+
+  testWidgets('absen terbuka setelah digeser sampai ujung', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    final knob = find.byIcon(Icons.keyboard_double_arrow_right_rounded);
+    await tester.drag(knob, const Offset(60, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Kamu di area kantor'), findsNothing);
+    await tester.drag(knob, const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Kamu di area kantor'), findsOneWidget);
   });
 
   testWidgets('pengumuman bisa disukai dan dikomentari', (tester) async {
     await open(tester);
     await signIn(tester);
     await tapText(tester, 'Info');
-    expect(find.textContaining('12 suka, 2 komentar'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
     await tester.tap(find.text(sampleAnnouncements.first.summary));
     await tester.pumpAndSettle();
 
@@ -299,7 +329,7 @@ void main() {
     await tester.tap(find.byTooltip('Tutup komentar'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Sudah saya baca');
-    expect(find.textContaining('13 suka, 2 komentar'), findsOneWidget);
+    expect(find.text('13'), findsOneWidget);
 
     // HR mematikan komentar di pengumuman kedua dan semuanya di yang ketiga.
     await tapText(tester, sampleAnnouncements[1].title);
@@ -343,7 +373,7 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
-    await tapText(tester, 'Resign');
+    await openService(tester, 'Resign');
     await tapText(tester, 'Ajukan resign');
     await tapText(tester, 'Kirim pengajuan');
     expect(find.text('Pilih hari kerja terakhir'), findsOneWidget);
@@ -371,7 +401,7 @@ void main() {
     await open(tester);
     await signIn(tester);
 
-    await tapText(tester, 'Tiket HR');
+    await openService(tester, 'Tiket HR');
     await tapText(tester, 'Buat tiket');
     await tapText(tester, 'Kirim ke HR');
     expect(find.text('Isi judul'), findsOneWidget);
@@ -400,7 +430,7 @@ void main() {
     await back(tester);
     await back(tester);
 
-    await tapText(tester, 'Route plan');
+    await tapText(tester, 'Kunjungan');
     await tapText(tester, 'Tambah kunjungan');
     await tapText(tester, 'Tanggal kunjungan');
     await tester.tap(find.text('30'));
@@ -426,7 +456,7 @@ void main() {
     expect(find.text('18 polis dari 20 polis'), findsOneWidget);
     await back(tester);
 
-    await tapText(tester, 'Pay slip');
+    await tapText(tester, 'Slip gaji');
     expect(find.text('November 2026'), findsOneWidget);
   });
 
@@ -434,7 +464,7 @@ void main() {
     FileSelectorPlatform.instance = _FakePdfPicker();
     await open(tester);
     await signIn(tester);
-    await tapText(tester, 'Dokumen');
+    await openService(tester, 'Dokumen');
     expect(find.text('1 dari 7 dokumen sudah ada'), findsOneWidget);
 
     await tapText(tester, 'KTP');
@@ -486,16 +516,16 @@ void main() {
     testWidgets('semua halaman muat di $name', (tester) async {
       await open(tester, size: size, textScale: scale);
       await signIn(tester, code: 'luar');
-      await tapText(tester, 'Absen masuk');
+      await tapText(tester, 'Geser untuk absen masuk');
       await tapText(tester, 'Absen dari luar kantor');
       await tester.enterText(find.byType(TextFormField).at(0), 'PT Maju');
       await tester.enterText(find.byType(TextFormField).at(1), 'Survei');
       await takeSelfie(tester);
-      await tapText(tester, 'Kirim absen');
+      await sendAttendance(tester);
       await tapText(tester, 'Kembali ke halaman absen');
       location.problem = DeviceProblem.locationBlocked;
       now = DateTime(2026, 12, 28, 17, 21);
-      await tapText(tester, 'Absen pulang');
+      await tapText(tester, 'Geser untuk absen pulang');
       expect(find.text('Aktifkan izin lokasi'), findsOneWidget);
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
@@ -505,19 +535,21 @@ void main() {
       for (final (menu, form) in [
         ('Tiket HR', 'Buat tiket'),
         ('Tiket HR', 'Surat keterangan kerja'),
-        ('Route plan', 'Tambah kunjungan'),
-        ('Route plan', 'PT Contoh Makmur'),
+        ('Kunjungan', 'Tambah kunjungan'),
+        ('Kunjungan', 'PT Contoh Makmur'),
         ('Medical', 'Ajukan klaim'),
         ('Kinerja', 'November 2026'),
-        ('Pay slip', null),
+        ('Slip gaji', null),
         ('Dokumen', 'Tambah dokumen lain'),
       ]) {
+        await tapText(tester, 'Semua');
         await tapText(tester, menu);
         if (form != null) await tapText(tester, form);
         if (form != null && menu != 'Kinerja') await back(tester);
-        await back(tester);
+        await closeService(tester);
       }
-      await tapText(tester, 'Profil perusahaan');
+      await tapText(tester, 'Semua');
+      await tapText(tester, 'Perusahaan');
       expect(find.text('021 5550100'), findsOneWidget);
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
@@ -527,10 +559,8 @@ void main() {
       await tester.pumpAndSettle();
       await tapText(tester, 'Resign');
       await tapText(tester, 'Ajukan resign');
-      await tester.tap(find.byTooltip('Kembali'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Kembali'));
-      await tester.pumpAndSettle();
+      await back(tester);
+      await closeService(tester);
       await tapText(tester, 'Info');
       await tester.tap(find.text(sampleAnnouncements.first.summary));
       await tester.pumpAndSettle();
@@ -570,15 +600,15 @@ void main() {
     await wait();
     await tester.tap(find.text('Buka beranda'));
     await wait();
-    await tester.tap(find.text('Absen masuk'));
+    await tester.tap(find.text('Geser untuk absen masuk'));
     await wait();
     await tester.tap(find.text('Ambil selfie'));
     await wait();
     await tester.tap(find.byTooltip('Ambil foto'));
     await wait();
-    await tester.tap(find.text('Kirim absen'));
+    await tester.tap(find.text('Kirim absen masuk'));
     await wait();
-    expect(find.text('Absen pulang'), findsOneWidget);
+    expect(find.text('Geser untuk absen pulang'), findsOneWidget);
     await tester.tap(find.text('Info'));
     await wait();
     await tester.tap(find.text(sampleAnnouncements.first.summary));
@@ -602,7 +632,7 @@ void main() {
     await tester.tap(find.text('Sudah saya baca'));
     await wait();
     for (final tab in ['Info', 'Cuti', 'Profil']) {
-      await tester.tap(find.text(tab));
+      await tester.tap(find.text(tab).last);
       await wait();
     }
     await tester.tap(find.bySemanticsLabel(RegExp('Kartu karyawan')));

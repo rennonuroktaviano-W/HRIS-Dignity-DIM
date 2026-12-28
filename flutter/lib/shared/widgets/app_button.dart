@@ -31,20 +31,40 @@ class _PressScaleState extends State<PressScale> {
   );
 }
 
+enum ButtonTone {
+  primary,
+  highlight,
+  soft,
+  danger;
+
+  Color get background => switch (this) {
+    primary => AppColors.deep,
+    highlight => AppColors.highlight,
+    soft => AppColors.tint,
+    danger => AppColors.dangerSoft,
+  };
+
+  Color get foreground => switch (this) {
+    primary => Colors.white,
+    highlight || soft => AppColors.text,
+    danger => AppColors.danger,
+  };
+}
+
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
     required this.onPressed,
-    this.color = AppColors.accent,
-    this.foreground = AppColors.ink,
+    this.tone = ButtonTone.primary,
+    this.icon,
     this.isBusy = false,
     super.key,
   });
 
   final String label;
   final VoidCallback onPressed;
-  final Color color;
-  final Color foreground;
+  final ButtonTone tone;
+  final IconData? icon;
 
   /// Menampilkan putaran dan menahan ketukan selama proses berjalan.
   final bool isBusy;
@@ -54,27 +74,35 @@ class AppButton extends StatelessWidget {
     child: FilledButton(
       onPressed: isBusy ? null : onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: foreground,
-        disabledBackgroundColor: color,
+        backgroundColor: tone.background,
+        foregroundColor: tone.foreground,
+        disabledBackgroundColor: tone.background,
         minimumSize: const Size.fromHeight(56),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         textStyle: const TextStyle(
           fontFamily: 'Plus Jakarta Sans',
           fontSize: 16,
           fontWeight: FontWeight.w700,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: const StadiumBorder(),
       ),
       child: isBusy
           ? SizedBox.square(
               dimension: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 3,
-                color: foreground,
+                color: tone.foreground,
                 semanticsLabel: 'Sedang diproses',
               ),
             )
-          : Text(label, textAlign: TextAlign.center),
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8,
+              children: [
+                if (icon case final icon?) Icon(icon, size: 21),
+                Flexible(child: Text(label, textAlign: TextAlign.center)),
+              ],
+            ),
     ),
   );
 }

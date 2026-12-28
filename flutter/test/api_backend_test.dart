@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
+import 'package:hris_dignity_dim/core/theme/app_colors.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dart';
 import 'package:hris_dignity_dim/features/document/domain/employee_document.dart';
@@ -39,6 +40,7 @@ const _profile = {
   'now': '2026-12-28T07:52:00',
   'workStart': '09:00',
   'workEnd': '18:00',
+  'theme': 'laut',
   'employee': {
     'name': 'Budi Santoso',
     'companyCode': 'DIM01',
@@ -272,7 +274,7 @@ void main() {
     });
     expect(tokens.token, 'abc');
     expect(state.now, DateTime(2026, 12, 28, 7, 52));
-    expect(state.schedule.label, 'Jadwal 09.00 sampai 18.00');
+    expect(state.schedule.label, 'Jam kerja 09.00 sampai 18.00');
     expect(state.leave.balances[2026]!.available, 7);
     expect(state.leave.workdays(DateTime(2027), DateTime(2027, 1, 4)), 1);
 
@@ -474,7 +476,9 @@ void main() {
   testWidgets('token tersimpan langsung membuka beranda', (tester) async {
     tokens.token = 'abc';
     await open(tester);
-    expect(find.text('Halo, Budi'), findsOneWidget);
+    expect(find.text('Pagi, Budi'), findsOneWidget);
+    expect(AppColors.brand, BrandTheme.laut);
+    addTearDown(() => AppColors.brand = BrandTheme.daun);
 
     await tester.tap(find.text('Info'));
     await tester.pumpAndSettle();
@@ -485,9 +489,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Belum diatur'), findsNWidgets(2));
     expect(find.text('PT Uji'), findsOneWidget);
+    await tester.ensureVisible(find.text('Tentang perusahaan'));
+    await tester.tap(find.text('Tentang perusahaan'));
+    await tester.pumpAndSettle();
     expect(find.text('Jalan Uji 1'), findsOneWidget);
     expect(find.text('Email'), findsNothing);
     expect(find.bySemanticsLabel('Logo perusahaan'), findsWidgets);
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
 
     // Sesi yang dicabut server mengembalikan pengguna ke login.
     sessionEnded = true;

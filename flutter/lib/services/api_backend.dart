@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../core/theme/app_colors.dart';
 import '../features/announcement/domain/announcement.dart';
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
@@ -308,6 +309,7 @@ class ApiBackend implements HrisBackend {
     final employee = json['employee']! as Json;
     return Session(
       now: jsonTime(json['now']),
+      brand: BrandTheme.fromName(json['theme'] as String?),
       schedule: WorkSchedule(
         start: _duration(json['workStart']! as String),
         end: _duration(json['workEnd']! as String),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import 'app_tile.dart';
 
 /// Ikon dengan judul dan keterangan.
 class InfoRow extends StatelessWidget {
@@ -20,16 +20,7 @@ class InfoRow extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 14,
     children: [
-      SizedBox.square(
-        dimension: 44,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.navy,
-            borderRadius: BorderRadius.circular(15),
-          ),
-          child: Icon(icon, size: 22, color: AppColors.silver),
-        ),
-      ),
+      IconTile(icon),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

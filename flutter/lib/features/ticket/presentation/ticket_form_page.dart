@@ -51,6 +51,7 @@ class _TicketFormPageState extends State<TicketFormPage> with FormSubmit {
       spacing: 16,
       bottom: AppButton(
         label: 'Kirim ke HR',
+        icon: Icons.send_rounded,
         isBusy: isSending,
         onPressed: _send,
       ),

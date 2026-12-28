@@ -26,6 +26,7 @@ class TicketDetailPage extends StatelessWidget {
           : _Composer(id: id, onSent: update),
       builder: (ticket, _) => [
         AppTile(
+          icon: ticketIcon(ticket.category),
           title: ticket.subject,
           subtitle: ticket.category.label,
           trailing: ticketTag(ticket.status),
@@ -83,7 +84,7 @@ class _ComposerState extends State<_Composer> {
   @override
   Widget build(BuildContext context) {
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(26),
       borderSide: BorderSide(color: color, width: 2),
     );
     return Row(
@@ -103,13 +104,13 @@ class _ComposerState extends State<_Composer> {
               hintStyle: const TextStyle(color: AppColors.muted),
               counterText: '',
               filled: true,
-              fillColor: AppColors.field,
+              fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 18,
                 vertical: 14,
               ),
-              enabledBorder: border(AppColors.glassEdge),
-              focusedBorder: border(AppColors.accent),
+              enabledBorder: border(Colors.transparent),
+              focusedBorder: border(AppColors.primary),
             ),
           ),
         ),
@@ -117,8 +118,8 @@ class _ComposerState extends State<_Composer> {
           tooltip: 'Kirim balasan',
           onPressed: _isSending ? null : _send,
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.accent,
-            foregroundColor: AppColors.ink,
+            backgroundColor: AppColors.deep,
+            foregroundColor: AppColors.highlight,
             minimumSize: const Size.square(52),
           ),
           icon: const Icon(Icons.send_rounded),

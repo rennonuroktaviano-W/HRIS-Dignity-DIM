@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_tile.dart';
 import '../../../../shared/widgets/entrance.dart';
+import '../../../../shared/widgets/person_avatar.dart';
 import '../../domain/announcement_comment.dart';
 
 /// Komentar sendiri di kanan, komentar orang lain di kiri.
@@ -27,7 +28,7 @@ class CommentBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMine = comment.isMine;
-    const round = Radius.circular(20);
+    const round = Radius.circular(22);
     const corner = Radius.circular(6);
     final column = Column(
       crossAxisAlignment: isMine
@@ -43,7 +44,7 @@ class CommentBubble extends StatelessWidget {
               children: [
                 Text(comment.name, style: AppText.item.copyWith(fontSize: 14)),
                 if (comment.isHr)
-                  const StatusTag.success('HR')
+                  const StatusTag('HR', Tone.highlight)
                 else if (comment.position case final position?)
                   Text(position, style: AppText.caption),
               ],
@@ -51,7 +52,7 @@ class CommentBubble extends StatelessWidget {
           ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: isMine ? AppColors.accent : AppColors.field,
+            color: isMine ? AppColors.deep : AppColors.surface,
             borderRadius: BorderRadius.only(
               topLeft: isMine ? round : corner,
               topRight: round,
@@ -66,7 +67,7 @@ class CommentBubble extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 height: 1.45,
-                color: isMine ? AppColors.ink : AppColors.text,
+                color: isMine ? Colors.white : AppColors.text,
               ),
             ),
           ),
@@ -108,52 +109,11 @@ class CommentBubble extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 10,
               children: [
-                _Avatar(name: comment.name),
+                PersonAvatar(name: comment.name, size: 40),
                 Expanded(child: column),
               ],
             ),
     );
     return isNew ? Entrance(child: row) : row;
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.name});
-
-  static const _palette = [
-    (AppColors.navy, AppColors.text),
-    (AppColors.warningSoft, AppColors.warning),
-    (AppColors.successSoft, AppColors.success),
-    (AppColors.segment, AppColors.silver),
-  ];
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    // Orang yang sama selalu mendapat warna yang sama.
-    final sum = name.codeUnits.fold(0, (total, unit) => total + unit);
-    final (background, foreground) = _palette[sum % _palette.length];
-    final initials = name
-        .split(' ')
-        .where((word) => word.isNotEmpty)
-        .take(2)
-        .map((word) => word.characters.first.toUpperCase())
-        .join();
-    return ExcludeSemantics(
-      child: CircleAvatar(
-        radius: 20,
-        backgroundColor: background,
-        child: Text(
-          initials,
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: foreground,
-          ),
-        ),
-      ),
-    );
   }
 }

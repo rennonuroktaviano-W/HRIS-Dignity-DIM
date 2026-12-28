@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
-import '../../../shared/widgets/count_up.dart';
-import '../../../shared/widgets/glass.dart';
-import '../../../shared/widgets/logo_arc.dart';
 import '../../../shared/widgets/refresh.dart';
 import '../domain/leave_request.dart';
 import 'leave_form_page.dart';
+import 'leave_labels.dart';
+import 'widgets/leave_balance_card.dart';
 
 class LeavePage extends StatelessWidget {
   const LeavePage({super.key});
@@ -23,153 +22,118 @@ class LeavePage extends StatelessWidget {
     final state = AppStateScope.of(context);
     final year = state.now.year;
     final balance = state.leave.balances[year];
+    final requests = state.leave.requests;
+    int approvedDays(LeaveType type) => requests
+        .where(
+          (request) =>
+              request.type == type &&
+              request.status == LeaveStatus.approved &&
+              request.start.year == year,
+        )
+        .fold(0, (total, request) => total + request.days);
     return AppPage(
       title: 'Cuti dan izin',
       onRefresh: () => refreshPage(context),
-      spacing: 10,
+      spacing: 14,
       children: [
-        if (balance != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: _QuotaCard(year: year, balance: balance),
-          ),
+        if (balance != null) LeaveBalanceCard(year: year, balance: balance),
         AppButton(
           label: 'Ajukan cuti atau izin',
+          icon: Icons.add_rounded,
+          tone: ButtonTone.highlight,
           onPressed: () =>
               Navigator.of(context)
                   .push(AppRoutes.slide<void>(const LeaveFormPage())),
         ),
+        Row(
+          spacing: 10,
+          children: [
+            for (final (type, label, days) in [
+              (
+                LeaveType.annual,
+                'Cuti dipakai',
+                balance?.used ?? approvedDays(LeaveType.annual),
+              ),
+              (
+                LeaveType.permit,
+                LeaveType.permit.label,
+                approvedDays(LeaveType.permit),
+              ),
+              (
+                LeaveType.sick,
+                LeaveType.sick.label,
+                approvedDays(LeaveType.sick),
+              ),
+            ])
+              Expanded(
+                child: _Used(type: type, label: label, days: days),
+              ),
+          ],
+        ),
         const Padding(
-          padding: EdgeInsets.only(top: 14, bottom: 2),
+          padding: EdgeInsets.only(top: 6),
           child: Text('Pengajuan kamu', style: AppText.section),
         ),
-        if (state.leave.requests.isEmpty)
+        if (requests.isEmpty)
           const AppTile(
             title: 'Belum ada pengajuan',
             subtitle: 'Cuti dan izinmu akan muncul di sini.',
-          ),
-        for (final request in state.leave.requests)
-          AppTile(
-            title: '${request.type.label}, ${request.days} hari',
-            subtitle: [
-              formatRange(request.start, request.end),
-              if (request.reviewNote case final note?) 'Catatan HR: $note',
-            ].join('\n'),
-            trailing: switch (request.status) {
-              LeaveStatus.approved => StatusTag.success(request.status.label),
-              LeaveStatus.pending => StatusTag.warning(request.status.label),
-              _ => StatusTag.neutral(request.status.label),
-            },
+          )
+        else
+          TileGroup(
+            children: [
+              for (final request in requests)
+                AppTile(
+                  icon: leaveIcon(request.type),
+                  title: '${request.type.label}, ${request.days} hari',
+                  subtitle: [
+                    formatRange(request.start, request.end),
+                    if (request.reviewNote case final note?)
+                      'Catatan HR: $note',
+                  ].join('\n'),
+                  trailing: leaveStatusTag(request.status),
+                ),
+            ],
           ),
       ],
     );
   }
 }
 
-class _QuotaCard extends StatelessWidget {
-  const _QuotaCard({required this.year, required this.balance});
+/// Jumlah hari yang sudah dipakai tahun ini.
+class _Used extends StatelessWidget {
+  const _Used({required this.type, required this.label, required this.days});
 
-  final int year;
-  final LeaveBalance balance;
-
-  @override
-  Widget build(BuildContext context) => GlassCard(
-    radius: BorderRadius.circular(28),
-    child: Stack(
-      children: [
-        const Positioned(
-          right: -80,
-          top: -70,
-          child: LogoArc(width: 230, blur: 14),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(22),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(color: Colors.white),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Sisa cuti $year', style: const TextStyle(fontSize: 14)),
-                const SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  spacing: 8,
-                  children: [
-                    CountUp(
-                      value: balance.remaining,
-                      style: const TextStyle(
-                        fontSize: 60,
-                        height: 1.08,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -2.4,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
-                      'dari ${balance.quota} hari',
-                      style: const TextStyle(fontSize: 16),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                _QuotaBar(balance),
-                if (balance.pending > 0) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    '${balance.pending} hari menunggu persetujuan',
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _QuotaBar extends StatelessWidget {
-  const _QuotaBar(this.balance);
-
-  final LeaveBalance balance;
-
-  Color _color(int index) {
-    if (index < balance.available) return AppColors.accent;
-    if (index < balance.remaining) return AppColors.steel;
-    return AppColors.navyLight;
-  }
+  final LeaveType type;
+  final String label;
+  final int days;
 
   @override
-  Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
-    return TweenAnimationBuilder(
-      tween: Tween<double>(begin: still ? 1 : 0, end: 1),
-      duration: const Duration(milliseconds: 1100),
-      builder: (_, value, _) => Row(
-        // Jatah yang banyak tetap muat di layar kecil.
-        spacing: balance.quota > 15 ? 2 : 5,
+  Widget build(BuildContext context) => Semantics(
+    label: '$label $days hari',
+    excludeSemantics: true,
+    child: AppCard(
+      radius: 22,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
         children: [
-          for (var i = 0; i < balance.quota; i++)
-            Expanded(
-              child: Transform.scale(
-                scale: Interval(
-                  0.25 + i / balance.quota * 0.45,
-                  0.55 + i / balance.quota * 0.45,
-                  curve: Curves.easeOutBack,
-                ).transform(value),
-                child: Container(
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: _color(i),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-              ),
-            ),
+          Row(
+            children: [
+              Icon(leaveIcon(type), size: 20),
+              const Spacer(),
+              Text('$days', style: AppText.title.copyWith(fontSize: 22)),
+            ],
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.caption,
+          ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }

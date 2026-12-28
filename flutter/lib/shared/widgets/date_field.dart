@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import 'app_button.dart';
 
@@ -22,12 +23,12 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PressScale(
     child: Material(
-      color: AppColors.field,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: hasError ? AppColors.danger : AppColors.glassEdge,
-          width: hasError ? 2 : 1,
+          color: hasError ? AppColors.danger : Colors.transparent,
+          width: 2,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -38,9 +39,16 @@ class DateField extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              Row(
+                spacing: 6,
+                children: [
+                  Icon(
+                    Icons.calendar_today_rounded,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
+                  Expanded(child: Text(label, style: AppText.caption)),
+                ],
               ),
               Text(
                 value == null ? 'Pilih' : formatShortDate(value!),

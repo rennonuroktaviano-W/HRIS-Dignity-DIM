@@ -5,7 +5,6 @@ import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/api_client.dart';
-import '../../../shared/widgets/glass.dart';
 import '../domain/announcement.dart';
 import '../domain/announcement_comment.dart';
 import 'widgets/comment_bubble.dart';
@@ -17,7 +16,7 @@ Future<void> showCommentSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  backgroundColor: AppColors.surface.withValues(alpha: 0.55),
+  backgroundColor: AppColors.background,
   barrierColor: Colors.black38,
   clipBehavior: Clip.antiAlias,
   constraints: const BoxConstraints(maxWidth: 640),
@@ -27,7 +26,7 @@ Future<void> showCommentSheet(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
   ),
-  builder: (_) => GlassBlur(child: CommentSheet(announcement: announcement)),
+  builder: (_) => CommentSheet(announcement: announcement),
 );
 
 /// Obrolan di bawah pengumuman. Komentar terbaru ada di dekat kotak tulis.
@@ -262,7 +261,7 @@ class _CommentSheetState extends State<CommentSheet> {
               hintText: 'Tulis komentar',
               hintStyle: const TextStyle(color: AppColors.muted),
               filled: true,
-              fillColor: AppColors.field,
+              fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 18,
                 vertical: 14,
@@ -273,7 +272,7 @@ class _CommentSheetState extends State<CommentSheet> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(24),
-                borderSide: const BorderSide(color: AppColors.accent, width: 2),
+                borderSide: BorderSide(color: AppColors.primary, width: 2),
               ),
             ),
           ),
@@ -286,8 +285,8 @@ class _CommentSheetState extends State<CommentSheet> {
                 ? null
                 : _send,
             style: IconButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              foregroundColor: AppColors.ink,
+              backgroundColor: AppColors.deep,
+              foregroundColor: AppColors.highlight,
               minimumSize: const Size.square(50),
             ),
             icon: _isSending
@@ -325,7 +324,7 @@ class _Notice extends StatelessWidget {
     child: Column(
       spacing: 6,
       children: [
-        Icon(icon, size: 44, color: AppColors.accent),
+        Icon(icon, size: 44, color: AppColors.primary),
         Text(title, textAlign: TextAlign.center, style: AppText.section),
         Text(
           message,

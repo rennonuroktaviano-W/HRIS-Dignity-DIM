@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -80,6 +81,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         PasswordField(
           label: 'Password baru',
           controller: _next,
+          onChanged: (_) => setState(() {}),
           autofillHint: AutofillHints.newPassword,
           validator: (value) {
             if (value!.length < _minLength) {
@@ -90,6 +92,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                 : null;
           },
         ),
+        if (_next.text.isNotEmpty) _Strength(_next.text),
         PasswordField(
           label: 'Ulangi password baru',
           controller: _repeat,
@@ -106,4 +109,58 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       ],
     ),
   );
+}
+
+/// Perkiraan kekuatan password dari panjang dan ragam hurufnya.
+class _Strength extends StatelessWidget {
+  const _Strength(this.password);
+
+  static const _steps = 4;
+
+  final String password;
+
+  int get _score {
+    if (password.length < _ChangePasswordPageState._minLength) return 1;
+    final kinds = [
+      RegExp('[a-z]'),
+      RegExp('[A-Z]'),
+      RegExp(r'\d'),
+      RegExp('[^a-zA-Z0-9]'),
+    ].where(password.contains).length;
+    final bonus = password.length >= 12 ? 1 : 0;
+    return (kinds + bonus).clamp(2, _steps);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final score = _score;
+    final (label, color) = switch (score) {
+      1 => ('Terlalu pendek', AppColors.danger),
+      2 => ('Cukup', AppColors.warning),
+      3 => ('Kuat', AppColors.success),
+      _ => ('Sangat kuat', AppColors.success),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        Row(
+          spacing: 6,
+          children: [
+            for (var i = 0; i < _steps; i++)
+              Expanded(
+                child: Container(
+                  height: 8,
+                  decoration: ShapeDecoration(
+                    color: i < score ? color : AppColors.line,
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        Text(label, style: AppText.item.copyWith(fontSize: 14, color: color)),
+      ],
+    );
+  }
 }

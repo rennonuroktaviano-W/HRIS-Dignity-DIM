@@ -2,69 +2,81 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/refresh.dart';
+import '../../../shared/widgets/segmented_choice.dart';
 import '../domain/announcement.dart';
 import 'announcement_detail_page.dart';
-import 'widgets/announcement_stack.dart';
+import 'widgets/featured_announcement.dart';
 
-class AnnouncementPage extends StatelessWidget {
+class AnnouncementPage extends StatefulWidget {
   const AnnouncementPage({super.key});
 
   @override
+  State<AnnouncementPage> createState() => _AnnouncementPageState();
+}
+
+class _AnnouncementPageState extends State<AnnouncementPage> {
+  bool _onlyUnread = false;
+
+  void _open(Announcement announcement) => Navigator.of(context).push(
+    AppRoutes.slide<void>(AnnouncementDetailPage(announcement: announcement)),
+  );
+
+  @override
   Widget build(BuildContext context) {
-    void open(Announcement announcement) => Navigator.of(context).push(
-      AppRoutes.slide<void>(AnnouncementDetailPage(announcement: announcement)),
-    );
-    final announcements = AppStateScope.of(context).announcements;
-    if (announcements.isEmpty) {
-      return AppPage(
-        title: 'Pengumuman',
-        onRefresh: () => refreshPage(context),
-        children: const [
-          AppTile(
-            title: 'Belum ada pengumuman',
-            subtitle: 'Pengumuman dari HR akan muncul di sini.',
-          ),
-        ],
-      );
-    }
+    final all = AppStateScope.of(context).announcements;
+    final shown = _onlyUnread
+        ? all.where((item) => !item.isRead).toList()
+        : all;
     return AppPage(
-      title: 'Pengumuman',
+      title: 'Info',
       onRefresh: () => refreshPage(context),
-      spacing: 10,
+      spacing: 16,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 26),
-          child: AnnouncementStack(announcements: announcements, onOpen: open),
+        SegmentedChoice(
+          labels: const ['Semua', 'Belum dibaca'],
+          selected: _onlyUnread ? 1 : 0,
+          onChanged: (index) => setState(() => _onlyUnread = index == 1),
         ),
-        Text(
-          'Geser kartu untuk melihat pengumuman berikutnya',
-          textAlign: TextAlign.center,
-          style: AppText.caption,
-        ),
-        const Padding(
-          padding: EdgeInsets.only(top: 6, bottom: 2),
-          child: Text('Semua pengumuman', style: AppText.section),
-        ),
-        for (final announcement in announcements)
+        if (shown.isEmpty)
           AppTile(
-            title: announcement.title,
-            subtitle: [
-              '${announcement.sender}, ${formatDate(announcement.date)}',
-              if (announcement.reactionLabel case final label
-                  when label.isNotEmpty)
-                label,
-            ].join('\n'),
-            trailing: announcement.isRead
-                ? const Icon(Icons.chevron_right_rounded)
-                : const StatusTag.warning('Baru'),
-            onTap: () => open(announcement),
+            icon: Icons.campaign_outlined,
+            title: all.isEmpty
+                ? 'Belum ada pengumuman'
+                : 'Semua sudah kamu baca',
+            subtitle: 'Pengumuman dari HR akan muncul di sini.',
+          )
+        else
+          FeaturedAnnouncement(
+            announcement: shown.first,
+            onTap: () => _open(shown.first),
+          ),
+        if (shown.length > 1)
+          TileGroup(
+            children: [
+              for (final announcement in shown.skip(1)) _tile(announcement),
+            ],
           ),
       ],
     );
   }
+
+  Widget _tile(Announcement announcement) => AppTile(
+    icon: Icons.campaign_outlined,
+    tone: const [Tone.success, Tone.info, Tone.warning][announcement.id % 3],
+    title: announcement.title,
+    subtitle: [
+      '${announcement.sender}, ${formatShortDate(announcement.date)}',
+      if (announcement.reactionLabel case final label when label.isNotEmpty)
+        label,
+    ].join('\n'),
+    trailing: announcement.isRead
+        ? const Icon(Icons.chevron_right_rounded)
+        : const StatusTag('Baru', Tone.highlight),
+    onTap: () => _open(announcement),
+  );
 }

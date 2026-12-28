@@ -7,13 +7,11 @@ import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../shared/models/company.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
-import '../../../shared/widgets/company_logo.dart';
 import '../../../shared/widgets/employee_card.dart';
-import '../../../shared/widgets/glass.dart';
 import '../../auth/presentation/login_page.dart';
+import '../../company/presentation/company_page.dart';
 import 'change_password_page.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -26,12 +24,16 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   double _turns = 0;
 
+  Future<void> _push(Widget page) =>
+      Navigator.of(context).push(AppRoutes.slide<void>(page));
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final employee = state.employee;
     return AppPage(
       title: 'Profil',
+      spacing: 14,
       children: [
         Semantics(
           button: true,
@@ -40,7 +42,8 @@ class _ProfilePageState extends State<ProfilePage> {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: EmployeeCard(
               name: employee.name,
-              companyCode: employee.companyCode,
+              caption: employee.position,
+              heading: state.company?.name ?? employee.companyCode,
               logo: state.company?.logo,
               turns: _turns,
               onTap: () => setState(() => _turns += 0.5),
@@ -51,10 +54,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   Text(
                     'NIK ${employee.employeeId}',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppText.title.copyWith(fontSize: 23),
                   ),
                   Text(employee.position),
                   Text('Perusahaan ${employee.companyCode}'),
@@ -68,33 +68,50 @@ class _ProfilePageState extends State<ProfilePage> {
           textAlign: TextAlign.center,
           style: AppText.caption,
         ),
-        _panel([
-          _row('NIK', employee.employeeId),
-          _row('Jabatan', employee.position),
-          _row('Divisi', employee.division),
-          _row('Atasan', employee.manager ?? 'Belum diatur'),
-          _row('Bergabung', switch (employee.joinedAt) {
-            final date? => formatDate(date),
-            null => 'Belum diatur',
-          }),
-        ]),
-        if (state.company case final company?) _companyPanel(company),
-        Column(
-          spacing: 10,
+        TileGroup(
+          children: [
+            for (final (icon, value, label) in [
+              (Icons.badge_outlined, employee.employeeId, 'NIK'),
+              (Icons.work_outline_rounded, employee.position, 'Jabatan'),
+              (Icons.account_tree_outlined, employee.division, 'Divisi'),
+              (
+                Icons.supervisor_account_outlined,
+                employee.manager ?? 'Belum diatur',
+                'Atasan',
+              ),
+              (
+                Icons.event_available_outlined,
+                switch (employee.joinedAt) {
+                  final date? => formatDate(date),
+                  null => 'Belum diatur',
+                },
+                'Bergabung',
+              ),
+            ])
+              AppTile(icon: icon, title: value, subtitle: label),
+          ],
+        ),
+        TileGroup(
           children: [
             AppTile(
+              icon: Icons.lock_outline_rounded,
               title: 'Ubah password',
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () =>
-                  Navigator.of(context)
-                      .push(AppRoutes.slide<void>(const ChangePasswordPage())),
+              onTap: () => _push(const ChangePasswordPage()),
+            ),
+            AppTile(
+              icon: Icons.apartment_rounded,
+              title: 'Tentang perusahaan',
+              subtitle: 'Kontak dan alamat',
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _push(const CompanyPage()),
             ),
             Builder(
               builder: (context) => AppTile(
+                icon: Icons.logout_rounded,
+                tone: Tone.danger,
                 title: 'Keluar',
-                color: AppColors.dangerSoft,
-                foreground: AppColors.danger,
-                trailing: const Icon(Icons.logout_rounded),
+                subtitle: 'Perlu login lagi nanti',
                 onTap: () {
                   unawaited(AppStateScope.read(context).signOut());
                   Navigator.of(context).pushAndRemoveUntil(
@@ -109,40 +126,4 @@ class _ProfilePageState extends State<ProfilePage> {
       ],
     );
   }
-
-  Widget _panel(List<Widget> children) => GlassCard(
-    radius: BorderRadius.circular(22),
-    child: Padding(
-      padding: const EdgeInsets.all(18),
-      child: Column(spacing: 13, children: children),
-    ),
-  );
-
-  Widget _companyPanel(Company company) => _panel([
-    Row(
-      spacing: 12,
-      children: [
-        if (company.logo case final logo?) CompanyLogo(bytes: logo, size: 56),
-        Expanded(child: Text(company.name, style: AppText.item)),
-      ],
-    ),
-    for (final (label, value) in [
-      ('Telepon', company.phone),
-      ('Email', company.email),
-      ('Website', company.website),
-      ('Alamat', company.address),
-    ])
-      if (value != null) _row(label, value),
-  ]);
-
-  Widget _row(String label, String value) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 12,
-    children: [
-      Text(label, style: const TextStyle(fontSize: 15, color: AppColors.muted)),
-      Expanded(
-        child: Text(value, textAlign: TextAlign.end, style: AppText.item),
-      ),
-    ],
-  );
 }

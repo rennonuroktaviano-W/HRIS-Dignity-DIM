@@ -6,8 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/entrance.dart';
-import '../../../shared/widgets/glass.dart';
-import '../../../shared/widgets/logo_arc.dart';
+import '../../../shared/widgets/brand_pattern.dart';
 import '../../home/presentation/home_shell.dart';
 
 class LoginSuccessPage extends StatelessWidget {
@@ -17,77 +16,79 @@ class LoginSuccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final employee = AppStateScope.of(context).employee;
     return Scaffold(
-      body: GlassBackdrop(
-        child: Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            const Positioned(
-              left: -150,
-              bottom: -60,
-              child: LogoArc(
-                width: 560,
-                blur: 22,
-                swoosh: AppColors.silver,
-                stem: AppColors.navyBright,
-                bowl: AppColors.navyLight,
-              ),
-            ),
-            SafeArea(
-              minimum: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 22,
-                        children: [
-                          const SizedBox(height: 40),
-                          const AnimatedCheck(),
-                          Entrance(
-                            index: 3,
-                            child: Text(
-                              'Halo, ${employee.firstName}',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.display.copyWith(fontSize: 46),
+      backgroundColor: AppColors.deep,
+      body: Stack(
+        children: [
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 300,
+            child: BrandPattern(seed: 27, gaps: 0.22, isQuiet: true),
+          ),
+          SafeArea(
+            minimum: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 22,
+                      children: [
+                        const SizedBox(height: 40),
+                        const AnimatedCheck(),
+                        Entrance(
+                          index: 3,
+                          child: Text(
+                            'Halo, ${employee.firstName}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.display.copyWith(
+                              fontSize: 46,
+                              color: Colors.white,
                             ),
                           ),
-                          Entrance(
-                            index: 4,
-                            child: Text(
-                              'Kamu masuk sebagai karyawan '
-                              '${employee.companyCode}.',
-                              style: const TextStyle(fontSize: 17, height: 1.5),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Entrance(
-                    index: 6,
-                    child: Builder(
-                      builder: (context) => AppButton(
-                        label: 'Buka beranda',
-                        onPressed: () => Navigator.of(context).pushReplacement(
-                          AppRoutes.reveal<void>(context, const HomeShell()),
                         ),
+                        Entrance(
+                          index: 4,
+                          child: Text(
+                            'Kamu masuk sebagai karyawan '
+                            '${employee.companyCode}.',
+                            style: TextStyle(
+                              fontSize: 17,
+                              height: 1.5,
+                              color: AppColors.onDeep,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Entrance(
+                  index: 6,
+                  child: Builder(
+                    builder: (context) => AppButton(
+                      label: 'Buka beranda',
+                      tone: ButtonTone.highlight,
+                      onPressed: () => Navigator.of(context).pushReplacement(
+                        AppRoutes.reveal<void>(context, const HomeShell()),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Lingkaran putih dengan centang yang digambar perlahan.
+/// Lingkaran dengan centang yang digambar perlahan.
 class AnimatedCheck extends StatelessWidget {
   const AnimatedCheck({super.key});
 
@@ -124,7 +125,7 @@ class _CheckPainter extends CustomPainter {
     canvas.drawCircle(
       size.center(Offset.zero),
       size.width / 2,
-      Paint()..color = AppColors.accent,
+      Paint()..color = AppColors.highlight,
     );
     final path = Path()
       ..moveTo(size.width * .31, size.height * .51)
@@ -134,7 +135,7 @@ class _CheckPainter extends CustomPainter {
     canvas.drawPath(
       metric.extractPath(0, metric.length * progress),
       Paint()
-        ..color = AppColors.ink
+        ..color = AppColors.text
         ..style = PaintingStyle.stroke
         ..strokeWidth = 9
         ..strokeCap = StrokeCap.round

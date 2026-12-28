@@ -31,7 +31,7 @@ class ReactionBar extends StatelessWidget {
         ),
       if (announcement.allowComments)
         _Pill(
-          color: AppColors.field,
+          color: AppColors.surface,
           foreground: AppColors.text,
           icon: const Icon(Icons.chat_bubble_outline_rounded, size: 22),
           count: announcement.comments,
@@ -109,8 +109,8 @@ class _LikeButtonState extends State<LikeButton>
 
   @override
   Widget build(BuildContext context) => _Pill(
-    color: widget.isLiked ? AppColors.likeSoft : AppColors.field,
-    foreground: widget.isLiked ? AppColors.like : AppColors.text,
+    color: widget.isLiked ? AppColors.dangerSoft : AppColors.surface,
+    foreground: widget.isLiked ? AppColors.danger : AppColors.text,
     icon: Stack(
       alignment: Alignment.center,
       clipBehavior: Clip.none,
@@ -172,9 +172,9 @@ class _Pill extends StatelessWidget {
       child: PressScale(
         child: Material(
           color: color,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(26),
           child: InkWell(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(26),
             onTap: onPressed,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),

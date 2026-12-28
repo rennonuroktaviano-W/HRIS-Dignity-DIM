@@ -20,7 +20,11 @@ class _Painter extends CustomPainter {
   _Painter(this.animation, this.radius) : super(repaint: animation);
 
   static const _count = 9;
-  static const _colors = [AppColors.like, AppColors.silver, AppColors.accent];
+  static final _colors = [
+    AppColors.like,
+    AppColors.highlight,
+    AppColors.primary,
+  ];
 
   /// Hati berukuran 1 dengan titik tengah di nol.
   static final _heart = Path()

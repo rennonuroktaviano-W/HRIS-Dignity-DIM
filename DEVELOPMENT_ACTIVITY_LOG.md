@@ -1057,3 +1057,41 @@ Karyawan mengunggah CV, KTP, dan dokumen penting lain dari aplikasi. HR melihat 
 
 **Commit terkait:**
 - Menambahkan dokumen karyawan di aplikasi dan web admin
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tampilan baru aplikasi karyawan
+
+**Ringkasan:**
+Semua layar aplikasi memakai desain terang yang sudah disetujui, dengan beranda baru, absen geser, dan pola warna perusahaan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Tombol geser untuk absen masuk dan pulang.
+- [x] Beranda berisi jam kerja berjalan, layanan utama, minggu ini, dan pengumuman terbaru.
+- [x] Halaman Layanan untuk semua menu karyawan.
+- [x] Kalender bulanan di riwayat absen.
+- [x] Penanda kekuatan password saat mengganti password.
+- [x] Gambar wajah sederhana untuk karyawan tanpa foto.
+
+#### UI Update
+- [x] Tema terang dengan kartu putih, pola datar, dan menu bawah berlekuk di semua layar.
+- [x] Pengumuman terbaru tampil sebagai kartu besar, sisanya sebagai daftar dengan saringan belum dibaca.
+- [x] Sisa cuti tampil sebagai lingkaran hari.
+
+#### Logic Update
+- [x] Lima pilihan warna perusahaan di aplikasi, dipasang saat login sesuai data server.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menerapkan desain terang baru di aplikasi karyawan

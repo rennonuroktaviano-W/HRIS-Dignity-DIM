@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -30,11 +31,12 @@ class _VisitPageState extends State<VisitPage> {
   Widget build(BuildContext context) {
     final today = dateOnly(AppStateScope.of(context).now);
     return LoadedPage<List<Visit>>(
-      title: 'Route plan',
+      title: 'Kunjungan',
       subtitle: 'Rencana kunjungan ke nasabah',
       load: (state) => state.ask((services) => services.visits()),
       bottomBuilder: (_, update) => AppButton(
         label: 'Tambah kunjungan',
+        icon: Icons.add_rounded,
         onPressed: () => _open(const VisitFormPage(), update),
       ),
       builder: (visits, update) {
@@ -58,7 +60,7 @@ class _VisitPageState extends State<VisitPage> {
               trailing: visit.date.isBefore(today)
                   ? const StatusTag.warning('Belum dilaporkan')
                   : visit.date == today
-                  ? const StatusTag.success('Hari ini')
+                  ? const StatusTag('Hari ini', Tone.highlight)
                   : const Icon(Icons.chevron_right_rounded),
               onTap: () => _open(VisitReportPage(visit: visit), update),
             ),
@@ -69,6 +71,12 @@ class _VisitPageState extends State<VisitPage> {
             ),
           for (final visit in reported)
             AppTile(
+              icon: visit.status == VisitStatus.done
+                  ? Icons.check_rounded
+                  : Icons.close_rounded,
+              tone: visit.status == VisitStatus.done
+                  ? Tone.success
+                  : Tone.neutral,
               title: visit.client,
               subtitle: [formatShortDate(visit.date), ?visit.result].join('\n'),
               trailing: visit.status == VisitStatus.done

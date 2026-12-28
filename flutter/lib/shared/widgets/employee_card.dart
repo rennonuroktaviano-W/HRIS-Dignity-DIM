@@ -4,17 +4,20 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
+import 'brand_pattern.dart';
 import 'company_logo.dart';
-import 'logo_arc.dart';
+import 'person_avatar.dart';
 
 /// Tumpukan kartu karyawan yang mengambang, miring saat digeser, dan berputar
 /// setiap kali [turns] berubah. Setengah putaran menampilkan [back].
 class EmployeeCard extends StatefulWidget {
   const EmployeeCard({
     required this.name,
-    required this.companyCode,
+    required this.caption,
+    required this.heading,
+    this.isBright = false,
     this.logo,
     this.turns = 0,
     this.fanned = false,
@@ -24,7 +27,15 @@ class EmployeeCard extends StatefulWidget {
   });
 
   final String name;
-  final String companyCode;
+
+  /// Tulisan kecil di bawah nama.
+  final String caption;
+
+  /// Tulisan di pojok kiri atas.
+  final String heading;
+
+  /// Memakai warna penanda, untuk kartu di atas latar gelap.
+  final bool isBright;
 
   /// Logo perusahaan di pojok kartu.
   final Uint8List? logo;
@@ -39,7 +50,8 @@ class EmployeeCard extends StatefulWidget {
 
 class _EmployeeCardState extends State<EmployeeCard>
     with TickerProviderStateMixin {
-  static const _size = Size(286, 176);
+  static const _size = Size(320, 196);
+  static const _radius = 30.0;
 
   late final _float = AnimationController(
     vsync: this,
@@ -81,35 +93,44 @@ class _EmployeeCardState extends State<EmployeeCard>
   @override
   Widget build(BuildContext context) {
     final duration = Duration(milliseconds: _still ? 0 : 750);
-    return Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: SizedBox.fromSize(
-          size: _size,
-          child: GestureDetector(
-            onTap: widget.onTap,
-            onHorizontalDragUpdate: _still
-                ? null
-                : (details) => _tilt.value = (_tilt.value + details.delta.dx)
-                      .clamp(-110, 110),
-            onHorizontalDragEnd: _still ? null : _release,
-            onHorizontalDragCancel: _still ? null : _release,
-            child: Stack(
-              clipBehavior: Clip.none,
-              fit: StackFit.expand,
-              children: [
-                _layer(AppColors.steel, -13, -5, const Offset(-.05, .06)),
-                _layer(AppColors.silver, 10, 4, const Offset(.05, .03)),
-                TweenAnimationBuilder(
-                  tween: Tween<double>(end: widget.turns),
-                  duration: duration,
-                  curve: Curves.easeOutBack,
-                  builder: (_, turns, _) => AnimatedBuilder(
-                    animation: Listenable.merge([_float, _tilt]),
-                    builder: (_, _) => _card(turns),
+    // Kartu berukuran tetap, jadi tulisannya hanya boleh membesar sedikit.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox.fromSize(
+            size: _size,
+            child: GestureDetector(
+              onTap: widget.onTap,
+              onHorizontalDragUpdate: _still
+                  ? null
+                  : (details) => _tilt.value = (_tilt.value + details.delta.dx)
+                        .clamp(-110, 110),
+              onHorizontalDragEnd: _still ? null : _release,
+              onHorizontalDragCancel: _still ? null : _release,
+              child: Stack(
+                clipBehavior: Clip.none,
+                fit: StackFit.expand,
+                children: [
+                  _layer(AppColors.primary, -9, -3.5, const Offset(-.03, .05)),
+                  _layer(
+                    widget.isBright ? Colors.white : AppColors.highlight,
+                    7,
+                    3,
+                    const Offset(.03, .03),
                   ),
-                ),
-              ],
+                  TweenAnimationBuilder(
+                    tween: Tween<double>(end: widget.turns),
+                    duration: duration,
+                    curve: Curves.easeOutBack,
+                    builder: (_, turns, _) => AnimatedBuilder(
+                      animation: Listenable.merge([_float, _tilt]),
+                      builder: (_, _) => _card(turns),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -129,9 +150,8 @@ class _EmployeeCardState extends State<EmployeeCard>
         curve: Curves.easeOutBack,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.32),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.glassEdge),
+            color: color,
+            borderRadius: BorderRadius.circular(_radius),
           ),
         ),
       ),
@@ -152,76 +172,103 @@ class _EmployeeCardState extends State<EmployeeCard>
         ..translateByDouble(0, _still ? 0 : wave * 4, 0, 1)
         ..rotateZ(_still ? 0 : wave * 0.017)
         ..rotateY(angle),
-      child: ClipRRect(borderRadius: BorderRadius.circular(24), child: face),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_radius),
+        child: face,
+      ),
     );
   }
 
-  Widget _front() => ColoredBox(
-    color: AppColors.slate,
-    child: Stack(
-      children: [
-        const Positioned(
-          right: -64,
-          top: -36,
-          child: LogoArc(width: 226, blur: 12),
-        ),
-        if (widget.logo case final logo?)
-          Positioned(right: 16, top: 16, child: CompanyLogo(bytes: logo)),
-        const Positioned(
-          left: 22,
-          top: 19,
-          child: Text(
-            AppConfig.appName,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+  Widget _front() {
+    final isBright = widget.isBright;
+    final foreground = isBright ? AppColors.text : Colors.white;
+    return ColoredBox(
+      color: isBright ? AppColors.highlight : AppColors.deep,
+      child: Stack(
+        children: [
+          if (!isBright)
+            const Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: 98,
+              child: BrandPattern(seed: 41, tile: 49),
+            ),
+          if (widget.logo case final logo?)
+            Positioned(
+              right: 16,
+              top: 16,
+              child: CompanyLogo(bytes: logo, size: 46),
+            ),
+          Positioned(
+            left: 20,
+            top: 20,
+            right: 104,
+            child: Text(
+              widget.heading,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.35,
+                fontWeight: FontWeight.w600,
+                color: foreground,
+              ),
             ),
           ),
-        ),
-        Positioned(
-          left: 22,
-          right: 22,
-          bottom: 16,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 26,
-                  height: 1.25,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
-                  color: Colors.white,
+          Positioned(
+            left: 20,
+            right: isBright ? 20 : 106,
+            bottom: 20,
+            child: Row(
+              spacing: 14,
+              children: [
+                PersonAvatar(name: widget.name, size: 66),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.title.copyWith(
+                          fontSize: 22,
+                          height: 1.15,
+                          color: foreground,
+                        ),
+                      ),
+                      Text(
+                        widget.caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.5,
+                          fontWeight: FontWeight.w500,
+                          color: isBright ? AppColors.text : AppColors.onDeep,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                widget.companyCode,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  letterSpacing: 1.5,
-                  color: AppColors.silver,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
   Widget _back() => ColoredBox(
-    color: AppColors.navyBright,
+    color: widget.isBright ? AppColors.deep : AppColors.highlight,
     child: SizedBox.expand(
       child: Padding(
         padding: const EdgeInsets.all(22),
         child: DefaultTextStyle.merge(
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(
+            color: widget.isBright ? Colors.white : AppColors.text,
+          ),
           child: widget.back ?? const SizedBox(),
         ),
       ),

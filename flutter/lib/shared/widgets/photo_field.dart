@@ -37,7 +37,7 @@ class _PhotoFieldState extends State<PhotoField> {
     children: [
       if (widget.photo case final photo?)
         ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
           child: Image.memory(
             photo,
             width: 60,
@@ -61,16 +61,15 @@ class _PhotoFieldState extends State<PhotoField> {
     child: OutlinedButton.icon(
       onPressed: _pickPhoto,
       style: OutlinedButton.styleFrom(
-        alignment: Alignment.centerLeft,
-        foregroundColor: AppColors.text,
+        foregroundColor: AppColors.primary,
         minimumSize: const Size.fromHeight(60),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        side: const BorderSide(color: AppColors.steel, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        side: BorderSide(color: AppColors.primary, width: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         textStyle: const TextStyle(
           fontFamily: 'Plus Jakarta Sans',
           fontSize: 15,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
       ),
       icon: const Icon(Icons.add_a_photo_rounded, size: 22),

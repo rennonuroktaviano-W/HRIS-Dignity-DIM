@@ -5,6 +5,7 @@ import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
@@ -89,19 +90,22 @@ class _LoginPageState extends State<LoginPage> {
     final name = _name.text.trim();
     final code = _code.text.trim().toUpperCase();
     return SheetPage(
-      background: AppColors.background,
+      patternSeed: 11,
+      isPatternQuiet: true,
       header: Padding(
         padding: EdgeInsets.fromLTRB(
-          24,
-          MediaQuery.paddingOf(context).top + 56,
-          24,
-          60,
+          22,
+          MediaQuery.paddingOf(context).top + 44,
+          22,
+          44,
         ),
         child: Entrance(
           child: ExcludeSemantics(
             child: EmployeeCard(
               name: name.isEmpty ? 'Nama kamu' : name,
-              companyCode: code.isEmpty ? 'KODE' : code,
+              caption: code.isEmpty ? 'KODE' : code,
+              heading: 'Kartu karyawan',
+              isBright: true,
               fanned: !_entering,
               turns: _entering ? 1 : 0,
             ),
@@ -117,17 +121,36 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               Entrance(
                 index: 1,
-                child: const Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppLogo(),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Halo, selamat datang',
+                            style: AppText.title.copyWith(fontSize: 27),
+                          ),
+                          Text(
+                            'Masuk pakai data dari HR kamu.',
+                            style: AppText.caption.copyWith(fontSize: 15),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const AppLogo(width: 84),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
               Entrance(
                 index: 2,
                 child: AppField(
                   label: 'Kode perusahaan',
                   hint: 'Kode dari HR',
+                  icon: Icons.apartment_rounded,
                   controller: _code,
                   onChanged: _refresh,
                   capitalization: TextCapitalization.characters,
@@ -140,6 +163,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: AppField(
                   label: 'Nama',
                   hint: 'Nama lengkap',
+                  icon: Icons.person_outline_rounded,
                   controller: _name,
                   onChanged: _refresh,
                   autofillHint: AutofillHints.username,

@@ -5,9 +5,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_tile.dart';
-import '../../../shared/widgets/glass.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/loaded_page.dart';
-import '../../../shared/widgets/navy_card.dart';
+import '../../../shared/widgets/hero_card.dart';
 import '../domain/performance.dart';
 
 class PerformancePage extends StatefulWidget {
@@ -43,16 +43,23 @@ class _PerformancePageState extends State<PerformancePage> {
         orElse: () => months.first,
       );
       return [
-        NavyCard(
-          children: [
-            Text(formatMonth(shown.period)),
-            const SizedBox(height: 30),
-            Text(
-              '${shown.score}%',
-              style: AppText.display.copyWith(color: Colors.white),
-            ),
-            const Text('Rata-rata pencapaian target'),
-          ],
+        HeroCard(
+          patternSeed: 13,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(formatMonth(shown.period)),
+              const SizedBox(height: 14),
+              Text(
+                '${shown.score}%',
+                style: AppText.display.copyWith(
+                  fontSize: 52,
+                  color: Colors.white,
+                ),
+              ),
+              const Text('Rata-rata pencapaian target'),
+            ],
+          ),
         ),
         for (final target in shown.targets) _TargetTile(target),
         if (months.length > 1)
@@ -81,33 +88,24 @@ class _TargetTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isReached = target.actual >= target.target;
-    return GlassCard(
-      radius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            Row(
-              spacing: 12,
-              children: [
-                Expanded(child: Text(target.name, style: AppText.item)),
-                Text('${target.percent}%', style: AppText.item),
-              ],
-            ),
-            ExcludeSemantics(
-              child: LinearProgressIndicator(
-                value: (target.actual / target.target).clamp(0, 1).toDouble(),
-                minHeight: 10,
-                borderRadius: BorderRadius.circular(5),
-                backgroundColor: AppColors.segment,
-                color: isReached ? AppColors.success : AppColors.accent,
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 9,
+        children: [
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(child: Text(target.name, style: AppText.item)),
+              StatusTag(
+                '${target.percent}%',
+                isReached ? Tone.success : Tone.neutral,
               ),
-            ),
-            Text(target.progressLabel, style: AppText.caption),
-          ],
-        ),
+            ],
+          ),
+          AppProgress(value: target.actual / target.target),
+          Text(target.progressLabel, style: AppText.caption),
+        ],
       ),
     );
   }

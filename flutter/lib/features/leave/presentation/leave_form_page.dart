@@ -11,8 +11,10 @@ import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/date_field.dart';
 import '../../../shared/widgets/message.dart';
+import '../../../shared/widgets/option_chips.dart';
 import '../../../shared/widgets/photo_field.dart';
 import '../domain/leave_request.dart';
+import 'leave_labels.dart';
 import 'leave_sent_page.dart';
 
 class LeaveFormPage extends StatefulWidget {
@@ -155,7 +157,13 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
           onPressed: _submit,
         ),
         children: [
-          _TypeSelector(selected: _type, onChanged: _changeType),
+          OptionTiles(
+            options: LeaveType.values,
+            labelOf: (type) => type.label,
+            iconOf: leaveIcon,
+            selected: _type,
+            onChanged: _changeType,
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -215,80 +223,6 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
   }
 }
 
-class _TypeSelector extends StatelessWidget {
-  const _TypeSelector({required this.selected, required this.onChanged});
-
-  final LeaveType selected;
-  final ValueChanged<LeaveType> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    const types = LeaveType.values;
-    return Material(
-      color: AppColors.field,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: SizedBox(
-          height: 48,
-          child: Stack(
-            children: [
-              AnimatedAlign(
-                alignment: Alignment(
-                  selected.index / (types.length - 1) * 2 - 1,
-                  0,
-                ),
-                duration: Duration(
-                  milliseconds: MediaQuery.disableAnimationsOf(context)
-                      ? 0
-                      : 380,
-                ),
-                curve: Curves.easeOutBack,
-                child: FractionallySizedBox(
-                  widthFactor: 1 / types.length,
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.navyBright,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  for (final type in types)
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        selected: type == selected,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => onChanged(type),
-                          child: Center(
-                            child: Text(
-                              type.label,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: type == selected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Summary extends StatelessWidget {
   const _Summary({
     required this.type,
@@ -305,8 +239,8 @@ class _Summary extends StatelessWidget {
     final remaining = available - days;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.warningSoft,
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.highlightSoft,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),

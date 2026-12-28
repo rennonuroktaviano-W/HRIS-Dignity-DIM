@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/message.dart';
-import '../../../shared/widgets/navy_card.dart';
 import '../../../shared/widgets/refresh.dart';
 import '../../leave/domain/leave_request.dart';
+import '../../leave/presentation/leave_labels.dart';
 import '../domain/resign_request.dart';
 import 'resign_form_page.dart';
 
@@ -82,8 +82,7 @@ class _ResignPageState extends State<ResignPage> {
         else if (active.status == LeaveStatus.pending)
           AppButton(
             label: 'Batalkan pengajuan',
-            color: AppColors.dangerSoft,
-            foreground: AppColors.danger,
+            tone: ButtonTone.danger,
             isBusy: _cancelling,
             onPressed: _cancel,
           ),
@@ -99,18 +98,12 @@ class _ResignPageState extends State<ResignPage> {
               'Diajukan ${formatDate(request.submittedAt)}',
               if (request.reviewNote case final note?) 'Catatan HR: $note',
             ].join('\n'),
-            trailing: _tag(request.status),
+            trailing: leaveStatusTag(request.status),
           ),
       ],
     );
   }
 }
-
-StatusTag _tag(LeaveStatus status) => switch (status) {
-  LeaveStatus.approved => StatusTag.success(status.label),
-  LeaveStatus.pending => StatusTag.warning(status.label),
-  _ => StatusTag.neutral(status.label),
-};
 
 /// Pengajuan yang sedang berjalan, atau penjelasan kalau belum ada.
 class _StatusCard extends StatelessWidget {
@@ -119,25 +112,34 @@ class _StatusCard extends StatelessWidget {
   final ResignRequest? request;
 
   @override
-  Widget build(BuildContext context) => NavyCard(
-    children: switch (request) {
-      final request? => [
-        _tag(request.status),
-        const SizedBox(height: 14),
-        const Text('Hari kerja terakhir'),
-        Text(formatDate(request.lastDay), style: NavyCard.heading),
-        const SizedBox(height: 6),
-        Text('Alasan: ${request.reason}'),
-        if (request.reviewNote case final note?) Text('Catatan HR: $note'),
-      ],
-      null => const [
-        SizedBox(height: 44),
-        Text('Mau mengundurkan diri?', style: NavyCard.heading),
-        Text(
-          'Isi hari kerja terakhir dan alasanmu. '
-          'HR akan memeriksa dan memberi keputusan di sini.',
-        ),
-      ],
-    },
+  Widget build(BuildContext context) => HeroCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: switch (request) {
+        final request? => [
+          leaveStatusTag(request.status),
+          const SizedBox(height: 14),
+          const Text('Hari kerja terakhir'),
+          Text(formatDate(request.lastDay), style: HeroCard.heading),
+          const SizedBox(height: 6),
+          Text('Alasan: ${request.reason}'),
+          if (request.reviewNote case final note?) Text('Catatan HR: $note'),
+        ],
+        null => [
+          const Icon(
+            Icons.door_front_door_outlined,
+            size: 40,
+            color: Colors.white,
+          ),
+          const SizedBox(height: 8),
+          Text('Mau mengundurkan diri?', style: HeroCard.heading),
+          const Text(
+            'Isi hari kerja terakhir dan alasanmu. '
+            'HR akan memeriksa dan memberi keputusan di sini.',
+          ),
+        ],
+      },
+    ),
   );
 }

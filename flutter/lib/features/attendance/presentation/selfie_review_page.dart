@@ -11,7 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
-import '../../../shared/widgets/glass.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/info_row.dart';
 import '../../../shared/widgets/message.dart';
 import '../domain/attendance_proof.dart';
@@ -81,70 +81,62 @@ class _SelfieReviewPageState extends State<SelfieReviewPage> {
     final outside = proof.outside;
     final location = proof.location;
     return AppPage(
-      title: 'Periksa selfie',
+      title: 'Sudah jelas?',
       showBack: true,
-      bottom: Row(
+      bottom: Column(
         spacing: 10,
         children: [
-          Expanded(
-            flex: 5,
-            child: AppButton(
-              label: 'Ulangi',
-              color: AppColors.segment,
-              foreground: AppColors.text,
-              onPressed: () {
-                if (!_sending) Navigator.of(context).pop();
-              },
+          Builder(
+            builder: (context) => AppButton(
+              label: 'Kirim absen ${isCheckOut ? 'pulang' : 'masuk'}',
+              icon: Icons.check_rounded,
+              tone: ButtonTone.highlight,
+              isBusy: _sending,
+              onPressed: () => _submit(context),
             ),
           ),
-          Expanded(
-            flex: 8,
-            child: Builder(
-              builder: (context) => AppButton(
-                label: 'Kirim absen',
-                isBusy: _sending,
-                onPressed: () => _submit(context),
-              ),
-            ),
+          AppButton(
+            label: 'Foto ulang',
+            tone: ButtonTone.soft,
+            onPressed: () {
+              if (!_sending) Navigator.of(context).pop();
+            },
           ),
         ],
       ),
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: Center(child: _PhotoStack(photo: proof.photo)),
         ),
-        GlassCard(
-          radius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              spacing: 14,
-              children: [
+        AppCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            spacing: 14,
+            children: [
+              InfoRow(
+                icon: Icons.schedule_rounded,
+                title:
+                    'Absen ${isCheckOut ? 'pulang' : 'masuk'}, '
+                    '${formatTime(proof.takenAt)}',
+                subtitle: formatDayDate(proof.takenAt),
+              ),
+              if (outside == null)
                 InfoRow(
-                  icon: Icons.schedule_rounded,
-                  title:
-                      'Absen ${isCheckOut ? 'pulang' : 'masuk'}, '
-                      '${formatTime(proof.takenAt)}',
-                  subtitle: formatDayDate(proof.takenAt),
+                  icon: Icons.location_on_outlined,
+                  title: location.officeName,
+                  subtitle:
+                      '${location.distance.round()} meter dari titik kantor',
+                )
+              else
+                InfoRow(
+                  icon: outside.type == OutsideWorkType.field
+                      ? Icons.work_outline_rounded
+                      : Icons.home_outlined,
+                  title: outside.type.label,
+                  subtitle: outside.summary,
                 ),
-                if (outside == null)
-                  InfoRow(
-                    icon: Icons.location_on_outlined,
-                    title: location.officeName,
-                    subtitle:
-                        '${location.distance.round()} meter dari titik kantor',
-                  )
-                else
-                  InfoRow(
-                    icon: outside.type == OutsideWorkType.field
-                        ? Icons.work_outline_rounded
-                        : Icons.home_outlined,
-                    title: outside.type.label,
-                    subtitle: outside.summary,
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ],
@@ -171,13 +163,13 @@ class _PhotoStack extends StatelessWidget {
           builder: (_, value, child) => Stack(
             fit: StackFit.expand,
             children: [
-              _back(AppColors.steel, -5 * value),
-              _back(AppColors.silver, 4 * value),
+              _back(AppColors.highlight, -4 * value),
+              _back(AppColors.primary, 3 * value),
               child!,
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(34),
             child: Image.memory(
               photo,
               fit: BoxFit.cover,
@@ -195,7 +187,7 @@ class _PhotoStack extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(34),
       ),
     ),
   );

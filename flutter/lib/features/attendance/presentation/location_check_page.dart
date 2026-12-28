@@ -80,16 +80,15 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
         ? RadarState.inside
         : RadarState.outside;
     return SheetPage(
-      background: AppColors.surface,
+      sheetColor: AppColors.surface,
       header: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.56,
+        height: MediaQuery.sizeOf(context).height * 0.52,
         child: Stack(
-          clipBehavior: Clip.none,
           children: [
-            Positioned.fill(top: 40, child: LocationRadar(state: state)),
+            Positioned.fill(top: 30, child: LocationRadar(state: state)),
             Positioned(
-              left: 24,
-              top: MediaQuery.paddingOf(context).top + 24,
+              left: 22,
+              top: MediaQuery.paddingOf(context).top + 20,
               child: const AppBackButton(),
             ),
           ],
@@ -131,6 +130,7 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
         if (check.isInside)
           AppButton(
             label: 'Ambil selfie',
+            icon: Icons.photo_camera_outlined,
             onPressed: () => _open(SelfiePage(location: check)),
           )
         else
@@ -139,8 +139,7 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
           const SizedBox(height: 10),
           AppButton(
             label: 'Absen dari luar kantor',
-            color: AppColors.field,
-            foreground: AppColors.text,
+            tone: ButtonTone.soft,
             onPressed: () => _open(OutsideFormPage(location: check)),
           ),
         ],
@@ -166,7 +165,7 @@ class _Message extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,
       children: [
-        Text(title, style: AppText.title),
+        Text(title, style: AppText.title.copyWith(fontSize: 26)),
         Text(
           description,
           style: const TextStyle(

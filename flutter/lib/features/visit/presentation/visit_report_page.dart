@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -91,8 +90,7 @@ class _VisitReportPageState extends State<VisitReportPage> with FormSubmit {
             ),
           AppButton(
             label: 'Kunjungan batal',
-            color: AppColors.dangerSoft,
-            foreground: AppColors.danger,
+            tone: ButtonTone.danger,
             isBusy: isSending,
             onPressed: () => _send(isDone: false),
           ),

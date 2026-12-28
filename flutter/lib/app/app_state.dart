@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../core/config/app_config.dart';
+import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 import '../features/announcement/domain/announcement.dart';
 import '../features/announcement/domain/announcement_comment.dart';
@@ -46,6 +47,9 @@ class AppState extends ChangeNotifier {
   /// Selisih jam HP dengan jam perusahaan di server.
   Duration _clockOffset = Duration.zero;
   DateTime get now => _clock().add(_clockOffset);
+
+  /// Warna perusahaan yang sedang dipakai aplikasi.
+  final brand = ValueNotifier(BrandTheme.daun);
 
   Employee? _employee;
   Employee get employee => _employee!;
@@ -122,8 +126,15 @@ class AppState extends ChangeNotifier {
     _clockOffset = session.now.difference(_clock());
     _schedule = session.schedule;
     _employee = session.employee;
+    brand.value = AppColors.brand = session.brand;
     _company = null;
     await _load();
+  }
+
+  @override
+  void dispose() {
+    brand.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {

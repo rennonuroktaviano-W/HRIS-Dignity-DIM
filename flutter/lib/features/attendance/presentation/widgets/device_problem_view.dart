@@ -9,7 +9,6 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_page.dart';
 import '../../../../shared/widgets/entrance.dart';
 import '../../../../shared/widgets/info_row.dart';
-import '../../../../shared/widgets/logo_arc.dart';
 
 /// Penjelasan saat lokasi atau kamera belum bisa dipakai.
 class DeviceProblemView extends StatelessWidget {
@@ -27,38 +26,34 @@ class DeviceProblemView extends StatelessWidget {
     // Browser tidak mengizinkan halaman web membuka pengaturan izin.
     final canOpenSettings = problem.canOpenSettings && !kIsWeb;
     return SheetPage(
-      background: AppColors.background,
+      patternSeed: 23,
+      isPatternQuiet: true,
       header: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.52,
+        height: MediaQuery.sizeOf(context).height * 0.42,
         child: Stack(
-          clipBehavior: Clip.none,
           children: [
-            const Positioned(left: -65, top: 106, child: LogoArc(width: 520)),
             Positioned(
-              left: 24,
-              top: MediaQuery.paddingOf(context).top + 24,
+              left: 22,
+              top: MediaQuery.paddingOf(context).top + 20,
               child: const AppBackButton(),
             ),
             Align(
-              alignment: const Alignment(0.1, 0.55),
+              alignment: const Alignment(0, 0.45),
               child: Entrance(
                 index: 1,
-                child: Transform.rotate(
-                  angle: -0.1,
-                  child: Container(
-                    width: 110,
-                    height: 110,
-                    decoration: BoxDecoration(
-                      color: AppColors.accent,
-                      borderRadius: BorderRadius.circular(36),
-                    ),
-                    child: Icon(
-                      _isCamera
-                          ? Icons.photo_camera_outlined
-                          : Icons.location_on_outlined,
-                      size: 56,
-                      color: AppColors.ink,
-                    ),
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    color: AppColors.highlight,
+                    borderRadius: BorderRadius.circular(36),
+                  ),
+                  child: Icon(
+                    _isCamera
+                        ? Icons.photo_camera_outlined
+                        : Icons.location_on_outlined,
+                    size: 56,
+                    color: AppColors.text,
                   ),
                 ),
               ),
@@ -71,7 +66,10 @@ class DeviceProblemView extends StatelessWidget {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(problem.title, style: AppText.title),
+            child: Text(
+              problem.title,
+              style: AppText.title.copyWith(fontSize: 26),
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -111,8 +109,7 @@ class DeviceProblemView extends StatelessWidget {
           ],
           AppButton(
             label: 'Coba lagi',
-            color: canOpenSettings ? AppColors.field : AppColors.accent,
-            foreground: canOpenSettings ? AppColors.text : AppColors.ink,
+            tone: canOpenSettings ? ButtonTone.soft : ButtonTone.primary,
             onPressed: onRetry,
           ),
         ],

@@ -4,19 +4,26 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
-import '../../../shared/widgets/employee_card.dart';
-import '../../../shared/widgets/glass.dart';
+import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/person_avatar.dart';
 import '../../../shared/widgets/refresh.dart';
-import '../../home/presentation/widgets/menu_grid.dart';
+import '../../announcement/presentation/announcement_detail_page.dart';
+import '../../home/presentation/services_page.dart';
 import 'attendance_history_page.dart';
 import 'location_check_page.dart';
-import 'widgets/attendance_button.dart';
+import 'widgets/attendance_card.dart';
+import 'widgets/week_strip.dart';
 
+/// Beranda: absen hari ini, layanan, minggu ini, dan kabar terbaru.
 class AttendancePage extends StatefulWidget {
-  const AttendancePage({super.key});
+  const AttendancePage({required this.onOpenProfile, super.key});
+
+  final VoidCallback onOpenProfile;
 
   @override
   State<AttendancePage> createState() => _AttendancePageState();
@@ -24,7 +31,6 @@ class AttendancePage extends StatefulWidget {
 
 class _AttendancePageState extends State<AttendancePage> {
   late final Timer _timer;
-  double _turns = 0;
 
   @override
   void initState() {
@@ -38,24 +44,19 @@ class _AttendancePageState extends State<AttendancePage> {
     super.dispose();
   }
 
+  Future<void> _push(Widget page) =>
+      Navigator.of(context).push(AppRoutes.slide<void>(page));
+
   Future<void> _record() async {
     final state = AppStateScope.read(context);
     final leavingEarly =
         state.checkIn != null &&
-        state.checkOut == null &&
         state.now.isBefore(state.schedule.endOf(state.now));
     if (leavingEarly) {
       final confirmed = await _confirmEarlyLeave(state.schedule.endLabel);
       if (!confirmed) return;
     }
-    if (!mounted) return;
-    final before = (state.checkIn, state.checkOut);
-    await Navigator.of(context)
-        .push(AppRoutes.slide<void>(const LocationCheckPage()));
-    // Kartu berputar hanya kalau absennya jadi dikirim.
-    if (mounted && before != (state.checkIn, state.checkOut)) {
-      setState(() => _turns++);
-    }
+    if (mounted) await _push(const LocationCheckPage());
   }
 
   Future<bool> _confirmEarlyLeave(String endLabel) async {
@@ -79,90 +80,137 @@ class _AttendancePageState extends State<AttendancePage> {
     return confirmed ?? false;
   }
 
+  String _greeting(AppState state) {
+    if (state.checkOut != null) return 'Makasih';
+    if (state.checkIn != null) return 'Semangat';
+    return switch (state.now.hour) {
+      < 11 => 'Pagi',
+      < 15 => 'Siang',
+      < 18 => 'Sore',
+      _ => 'Malam',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
-    final now = state.now;
-    final checkIn = state.checkIn;
-    final checkOut = state.checkOut;
+    final latest = state.announcements.firstOrNull;
     return AppPage(
-      title: 'Halo, ${state.employee.firstName}',
-      subtitle: formatDayDate(now),
+      title: '${_greeting(state)}, ${state.employee.firstName}',
+      caption: formatDayDate(state.now),
       onRefresh: () => refreshPage(context),
-      spacing: 26,
-      trailing: TextButton(
-        onPressed: () =>
-            Navigator.of(context)
-                .push(AppRoutes.slide<void>(const AttendanceHistoryPage())),
-        child: const Text('Riwayat'),
+      spacing: 16,
+      trailing: Semantics(
+        button: true,
+        label: 'Buka profil',
+        child: PressScale(
+          child: GestureDetector(
+            onTap: widget.onOpenProfile,
+            child: PersonAvatar(name: state.employee.name, size: 50),
+          ),
+        ),
       ),
       children: [
-        EmployeeCard(
-          name: state.employee.name,
-          companyCode: state.employee.companyCode,
-          logo: state.company?.logo,
-          turns: _turns,
-        ),
-        Column(
+        AttendanceCard(state: state, onRecord: _record),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
           children: [
-            Text(
-              formatTime(now),
-              style: const TextStyle(
-                fontSize: 50,
-                height: 1.12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1.7,
-                fontFeatures: [FontFeature.tabularFigures()],
+            for (final service in [
+              HomeService.ticket,
+              HomeService.medical,
+              HomeService.payslip,
+            ])
+              Expanded(
+                child: _Shortcut(
+                  label: service.label,
+                  icon: service.icon,
+                  onTap: () => service.open(context),
+                ),
               ),
-            ),
-            Text(
-              checkOut == null
-                  ? state.schedule.label
-                  : 'Absen hari ini lengkap',
-              style: AppText.caption.copyWith(fontSize: 14),
+            Expanded(
+              child: _Shortcut(
+                label: 'Semua',
+                icon: Icons.grid_view_rounded,
+                color: AppColors.highlightSoft,
+                onTap: () => _push(const ServicesPage()),
+              ),
             ),
           ],
         ),
-        Center(
-          child: AttendanceButton(
-            stage: checkIn == null
-                ? AttendanceStage.checkIn
-                : checkOut == null
-                ? AttendanceStage.checkOut
-                : AttendanceStage.done,
-            onPressed: _record,
-          ),
-        ),
-        GlassCard(
-          radius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Expanded(child: _time('Masuk', checkIn)),
-                Expanded(child: _time('Pulang', checkOut)),
+                const Expanded(
+                  child: Text('Minggu ini', style: AppText.section),
+                ),
+                TextButton(
+                  onPressed: () => _push(const AttendanceHistoryPage()),
+                  child: const Text('Riwayat'),
+                ),
               ],
             ),
-          ),
+            WeekStrip(today: state.now, records: state.attendanceHistory),
+          ],
         ),
-        const MenuGrid(),
+        if (latest != null)
+          AppTile(
+            icon: Icons.campaign_outlined,
+            tone: Tone.warning,
+            title: latest.title,
+            subtitle: '${latest.sender}, ${formatDate(latest.date)}',
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => _push(AnnouncementDetailPage(announcement: latest)),
+          ),
       ],
     );
   }
+}
 
-  Widget _time(String label, DateTime? time) => Column(
-    children: [
-      Text(label, style: AppText.caption),
-      AnimatedSwitcher(
-        duration: const Duration(milliseconds: 350),
-        transitionBuilder: (child, animation) =>
-            ScaleTransition(scale: animation, child: child),
-        child: Text(
-          time == null ? 'Belum' : formatTime(time),
-          key: ValueKey(time),
-          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.color,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: PressScale(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          spacing: 8,
+          children: [
+            Container(
+              width: 62,
+              height: 62,
+              decoration: BoxDecoration(
+                color: color ?? AppColors.surface,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Icon(icon, size: 27, color: AppColors.deep),
+            ),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppText.item.copyWith(fontSize: 13),
+            ),
+          ],
         ),
       ),
-    ],
+    ),
   );
 }

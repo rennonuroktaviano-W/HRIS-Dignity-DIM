@@ -4,11 +4,13 @@ import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/count_up.dart';
 import '../../../shared/widgets/refresh.dart';
 import '../domain/attendance.dart';
+import 'widgets/week_strip.dart';
 
 class AttendanceHistoryPage extends StatelessWidget {
   const AttendanceHistoryPage({super.key});
@@ -17,60 +19,54 @@ class AttendanceHistoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
     final records = state.attendanceHistory;
-    int count(AttendanceStatus status) =>
-        records.where((record) => record.status == status).length;
     return AppPage(
       title: 'Riwayat absen',
       showBack: true,
       onRefresh: () => refreshPage(context),
-      spacing: 10,
+      spacing: 14,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 2),
-          child: Text(formatMonth(state.now), style: AppText.section),
+        Row(
+          spacing: 10,
+          children: [
+            for (final status in [
+              AttendanceStatus.present,
+              AttendanceStatus.late,
+              AttendanceStatus.permit,
+            ])
+              _Stat(
+                records.where((record) => record.status == status).length,
+                status,
+              ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            spacing: 10,
-            children: [
-              _Stat(
-                count(AttendanceStatus.present),
-                'Hadir',
-                AppColors.accent,
-                AppColors.ink,
-              ),
-              _Stat(
-                count(AttendanceStatus.late),
-                'Terlambat',
-                AppColors.navyBright,
-                Colors.white,
-              ),
-              _Stat(
-                count(AttendanceStatus.permit),
-                'Izin',
-                AppColors.segment,
-                AppColors.text,
-              ),
-            ],
-          ),
-        ),
+        Text(formatMonth(state.now), style: AppText.section),
+        _MonthCalendar(today: dateOnly(state.now), records: records),
         if (records.isEmpty)
           const AppTile(
             title: 'Belum ada absen bulan ini',
             subtitle: 'Absen kamu akan muncul di sini.',
-          ),
-        for (final record in records)
-          AppTile(
-            title: formatShortDay(record.date),
-            subtitle: _description(record),
-            trailing: switch (record.status) {
-              AttendanceStatus.present => StatusTag.success(
-                record.status.label,
-              ),
-              AttendanceStatus.late => StatusTag.warning(record.status.label),
-              _ => StatusTag.neutral(record.status.label),
-            },
+          )
+        else
+          TileGroup(
+            children: [
+              for (final record in records)
+                AppTile(
+                  leading: SizedBox(
+                    width: 38,
+                    child: Text(
+                      '${record.date.day}',
+                      textAlign: TextAlign.center,
+                      style: AppText.title.copyWith(fontSize: 23),
+                    ),
+                  ),
+                  title: formatDayName(record.date),
+                  subtitle: _description(record),
+                  trailing: StatusTag(
+                    record.status.label,
+                    attendanceTone(record.status),
+                  ),
+                ),
+            ],
           ),
       ],
     );
@@ -91,43 +87,117 @@ class AttendanceHistoryPage extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat(this.value, this.label, this.color, this.foreground);
+  const _Stat(this.value, this.status);
 
   final int value;
-  final String label;
-  final Color color;
-  final Color foreground;
+  final AttendanceStatus status;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+  Widget build(BuildContext context) {
+    final tone = attendanceTone(status);
+    return Expanded(
+      child: AppCard(
+        color: tone.background,
+        radius: 22,
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CountUp(
               value: value,
-              style: TextStyle(
-                fontSize: 28,
-                height: 1.2,
-                fontWeight: FontWeight.w700,
-                color: foreground,
+              style: AppText.title.copyWith(
+                fontSize: 32,
+                color: tone.foreground,
               ),
             ),
             Text(
-              label,
+              status.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: foreground),
+              style: AppText.item.copyWith(
+                fontSize: 13,
+                color: tone.foreground,
+              ),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// Sebulan penuh dengan warna sesuai status absen.
+class _MonthCalendar extends StatelessWidget {
+  const _MonthCalendar({required this.today, required this.records});
+
+  final DateTime today;
+  final List<AttendanceRecord> records;
+
+  @override
+  Widget build(BuildContext context) {
+    final first = DateTime(today.year, today.month);
+    final length = DateTime(today.year, today.month + 1, 0).day;
+    final offset = first.weekday - 1;
+    final byDay = {for (final record in records) record.date.day: record};
+    return ExcludeSemantics(
+      // Isinya sama dengan daftar di bawahnya.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: AppCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            spacing: 6,
+            children: [
+              Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: Text(
+                        // 5 Januari 2026 adalah hari Senin.
+                        formatDayName(DateTime(2026, 1, 5 + i)).substring(0, 3),
+                        textAlign: TextAlign.center,
+                        style: AppText.caption,
+                      ),
+                    ),
+                ],
+              ),
+              for (var start = -offset; start < length; start += 7)
+                Row(
+                  spacing: 6,
+                  children: [
+                    for (var i = start; i < start + 7; i++)
+                      Expanded(
+                        child: i < 0 || i >= length
+                            ? const SizedBox()
+                            : _day(i + 1, byDay[i + 1]),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _day(int day, AttendanceRecord? record) {
+    final tone = record == null ? null : attendanceTone(record.status);
+    final isToday = day == today.day;
+    return Container(
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isToday ? AppColors.deep : tone?.background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        '$day',
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: isToday ? Colors.white : tone?.foreground ?? AppColors.muted,
+        ),
+      ),
+    );
+  }
 }

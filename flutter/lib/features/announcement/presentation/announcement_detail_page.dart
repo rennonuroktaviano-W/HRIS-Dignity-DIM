@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/entrance.dart';
-import '../../../shared/widgets/logo_arc.dart';
 import '../../../shared/widgets/message.dart';
 import '../domain/announcement.dart';
 import 'comment_sheet.dart';
@@ -68,52 +66,30 @@ class _AnnouncementDetailPageState extends State<AnnouncementDetailPage>
   Widget build(BuildContext context) {
     final announcement = AppStateScope.of(context).latest(widget.announcement);
     return SheetPage(
-      background: AppColors.surface,
-      header: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Positioned(
-            right: -130,
-            top: -70,
-            child: LogoArc(
-              width: 420,
-              stem: AppColors.navyBright,
-              bowl: AppColors.navyLight,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              MediaQuery.paddingOf(context).top + 24,
-              24,
-              36,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppBackButton(),
-                const SizedBox(height: 90),
-                Entrance(
-                  index: 1,
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      announcement.title,
-                      style: AppText.display.copyWith(
-                        fontSize: 40,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      patternSeed: announcement.id + 30,
+      header: Padding(
+        padding: EdgeInsets.fromLTRB(
+          22,
+          MediaQuery.paddingOf(context).top + 20,
+          22,
+          94,
+        ),
+        child: const Align(
+          alignment: Alignment.centerLeft,
+          child: AppBackButton(),
+        ),
       ),
       sheet: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Semantics(
+            header: true,
+            child: Text(
+              announcement.title,
+              style: AppText.title.copyWith(fontSize: 28),
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(
             '${announcement.sender}, ${formatDate(announcement.date)}',
             style: AppText.caption.copyWith(fontSize: 14),
@@ -154,6 +130,7 @@ class _AnnouncementDetailPageState extends State<AnnouncementDetailPage>
           const SizedBox(height: 12),
           AppButton(
             label: 'Sudah saya baca',
+            icon: Icons.check_rounded,
             onPressed: () => _markRead(context),
           ),
         ],

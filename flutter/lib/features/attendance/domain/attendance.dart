@@ -44,8 +44,9 @@ class WorkSchedule {
 
   String get startLabel => _label(start);
   String get endLabel => _label(end);
-  String get label => 'Jadwal $startLabel sampai $endLabel';
+  String get label => 'Jam kerja $startLabel sampai $endLabel';
 
+  DateTime startOf(DateTime day) => _at(day, start);
   DateTime endOf(DateTime day) => _at(day, end);
 
   AttendanceStatus statusFor(DateTime checkIn) =>

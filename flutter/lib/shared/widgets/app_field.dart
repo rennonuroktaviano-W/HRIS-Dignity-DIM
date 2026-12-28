@@ -10,6 +10,7 @@ const _inputStyle = TextStyle(
 );
 const _labelStyle = TextStyle(
   fontSize: 16,
+  fontWeight: FontWeight.w500,
   color: AppColors.muted,
   letterSpacing: 0,
 );
@@ -18,10 +19,11 @@ InputDecoration appInputDecoration({
   required String label,
   String? hint,
   Widget? suffix,
+  IconData? icon,
 }) {
   OutlineInputBorder border(Color color, {double width = 2}) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         borderSide: BorderSide(color: color, width: width),
       );
   return InputDecoration(
@@ -36,14 +38,15 @@ InputDecoration appInputDecoration({
       fontWeight: FontWeight.w400,
     ),
     suffixIcon: suffix,
+    prefixIcon: icon == null
+        ? null
+        : Icon(icon, size: 23, color: AppColors.primary),
     filled: true,
-    fillColor: AppColors.field,
+    fillColor: AppColors.surface,
     contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-    border: _FilledOutlineBorder.from(border(AppColors.glassEdge, width: 1)),
-    enabledBorder: _FilledOutlineBorder.from(
-      border(AppColors.glassEdge, width: 1),
-    ),
-    focusedBorder: _FilledOutlineBorder.from(border(AppColors.accent)),
+    border: _FilledOutlineBorder.from(border(Colors.transparent)),
+    enabledBorder: _FilledOutlineBorder.from(border(Colors.transparent)),
+    focusedBorder: _FilledOutlineBorder.from(border(AppColors.primary)),
     errorBorder: _FilledOutlineBorder.from(border(AppColors.danger)),
     focusedErrorBorder: _FilledOutlineBorder.from(border(AppColors.danger)),
   );
@@ -94,10 +97,12 @@ class AppField extends StatelessWidget {
     this.autocorrect = false,
     this.keyboardType,
     this.inputFormatters,
+    this.icon,
     super.key,
   });
 
   final String label;
+  final IconData? icon;
   final TextEditingController controller;
   final FormFieldValidator<String>? validator;
   final String? hint;
@@ -126,7 +131,7 @@ class AppField extends StatelessWidget {
         : TextInputAction.next,
     onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
     style: _inputStyle,
-    decoration: appInputDecoration(label: label, hint: hint),
+    decoration: appInputDecoration(label: label, hint: hint, icon: icon),
   );
 }
 
@@ -139,10 +144,12 @@ class PasswordField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofillHint = AutofillHints.password,
+    this.icon = Icons.lock_outline_rounded,
     super.key,
   });
 
   final String label;
+  final IconData? icon;
   final TextEditingController controller;
   final FormFieldValidator<String>? validator;
   final String? errorText;
@@ -174,6 +181,7 @@ class _PasswordFieldState extends State<PasswordField> {
     style: _inputStyle,
     decoration: appInputDecoration(
       label: widget.label,
+      icon: widget.icon,
       suffix: IconButton(
         tooltip: _visible ? 'Sembunyikan password' : 'Tampilkan password',
         onPressed: () => setState(() => _visible = !_visible),

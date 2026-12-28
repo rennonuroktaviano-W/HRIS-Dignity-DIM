@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_card.dart';
+import 'brand_pattern.dart';
 import 'entrance.dart';
-import 'glass.dart';
-import 'logo_arc.dart';
 
 /// Halaman setelah data terkirim dan menunggu pemeriksaan HR.
 class SentPage extends StatelessWidget {
@@ -26,121 +26,176 @@ class SentPage extends StatelessWidget {
   final ({String title, String subtitle}) waiting;
   final String buttonLabel;
 
+  static const _badge = 72.0;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: GlassBackdrop(
-      child: Stack(
-        children: [
-          const Positioned(
-            right: -150,
-            top: -110,
-            child: LogoArc(width: 480, blur: 22),
-          ),
-          SafeArea(
-            minimum: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: const Alignment(0, 0.2),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 26,
-                        children: [
-                          Entrance(
-                            index: 3,
-                            child: Text(title, style: AppText.display),
-                          ),
-                          Entrance(index: 5, child: _details()),
-                        ],
-                      ),
-                    ),
+  Widget build(BuildContext context) {
+    final highlight = AppColors.highlight;
+    return Scaffold(
+      backgroundColor: highlight,
+      body: LayoutBuilder(
+        builder: (context, constraints) => Stack(
+          children: [
+            Positioned.fill(
+              child: BrandPattern(
+                seed: 19,
+                gaps: 0.15,
+                colors: [
+                  Color.lerp(highlight, AppColors.deep, 0.14)!,
+                  Color.lerp(highlight, Colors.white, 0.35)!,
+                  Color.lerp(highlight, AppColors.deep, 0.14)!,
+                  AppColors.deep,
+                ],
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight * 0.86,
+                ),
+                decoration: const BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+                ),
+                child: SingleChildScrollView(
+                  clipBehavior: Clip.none,
+                  padding: EdgeInsets.fromLTRB(
+                    26,
+                    0,
+                    26,
+                    24 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: _content(context),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Entrance(
-                  index: 7,
-                  child: AppButton(
-                    label: buttonLabel,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-              ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _content(BuildContext context) => [
+    Entrance(
+      index: 2,
+      child: Transform.translate(
+        offset: const Offset(0, -_badge / 2),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: _badge,
+            height: _badge,
+            decoration: BoxDecoration(
+              color: AppColors.deep,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Icon(
+              Icons.check_rounded,
+              size: 42,
+              color: AppColors.highlight,
             ),
           ),
-        ],
+        ),
       ),
     ),
-  );
-
-  Widget _details() => GlassCard(
-    radius: BorderRadius.circular(28),
-    child: Padding(
-      padding: const EdgeInsets.all(22),
+    Entrance(
+      index: 3,
+      child: Text(title, style: AppText.title.copyWith(fontSize: 32)),
+    ),
+    const SizedBox(height: 14),
+    Entrance(
+      index: 4,
+      child: AppCard(
+        color: AppColors.background,
+        radius: 22,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(heading, style: AppText.section),
+            Text(
+              description,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.caption.copyWith(fontSize: 15),
+            ),
+          ],
+        ),
+      ),
+    ),
+    const SizedBox(height: 18),
+    Entrance(
+      index: 5,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 20,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                heading,
-                style: const TextStyle(
-                  fontSize: 20,
-                  height: 1.4,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                description,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.caption.copyWith(fontSize: 15),
-              ),
-            ],
-          ),
           _step(
             icon: Icons.check_rounded,
             step: sent,
-            background: AppColors.accent,
-            foreground: AppColors.ink,
+            background: AppColors.deep,
+            foreground: AppColors.highlight,
+            hasNext: true,
           ),
           _step(
             icon: Icons.schedule_rounded,
             step: waiting,
             background: AppColors.warningSoft,
             foreground: AppColors.warning,
+            hasNext: false,
           ),
         ],
       ),
     ),
-  );
+    const SizedBox(height: 24),
+    Entrance(
+      index: 6,
+      child: AppButton(
+        label: buttonLabel,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ),
+  ];
 
   Widget _step({
     required IconData icon,
     required ({String title, String subtitle}) step,
     required Color background,
     required Color foreground,
-  }) => Row(
-    spacing: 14,
-    children: [
-      CircleAvatar(
-        radius: 18,
-        backgroundColor: background,
-        child: Icon(icon, size: 20, color: foreground),
-      ),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    required bool hasNext,
+  }) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Column(
           children: [
-            Text(step.title, style: AppText.item),
-            Text(step.subtitle, style: AppText.caption),
+            CircleAvatar(
+              radius: 15,
+              backgroundColor: background,
+              child: Icon(icon, size: 18, color: foreground),
+            ),
+            if (hasNext)
+              Expanded(child: Container(width: 2, color: AppColors.line)),
           ],
         ),
-      ),
-    ],
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: hasNext ? 18 : 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(step.title, style: AppText.item),
+                Text(step.subtitle, style: AppText.caption),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }

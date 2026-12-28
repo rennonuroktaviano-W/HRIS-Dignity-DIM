@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
-import '../../../shared/widgets/glass.dart';
+import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/info_row.dart';
+import '../../../shared/widgets/option_chips.dart';
 import '../domain/attendance_proof.dart';
 import 'selfie_page.dart';
 
@@ -64,26 +65,29 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
       key: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: AppPage(
-        title: 'Absen dari luar kantor',
+        title: 'Absen luar kantor',
         showBack: true,
         spacing: 16,
-        bottom: AppButton(label: 'Ambil selfie', onPressed: _submit),
+        bottom: AppButton(
+          label: 'Ambil selfie',
+          icon: Icons.photo_camera_outlined,
+          onPressed: _submit,
+        ),
         children: [
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
-              children: [
-                for (final type in OutsideWorkType.values)
-                  Expanded(
-                    child: _TypeCard(
-                      type: type,
-                      selected: type == _type,
-                      onTap: () => setState(() => _type = type),
-                    ),
-                  ),
-              ],
-            ),
+          OptionTiles(
+            options: OutsideWorkType.values,
+            columns: 2,
+            labelOf: (type) => type.label,
+            iconOf: (type) => switch (type) {
+              OutsideWorkType.field => Icons.work_outline_rounded,
+              OutsideWorkType.home => Icons.home_outlined,
+            },
+            descriptionOf: (type) => switch (type) {
+              OutsideWorkType.field => 'Di tempat klien atau proyek',
+              OutsideWorkType.home => 'Sesuai jadwal WFH',
+            },
+            selected: _type,
+            onChanged: (type) => setState(() => _type = type),
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 320),
@@ -118,92 +122,19 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
               ],
             ),
           ),
-          GlassCard(
-            radius: BorderRadius.circular(20),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: InfoRow(
-                icon: Icons.location_on_outlined,
-                title: 'Lokasi kamu tercatat',
-                subtitle:
-                    'Akurat sampai '
-                    '${widget.location.fix.accuracy.ceil()} meter',
-              ),
+          AppCard(
+            radius: 22,
+            padding: const EdgeInsets.all(14),
+            child: InfoRow(
+              icon: Icons.location_on_outlined,
+              title: 'Lokasi kamu tercatat',
+              subtitle:
+                  'Akurat sampai '
+                  '${widget.location.fix.accuracy.ceil()} meter',
             ),
           ),
+          const AppNotice('HR akan memeriksa absen ini.'),
         ],
-      ),
-    );
-  }
-}
-
-class _TypeCard extends StatelessWidget {
-  const _TypeCard({
-    required this.type,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final OutsideWorkType type;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (icon, description) = switch (type) {
-      OutsideWorkType.field => (
-        Icons.work_outline_rounded,
-        'Di tempat klien atau proyek',
-      ),
-      OutsideWorkType.home => (Icons.home_outlined, 'Sesuai jadwal WFH'),
-    };
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: PressScale(
-        child: GlassCard(
-          color: selected ? AppColors.accent : null,
-          radius: BorderRadius.circular(24),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: selected ? AppColors.navy : AppColors.navySoft,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: selected ? Colors.white : AppColors.silver,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  type.label,
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.ink : AppColors.text,
-                  ),
-                ),
-                Text(
-                  description,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
-                    color: selected ? AppColors.navyLight : AppColors.muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import '../core/theme/app_colors.dart';
 import '../features/announcement/domain/announcement.dart';
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
@@ -16,6 +17,7 @@ class Session {
     required this.employee,
     required this.schedule,
     required this.now,
+    this.brand = BrandTheme.daun,
   });
 
   final Employee employee;
@@ -23,6 +25,9 @@ class Session {
 
   /// Jam perusahaan menurut server.
   final DateTime now;
+
+  /// Warna aplikasi yang dipilih HR.
+  final BrandTheme brand;
 }
 
 /// Sumber data aplikasi: server asli atau data contoh.

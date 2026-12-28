@@ -3,14 +3,15 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import 'brand_pattern.dart';
 import 'entrance.dart';
-import 'glass.dart';
 
 /// Kerangka halaman. Isinya muncul berurutan dan bisa digulir.
 class AppPage extends StatelessWidget {
   const AppPage({
     required this.title,
     required this.children,
+    this.caption,
     this.subtitle,
     this.trailing,
     this.bottom,
@@ -21,6 +22,9 @@ class AppPage extends StatelessWidget {
   });
 
   final String title;
+
+  /// Tulisan kecil di atas judul.
+  final String? caption;
   final String? subtitle;
   final Widget? trailing;
   final List<Widget> children;
@@ -40,9 +44,9 @@ class AppPage extends StatelessWidget {
     final content = SingleChildScrollView(
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        24,
-        padding.top + 24,
-        24,
+        22,
+        padding.top + 20,
+        22,
         24 + (bottom == null ? padding.bottom : 0),
       ),
       child: Column(
@@ -55,28 +59,26 @@ class AppPage extends StatelessWidget {
       ),
     );
     return AnnotatedRegion(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        body: GlassBackdrop(
-          child: Column(
-            children: [
-              Expanded(
-                child: switch (onRefresh) {
-                  final onRefresh? => RefreshIndicator(
-                    edgeOffset: padding.top,
-                    onRefresh: onRefresh,
-                    child: content,
-                  ),
-                  null => content,
-                },
-              ),
-              if (bottom case final bottom?)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(24, 8, 24, padding.bottom + 24),
-                  child: bottom,
+        body: Column(
+          children: [
+            Expanded(
+              child: switch (onRefresh) {
+                final onRefresh? => RefreshIndicator(
+                  edgeOffset: padding.top,
+                  onRefresh: onRefresh,
+                  child: content,
                 ),
-            ],
-          ),
+                null => content,
+              },
+            ),
+            if (bottom case final bottom?)
+              Padding(
+                padding: EdgeInsets.fromLTRB(22, 10, 22, padding.bottom + 20),
+                child: bottom,
+              ),
+          ],
         ),
       ),
     );
@@ -89,6 +91,8 @@ class AppPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (caption case final caption?)
+              Text(caption, style: AppText.caption.copyWith(fontSize: 14)),
             Semantics(
               header: true,
               child: Text(
@@ -96,8 +100,10 @@ class AppPage extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: showBack
-                    ? AppText.title.copyWith(fontSize: 22, letterSpacing: -0.4)
-                    : AppText.title,
+                    ? AppText.title.copyWith(fontSize: 22, letterSpacing: -0.5)
+                    : AppText.title.copyWith(
+                        fontSize: caption == null ? 32 : 28,
+                      ),
               ),
             ),
             if (subtitle case final subtitle?)
@@ -118,68 +124,98 @@ class AppBackButton extends StatelessWidget {
     tooltip: 'Kembali',
     onPressed: () => Navigator.of(context).maybePop(),
     style: IconButton.styleFrom(
-      backgroundColor: AppColors.segment,
-      side: const BorderSide(color: AppColors.glassEdge),
+      backgroundColor: AppColors.surface,
       foregroundColor: AppColors.text,
-      minimumSize: const Size.square(48),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      minimumSize: const Size.square(46),
+      shape: const CircleBorder(),
     ),
-    icon: const Icon(Icons.chevron_left_rounded),
+    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
   );
 }
 
-/// Halaman dengan bagian atas berwarna dan panel kaca buram di bawahnya.
+/// Halaman dengan bagian atas bebas dan lembar membulat di bawahnya.
 class SheetPage extends StatelessWidget {
   const SheetPage({
-    required this.background,
     required this.header,
     required this.sheet,
+    this.patternSeed,
+    this.isPatternQuiet = false,
+    this.sheetColor,
     super.key,
   });
 
-  final Color background;
   final Widget header;
   final Widget sheet;
 
-  static const _sheetRadius = BorderRadius.vertical(top: Radius.circular(36));
+  /// Mengisi bagian atas dengan pola di atas warna perusahaan.
+  final int? patternSeed;
+  final bool isPatternQuiet;
+
+  /// Bawaannya warna latar halaman.
+  final Color? sheetColor;
+
+  static const _radius = Radius.circular(34);
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion(
-    value: SystemUiOverlayStyle.light,
-    child: Scaffold(
-      body: GlassBackdrop(
-        color: background,
-        child: CustomScrollView(
-          // Panel kaca dilukis di atas gambar kepala halaman.
-          paintOrder: SliverPaintOrder.lastIsTop,
+  Widget build(BuildContext context) {
+    final sheetColor = this.sheetColor ?? AppColors.background;
+    final seed = patternSeed;
+    return AnnotatedRegion(
+      value: seed == null
+          ? SystemUiOverlayStyle.dark
+          : SystemUiOverlayStyle.light,
+      child: Scaffold(
+        // Latar bawah sewarna lembar supaya tidak belang saat ditarik.
+        backgroundColor: sheetColor,
+        body: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(child: header),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: ClipRRect(
-                borderRadius: _sheetRadius,
-                child: GlassBlur(
-                  child: ColoredBox(
-                    color: AppColors.surface.withValues(alpha: 0.5),
-                    child: GlassCard(
-                      radius: _sheetRadius,
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          24,
-                          28,
-                          24,
-                          24 + MediaQuery.paddingOf(context).bottom,
-                        ),
-                        child: sheet,
-                      ),
+            SliverToBoxAdapter(
+              child: Stack(
+                children: [
+                  // Berhenti sebelum tepi bawah supaya tidak ada garis tipis.
+                  Positioned.fill(
+                    bottom: 4,
+                    child: ColoredBox(
+                      color: seed == null ? AppColors.tint : AppColors.deep,
+                      child: seed == null
+                          ? null
+                          : BrandPattern(seed: seed, isQuiet: isPatternQuiet),
                     ),
                   ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      header,
+                      Container(
+                        height: _radius.y,
+                        decoration: BoxDecoration(
+                          color: sheetColor,
+                          borderRadius: const BorderRadius.vertical(
+                            top: _radius,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  22,
+                  0,
+                  22,
+                  22 + MediaQuery.paddingOf(context).bottom,
                 ),
+                child: sheet,
               ),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../shared/models/company.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/company_logo.dart';
-import '../../../shared/widgets/navy_card.dart';
+import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/open_link.dart';
 import '../../../shared/widgets/refresh.dart';
 
@@ -28,7 +29,7 @@ class CompanyPage extends StatelessWidget {
           )
         else ...[
           _Header(company),
-          ..._contacts(context, company),
+          TileGroup(children: _contacts(context, company)),
         ],
       ],
     );
@@ -78,14 +79,33 @@ class _Header extends StatelessWidget {
   final Company company;
 
   @override
-  Widget build(BuildContext context) => NavyCard(
-    spacing: 26,
-    children: [
-      if (company.logo case final logo?)
-        CompanyLogo(bytes: logo, size: 92)
-      else
-        const SizedBox(height: 70),
-      Text(company.name, style: NavyCard.heading),
-    ],
+  Widget build(BuildContext context) => HeroCard(
+    patternSeed: 57,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 26,
+      children: [
+        if (company.logo case final logo?)
+          CompanyLogo(bytes: logo, size: 92)
+        else
+          Container(
+            width: 92,
+            height: 92,
+            decoration: BoxDecoration(
+              color: AppColors.highlight,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Icon(
+              Icons.apartment_rounded,
+              size: 46,
+              color: AppColors.deep,
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(right: 84),
+          child: Text(company.name, style: HeroCard.heading),
+        ),
+      ],
+    ),
   );
 }

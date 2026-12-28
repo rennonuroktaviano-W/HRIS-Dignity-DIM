@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+
+import '../../../app/app_routes.dart';
+import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_card.dart';
+import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/app_tile.dart';
+import '../../company/presentation/company_page.dart';
+import '../../company/presentation/regulation_page.dart';
+import '../../document/presentation/document_page.dart';
+import '../../medical/presentation/medical_page.dart';
+import '../../payslip/presentation/payslip_page.dart';
+import '../../performance/presentation/performance_page.dart';
+import '../../resign/presentation/resign_page.dart';
+import '../../ticket/presentation/ticket_page.dart';
+import '../../visit/presentation/visit_page.dart';
+
+/// Layanan untuk karyawan. Layanan baru cukup ditambah di sini.
+enum HomeService {
+  ticket('Tiket HR', Icons.confirmation_number_outlined, TicketPage()),
+  visit('Kunjungan', Icons.route_rounded, VisitPage()),
+  medical('Medical', Icons.medical_services_outlined, MedicalPage()),
+  payslip('Slip gaji', Icons.receipt_long_outlined, PayslipPage()),
+  document('Dokumen', Icons.folder_outlined, DocumentPage()),
+  performance('Kinerja', Icons.bar_chart_rounded, PerformancePage()),
+  resign('Resign', Icons.door_front_door_outlined, ResignPage()),
+  company('Perusahaan', Icons.apartment_rounded, CompanyPage()),
+  regulation('Peraturan', Icons.menu_book_rounded, RegulationPage());
+
+  const HomeService(this.label, this.icon, this.page);
+
+  final String label;
+  final IconData icon;
+  final Widget page;
+
+  void open(BuildContext context) =>
+      Navigator.of(context).push(AppRoutes.slide<void>(page));
+}
+
+class ServicesPage extends StatelessWidget {
+  const ServicesPage({super.key});
+
+  static const _perRow = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasResign = AppStateScope.of(context).activeResign != null;
+    const services = HomeService.values;
+    return AppPage(
+      title: 'Layanan',
+      showBack: true,
+      spacing: 12,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: AppCard(
+            color: AppColors.highlight,
+            radius: 28,
+            padding: const EdgeInsets.all(20),
+            onTap: () => HomeService.ticket.open(context),
+            child: Row(
+              spacing: 14,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        'Ada yang mau ditanya?',
+                        style: AppText.title.copyWith(fontSize: 21),
+                      ),
+                      const Text('Kirim tiket ke HR', style: AppText.item),
+                    ],
+                  ),
+                ),
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: AppColors.deep,
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    color: AppColors.highlight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        for (var start = 0; start < services.length; start += _perRow)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                for (final service in services.skip(start).take(_perRow))
+                  Expanded(
+                    child: _ServiceCard(
+                      service,
+                      // Titik kecil menandai pengajuan yang berjalan.
+                      isMarked: hasResign && service == HomeService.resign,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ServiceCard extends StatelessWidget {
+  const _ServiceCard(this.service, {required this.isMarked});
+
+  final HomeService service;
+  final bool isMarked;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    padding: const EdgeInsets.all(12),
+    onTap: () => service.open(context),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 22,
+      children: [
+        Badge(
+          isLabelVisible: isMarked,
+          backgroundColor: AppColors.primary,
+          smallSize: 12,
+          child: IconTile(service.icon, size: 46),
+        ),
+        Text(
+          service.label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.item.copyWith(fontSize: 14, height: 1.3),
+        ),
+      ],
+    ),
+  );
+}

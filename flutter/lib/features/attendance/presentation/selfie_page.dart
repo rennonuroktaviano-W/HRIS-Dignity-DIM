@@ -11,7 +11,6 @@ import '../../../services/device_problem.dart';
 import '../../../services/selfie_camera.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
-import '../../../shared/widgets/glass.dart';
 import '../domain/attendance_proof.dart';
 import 'selfie_review_page.dart';
 import 'widgets/device_problem_view.dart';
@@ -138,39 +137,40 @@ class _SelfiePageState extends State<SelfiePage> with WidgetsBindingObserver {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        body: GlassBackdrop(
-          child: SafeArea(
-            minimum: const EdgeInsets.all(24),
-            child: Column(
-              children: [
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppBackButton(),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  'Posisikan wajahmu di dalam bingkai',
-                  textAlign: TextAlign.center,
-                  style: AppText.title.copyWith(
-                    color: Colors.white,
-                    fontSize: 26,
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: FittedBox(
-                      child: _CameraFrame(
-                        busy: _busy,
-                        child: _ready ? _camera!.buildPreview() : null,
+        backgroundColor: AppColors.deep,
+        body: SafeArea(
+          minimum: const EdgeInsets.all(22),
+          child: Column(
+            children: [
+              Row(
+                spacing: 12,
+                children: [
+                  const AppBackButton(),
+                  Expanded(
+                    child: Text(
+                      'Pas wajah di dalam bingkai',
+                      style: AppText.title.copyWith(
+                        fontSize: 20,
+                        color: Colors.white,
                       ),
                     ),
                   ),
+                ],
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: FittedBox(
+                    child: _CameraFrame(
+                      busy: _busy,
+                      child: _ready ? _camera!.buildPreview() : null,
+                    ),
+                  ),
                 ),
-                _ShutterButton(enabled: _ready && !_busy, onPressed: _take),
-                const SizedBox(height: 12),
-              ],
-            ),
+              ),
+              _ShutterButton(enabled: _ready && !_busy, onPressed: _take),
+              const SizedBox(height: 12),
+            ],
           ),
         ),
       ),
@@ -198,7 +198,7 @@ class _CameraFrame extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(161),
         border: Border.all(
-          color: child == null ? AppColors.navyBright : AppColors.accent,
+          color: child == null ? AppColors.primary : AppColors.highlight,
           width: 5,
         ),
       ),
@@ -207,7 +207,7 @@ class _CameraFrame extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const ColoredBox(color: AppColors.navy),
+            ColoredBox(color: AppColors.deepLight),
             if (child case final preview?)
               preview
             else
@@ -254,10 +254,17 @@ class _ShutterButton extends StatelessWidget {
             border: Border.all(color: Colors.white, width: 5),
           ),
           child: Material(
-            color: enabled ? AppColors.accent : AppColors.segment,
+            color: enabled ? AppColors.highlight : AppColors.deepLight,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(onTap: enabled ? onPressed : null),
+            child: InkWell(
+              onTap: enabled ? onPressed : null,
+              child: const Icon(
+                Icons.photo_camera_outlined,
+                size: 30,
+                color: AppColors.text,
+              ),
+            ),
           ),
         ),
       ),
