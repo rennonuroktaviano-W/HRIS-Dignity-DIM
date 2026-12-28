@@ -172,7 +172,7 @@ export async function profile(user: CurrentUser) {
     employee_number: string;
     position: string;
     division: string;
-    joined_on: string;
+    joined_on: string | null;
     code: string;
     manager: string | null;
   }>(

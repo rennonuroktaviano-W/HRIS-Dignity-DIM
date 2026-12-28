@@ -214,3 +214,32 @@
 **Commit terkait:**
 - Menambahkan API karyawan ke database HRIS v2
 - Menyambungkan aplikasi karyawan ke API
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Pemindahan karyawan dari HRIS lama
+
+**Ringkasan:** Membuat perintah untuk merapikan dan memindahkan karyawan dari file ekspor HRIS lama. Perintah diuji di database percobaan dan belum dijalankan di `hris_v2`.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan perintah `npm run db:impor` untuk memindahkan karyawan aktif per perusahaan.
+
+#### UI Update
+- [x] Menampilkan "Belum diatur" di profil saat tanggal bergabung kosong.
+
+#### Logic Update
+- [x] Merapikan nama, menyaring akun nonaktif dan akun percobaan, serta membuat password baru.
+
+#### Backend Update
+- [x] Mengizinkan tanggal bergabung kosong pada data profil.
+
+#### Database Update
+- [x] Menambahkan berkas perubahan agar tanggal bergabung boleh kosong, belum diterapkan di `hris_v2`.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan impor karyawan dari HRIS lama

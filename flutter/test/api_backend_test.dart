@@ -40,7 +40,7 @@ const _profile = {
     'position': 'Staf',
     'division': 'Operasional',
     'manager': null,
-    'joinedOn': '2024-03-03',
+    'joinedOn': null,
     'canWorkOutside': true,
   },
 };
@@ -169,6 +169,11 @@ void main() {
     await tester.tap(find.text('Info'));
     await tester.pumpAndSettle();
     expect(find.text('Belum ada pengumuman'), findsOneWidget);
+
+    // Data yang belum diisi HR tetap bisa ditampilkan.
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum diatur'), findsNWidgets(2));
 
     // Sesi yang dicabut server mengembalikan pengguna ke login.
     sessionEnded = true;

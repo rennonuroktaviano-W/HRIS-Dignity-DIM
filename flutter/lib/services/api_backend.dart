@@ -182,7 +182,7 @@ class ApiBackend implements HrisBackend {
         position: employee['position']! as String,
         division: employee['division']! as String,
         manager: employee['manager'] as String?,
-        joinedAt: _time(employee['joinedOn']),
+        joinedAt: _optionalTime(employee['joinedOn']),
         canWorkOutside: employee['canWorkOutside']! as bool,
       ),
     );

@@ -30,8 +30,17 @@ Tanpa `DB_SSL`, password dan data karyawan lewat jaringan tanpa enkripsi. Pakai 
 
 ## Database
 
-1. Jalankan `database/001_tabel_awal.sql` sekali di database kosong.
+1. Jalankan file di folder `database` berurutan di database kosong.
 2. Jalankan `npm run db:akun` untuk membuat perusahaan, titik kantor, dan akun. Ulangi untuk menambah karyawan.
+
+Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_bergabung_opsional.sql`. Perintah impor menawarkannya secara otomatis.
+
+### Memindahkan karyawan dari HRIS lama
+
+1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
+2. Jalankan `npm run db:impor -- "lokasi/file.sql"`.
+
+Password lama tidak ikut dipindahkan. Password baru ditulis ke `storage/akun`. Bagikan ke karyawan, lalu hapus filenya.
 
 Hari libur, jatah cuti, pengumuman, dan persetujuan belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
 

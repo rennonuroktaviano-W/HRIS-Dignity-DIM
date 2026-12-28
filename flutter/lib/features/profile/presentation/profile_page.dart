@@ -77,7 +77,10 @@ class _ProfilePageState extends State<ProfilePage> {
                 _row('Jabatan', employee.position),
                 _row('Divisi', employee.division),
                 _row('Atasan', employee.manager ?? 'Belum diatur'),
-                _row('Bergabung', formatDate(employee.joinedAt)),
+                _row('Bergabung', switch (employee.joinedAt) {
+                  final date? => formatDate(date),
+                  null => 'Belum diatur',
+                }),
               ],
             ),
           ),
