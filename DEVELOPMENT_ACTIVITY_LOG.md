@@ -855,3 +855,35 @@ Lima layanan untuk perusahaan asuransi tersedia di web admin dan aplikasi karyaw
 
 **Commit terkait:**
 - Menambahkan tiket HR, medical, pay slip, route plan, dan kinerja
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Navbar aplikasi karyawan
+
+**Ringkasan:**
+Navbar memakai warna putih dan biru polos supaya lebih bersih dan modern.
+
+#### Fixed
+- [x] Isi halaman tidak lagi tembus di lekukan belakang bola navbar.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Lingkaran gradasi biru di navbar dihapus.
+- [x] Navbar menjadi putih dengan bayangan halus, bola dan menu aktif berwarna biru.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Memperbarui warna navbar aplikasi karyawan

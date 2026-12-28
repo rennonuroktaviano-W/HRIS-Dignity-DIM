@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../announcement/presentation/announcement_page.dart';
 import '../../attendance/presentation/attendance_page.dart';
 import '../../leave/presentation/leave_page.dart';
@@ -49,15 +50,37 @@ class _HomeShellState extends State<HomeShell> {
     extendBody: true,
     // Halaman dibuat ulang agar animasi masuknya selalu diputar.
     body: KeyedSubtree(key: ValueKey(_index), child: _pages[_index]),
-    bottomNavigationBar: SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: HomeNavBar(
-        index: _index,
-        onChanged: _open,
-        unread: AppStateScope.of(context).announcements
-            .where((item) => !item.isRead)
-            .length,
-      ),
+    bottomNavigationBar: Stack(
+      children: [
+        // Isi halaman memudar di belakang menu, jadi tidak tembus di lekukan.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0, 0.28],
+                  colors: [
+                    AppColors.background.withValues(alpha: 0),
+                    AppColors.background,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: HomeNavBar(
+            index: _index,
+            onChanged: _open,
+            unread: AppStateScope.of(context).announcements
+                .where((item) => !item.isRead)
+                .length,
+          ),
+        ),
+      ],
     ),
   );
 }

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Menu bawah dengan bola oranye yang menyelam lalu muncul di menu baru.
+/// Menu bawah dengan bola biru yang menyelam lalu muncul di menu baru.
 class HomeNavBar extends StatefulWidget {
   const HomeNavBar({
     required this.index,
@@ -156,13 +156,9 @@ class _HomeNavBarState extends State<HomeNavBar>
       height: _ballSize,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFFD27A), AppColors.orange],
-        ),
+        color: AppColors.brand,
       ),
-      child: Icon(_items[index].active, color: AppColors.navy, size: 28),
+      child: Icon(_items[index].active, color: Colors.white, size: 28),
     ),
   );
 
@@ -195,11 +191,7 @@ class _HomeNavBarState extends State<HomeNavBar>
                       textScaler: TextScaler.noScaling,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    child: Icon(
-                      item.icon,
-                      color: const Color(0xFFC6D4EF),
-                      size: 24,
-                    ),
+                    child: Icon(item.icon, color: AppColors.muted, size: 24),
                   ),
                 ),
               ),
@@ -210,11 +202,7 @@ class _HomeNavBarState extends State<HomeNavBar>
                 textScaler: TextScaler.noScaling,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color.lerp(
-                    AppColors.orange,
-                    const Color(0xFFC6D4EF),
-                    away,
-                  ),
+                  color: Color.lerp(AppColors.brand, AppColors.muted, away),
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
@@ -227,7 +215,7 @@ class _HomeNavBarState extends State<HomeNavBar>
   }
 }
 
-/// Latar menu dengan lekukan di bawah bola dan lengkungan warna logo.
+/// Latar putih dengan lekukan di bawah bola.
 class _BarPainter extends CustomPainter {
   const _BarPainter({
     required this.center,
@@ -263,25 +251,13 @@ class _BarPainter extends CustomPainter {
       ..arcToPoint(Offset(0, size.height - 30), radius: low)
       ..close();
     canvas
-      ..save()
-      ..clipPath(bar)
-      ..drawPaint(Paint()..color = AppColors.navy);
-    // Sapuan warna mengikuti bola, seperti lengkungan di logo.
-    final sweep = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 26;
-    canvas
-      ..drawCircle(
-        Offset(center, -6),
-        62,
-        sweep..color = AppColors.brand.withValues(alpha: 0.75),
+      ..drawPath(
+        bar.shift(const Offset(0, 4)),
+        Paint()
+          ..color = AppColors.navy.withValues(alpha: 0.18)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
       )
-      ..drawCircle(
-        Offset(center, -6),
-        88,
-        sweep..color = AppColors.brand.withValues(alpha: 0.32),
-      )
-      ..restore();
+      ..drawPath(bar, Paint()..color = Colors.white);
   }
 
   @override
