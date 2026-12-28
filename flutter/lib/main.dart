@@ -10,6 +10,9 @@ void main() {
     yield LicenseEntryWithLineBreaks([
       'Plus Jakarta Sans',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Bricolage Grotesque',
+    ], await rootBundle.loadString('assets/fonts/BricolageGrotesque-OFL.txt'));
   });
   runApp(const HrisApp());
 }

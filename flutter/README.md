@@ -75,7 +75,7 @@ Versi web hanya bisa memakai kamera dan lokasi di alamat HTTPS atau `localhost`.
 
 State memakai `ChangeNotifier` bawaan Flutter. Animasi mati saat pengguna mengaktifkan pengurangan gerakan di perangkatnya.
 
-Font Plus Jakarta Sans berlisensi OFL, lihat `assets/fonts/OFL.txt`.
+Font Plus Jakarta Sans dan Bricolage Grotesque berlisensi OFL, lihat `assets/fonts/OFL.txt` dan `assets/fonts/BricolageGrotesque-OFL.txt`.
 
 ## Pemeriksaan
 

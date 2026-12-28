@@ -76,7 +76,7 @@ class AttendanceCard extends StatelessWidget {
             child: FittedBox(
               child: Text(
                 formatTime(state.now),
-                style: _clock.copyWith(fontSize: 66, letterSpacing: -3),
+                style: _clock.copyWith(fontSize: 66, letterSpacing: -1.5),
               ),
             ),
           ),
@@ -111,7 +111,7 @@ class AttendanceCard extends StatelessWidget {
               child: FittedBox(
                 child: Text(
                   _duration(worked),
-                  style: _clock.copyWith(fontSize: 52, letterSpacing: -2),
+                  style: _clock.copyWith(fontSize: 52, letterSpacing: -1),
                 ),
               ),
             ),
@@ -148,7 +148,7 @@ class AttendanceCard extends StatelessWidget {
       child: FittedBox(
         child: Text(
           _duration(checkOut.difference(checkIn)),
-          style: _clock.copyWith(fontSize: 52, letterSpacing: -2),
+          style: _clock.copyWith(fontSize: 52, letterSpacing: -1),
         ),
       ),
     ),

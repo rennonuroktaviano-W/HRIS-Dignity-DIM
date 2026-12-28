@@ -100,7 +100,7 @@ class AppPage extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: showBack
-                    ? AppText.title.copyWith(fontSize: 22, letterSpacing: -0.5)
+                    ? AppText.title.copyWith(fontSize: 22, letterSpacing: -0.2)
                     : AppText.title.copyWith(
                         fontSize: caption == null ? 32 : 28,
                       ),

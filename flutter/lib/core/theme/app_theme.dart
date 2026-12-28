@@ -49,28 +49,28 @@ abstract final class AppTheme {
 
 abstract final class AppText {
   /// Huruf untuk judul, jam, dan angka besar.
-  static const headingFont = 'Plus Jakarta Sans';
+  static const headingFont = 'Bricolage Grotesque';
 
   static const title = TextStyle(
     fontFamily: headingFont,
     fontSize: 30,
     height: 1.2,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -0.8,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
   );
   static const display = TextStyle(
     fontFamily: headingFont,
     fontSize: 42,
     height: 1.12,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.6,
   );
   static const section = TextStyle(
     fontFamily: headingFont,
     fontSize: 19,
     height: 1.3,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -0.4,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
   );
   static const item = TextStyle(
     fontSize: 15,

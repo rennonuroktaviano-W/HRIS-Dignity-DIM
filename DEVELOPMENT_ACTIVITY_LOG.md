@@ -1135,3 +1135,34 @@ Panel HR dan panel pemilik memakai desain terang yang sama dengan aplikasi karya
 
 **Commit terkait:**
 - Menerapkan desain terang baru di web admin
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Font judul aplikasi karyawan
+
+**Ringkasan:**
+Judul dan angka besar di aplikasi karyawan memakai font yang sama dengan web admin.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Font Bricolage Grotesque beserta lisensinya.
+
+#### UI Update
+- [x] Judul, jam, dan angka besar memakai Bricolage Grotesque dengan jarak huruf yang disesuaikan.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menyamakan font judul aplikasi karyawan dengan web admin

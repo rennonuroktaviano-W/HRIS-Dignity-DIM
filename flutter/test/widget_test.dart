@@ -17,7 +17,10 @@ void main() {
   setUpAll(() async {
     final font = FontLoader('Plus Jakarta Sans')
       ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans.ttf'));
+    final heading = FontLoader('Bricolage Grotesque')
+      ..addFont(rootBundle.load('assets/fonts/BricolageGrotesque.ttf'));
     await font.load();
+    await heading.load();
   });
 
   late FakeLocationService location;
