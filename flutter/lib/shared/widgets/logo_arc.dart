@@ -6,9 +6,9 @@ import '../../core/theme/app_colors.dart';
 class LogoArc extends StatelessWidget {
   const LogoArc({
     required this.width,
-    this.swoosh = AppColors.orange,
-    this.stem = AppColors.azure,
-    this.bowl = AppColors.brand,
+    this.swoosh = AppColors.silver,
+    this.stem = AppColors.navyBright,
+    this.bowl = AppColors.navyLight,
     super.key,
   });
 

@@ -7,14 +7,14 @@ enum AttendanceStage {
   checkIn(
     'Absen masuk',
     Icons.fingerprint_rounded,
-    AppColors.brand,
-    Colors.white,
+    AppColors.accent,
+    AppColors.ink,
   ),
   checkOut(
     'Absen pulang',
     Icons.fingerprint_rounded,
-    AppColors.orange,
-    AppColors.navy,
+    AppColors.navyBright,
+    Colors.white,
   ),
   done('Selesai', Icons.check_rounded, AppColors.successSolid, Colors.white);
 

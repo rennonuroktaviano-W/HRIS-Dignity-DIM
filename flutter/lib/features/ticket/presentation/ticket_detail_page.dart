@@ -36,7 +36,7 @@ class TicketDetailPage extends StatelessWidget {
             key: ValueKey(message.id),
             comment: message,
             now: now,
-            fill: Colors.white,
+            fill: AppColors.surface,
           ),
         if (ticket.status == TicketStatus.closed)
           const AppTile(
@@ -108,13 +108,13 @@ class _ComposerState extends State<_Composer> {
               hintStyle: const TextStyle(color: AppColors.muted),
               counterText: '',
               filled: true,
-              fillColor: Colors.white,
+              fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 18,
                 vertical: 14,
               ),
-              enabledBorder: border(Colors.white),
-              focusedBorder: border(AppColors.brand),
+              enabledBorder: border(AppColors.surface),
+              focusedBorder: border(AppColors.accent),
             ),
           ),
         ),
@@ -122,8 +122,8 @@ class _ComposerState extends State<_Composer> {
           tooltip: 'Kirim balasan',
           onPressed: _isSending ? null : _send,
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.brand,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.accent,
+            foregroundColor: AppColors.ink,
             minimumSize: const Size.square(52),
           ),
           icon: const Icon(Icons.send_rounded),

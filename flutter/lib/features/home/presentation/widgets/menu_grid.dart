@@ -32,56 +32,56 @@ class MenuGrid extends StatelessWidget {
     (
       label: 'Tiket HR',
       icon: Icons.support_agent_rounded,
-      color: AppColors.brand,
+      color: AppColors.navyBright,
       foreground: Colors.white,
       page: TicketPage(),
     ),
     (
       label: 'Route plan',
       icon: Icons.route_rounded,
-      color: AppColors.sky,
-      foreground: AppColors.navy,
+      color: AppColors.silver,
+      foreground: AppColors.ink,
       page: VisitPage(),
     ),
     (
       label: 'Medical',
       icon: Icons.medical_services_rounded,
-      color: AppColors.orange,
-      foreground: AppColors.navy,
+      color: AppColors.segment,
+      foreground: AppColors.text,
       page: MedicalPage(),
     ),
     (
       label: 'Pay slip',
       icon: Icons.receipt_long_rounded,
-      color: AppColors.sky,
-      foreground: AppColors.navy,
+      color: AppColors.silver,
+      foreground: AppColors.ink,
       page: PayslipPage(),
     ),
     (
       label: 'Kinerja',
       icon: Icons.insights_rounded,
-      color: AppColors.orange,
-      foreground: AppColors.navy,
+      color: AppColors.segment,
+      foreground: AppColors.text,
       page: PerformancePage(),
     ),
     (
       label: 'Resign',
       icon: Icons.waving_hand_rounded,
-      color: AppColors.brand,
+      color: AppColors.navyBright,
       foreground: Colors.white,
       page: ResignPage(),
     ),
     (
       label: 'Profil perusahaan',
       icon: Icons.apartment_rounded,
-      color: AppColors.orange,
-      foreground: AppColors.navy,
+      color: AppColors.segment,
+      foreground: AppColors.text,
       page: CompanyPage(),
     ),
     (
       label: 'Peraturan',
       icon: Icons.gavel_rounded,
-      color: AppColors.brand,
+      color: AppColors.navyBright,
       foreground: Colors.white,
       page: RegulationPage(),
     ),
@@ -128,7 +128,7 @@ class _MenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PressScale(
     child: Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -141,7 +141,7 @@ class _MenuCard extends StatelessWidget {
             children: [
               Badge(
                 isLabelVisible: isMarked,
-                backgroundColor: AppColors.danger,
+                backgroundColor: AppColors.accent,
                 smallSize: 12,
                 child: Container(
                   width: 54,

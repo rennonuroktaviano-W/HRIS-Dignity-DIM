@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -75,13 +76,13 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           controller: _current,
           errorText: _currentError,
           onChanged: (_) => setState(() => _currentError = null),
-          fill: Colors.white,
+          fill: AppColors.surface,
           validator: (value) => value!.isEmpty ? 'Isi password sekarang' : null,
         ),
         PasswordField(
           label: 'Password baru',
           controller: _next,
-          fill: Colors.white,
+          fill: AppColors.surface,
           autofillHint: AutofillHints.newPassword,
           validator: (value) {
             if (value!.length < _minLength) {
@@ -95,7 +96,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         PasswordField(
           label: 'Ulangi password baru',
           controller: _repeat,
-          fill: Colors.white,
+          fill: AppColors.surface,
           autofillHint: AutofillHints.newPassword,
           onSubmitted: _submit,
           validator: (value) =>

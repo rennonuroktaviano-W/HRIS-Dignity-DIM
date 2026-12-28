@@ -32,7 +32,7 @@ class ReactionBar extends StatelessWidget {
       if (announcement.allowComments)
         _Pill(
           color: AppColors.field,
-          foreground: AppColors.navy,
+          foreground: AppColors.text,
           icon: const Icon(Icons.chat_bubble_outline_rounded, size: 22),
           count: announcement.comments,
           label: 'Komentar',
@@ -110,7 +110,7 @@ class _LikeButtonState extends State<LikeButton>
   @override
   Widget build(BuildContext context) => _Pill(
     color: widget.isLiked ? AppColors.likeSoft : AppColors.field,
-    foreground: widget.isLiked ? AppColors.like : AppColors.navy,
+    foreground: widget.isLiked ? AppColors.like : AppColors.text,
     icon: Stack(
       alignment: Alignment.center,
       clipBehavior: Clip.none,

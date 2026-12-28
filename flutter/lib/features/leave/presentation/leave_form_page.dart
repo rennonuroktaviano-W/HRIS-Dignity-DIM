@@ -187,7 +187,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
             label: 'Alasan',
             hint: 'Contoh: acara keluarga',
             controller: _reason,
-            fill: Colors.white,
+            fill: AppColors.surface,
             maxLines: 4,
             autocorrect: true,
             capitalization: TextCapitalization.sentences,
@@ -250,7 +250,7 @@ class _TypeSelector extends StatelessWidget {
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.navyBright,
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),

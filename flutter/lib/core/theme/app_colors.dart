@@ -1,32 +1,37 @@
 import 'package:flutter/material.dart';
 
-/// Warna dari logo dan kanvas desain Dignity HRIS.
+/// Tema gelap monokrom dengan sedikit navy.
 abstract final class AppColors {
-  static const brand = Color(0xFF0A4FC0);
-  static const brandLight = Color(0xFF1C66D6);
-  static const brandDark = Color(0xFF083B93);
-  static const azure = Color(0xFF0771D7);
-  static const navy = Color(0xFF001C4F);
-  static const sky = Color(0xFF70C7FC);
-  static const orange = Color(0xFFFEAC25);
+  /// Latar halaman, lalu kartu, isian, dan garis yang makin terang.
+  static const background = Color(0xFF0A0D14);
+  static const surface = Color(0xFF151A24);
+  static const field = Color(0xFF222938);
+  static const segment = Color(0xFF2A3242);
 
-  static const background = Color(0xFFF3F6FC);
-  static const pale = Color(0xFFDCE9FD);
-  static const field = Color(0xFFEFF3FB);
-  static const segment = Color(0xFFDCE5F4);
-  static const muted = Color(0xFF4E5972);
-  static const cardMuted = Color(0xFFBFE4FE);
+  static const text = Color(0xFFF4F6FB);
+  static const muted = Color(0xFFA4ADBF);
 
-  static const success = Color(0xFF07503D);
-  static const successSoft = Color(0xFFDCF1E8);
-  static const successSolid = Color(0xFF0B6650);
-  static const warning = Color(0xFF6B4200);
-  static const warningSoft = Color(0xFFFFEFCF);
-  static const danger = Color(0xFFA3211A);
-  static const dangerDark = Color(0xFF8C1D18);
-  static const dangerSoft = Color(0xFFFBE4E2);
-  static const like = Color(0xFFC41F3E);
-  static const likeSoft = Color(0xFFFDE7EB);
-  static const neutral = Color(0xFF3B4763);
-  static const neutralSoft = Color(0xFFE3E9F4);
+  /// Tombol dan pilihan aktif. Isinya memakai [ink].
+  static const accent = text;
+  static const ink = background;
+
+  static const silver = Color(0xFFC3CAD8);
+  static const steel = Color(0xFF7E8AA3);
+
+  static const navy = Color(0xFF14264F);
+  static const navySoft = Color(0xFF19233D);
+  static const navyLight = Color(0xFF1F3869);
+  static const navyBright = Color(0xFF2F5099);
+
+  static const success = Color(0xFF7FDDB8);
+  static const successSoft = Color(0xFF12332A);
+  static const successSolid = Color(0xFF187A5C);
+  static const warning = Color(0xFFFFCF85);
+  static const warningSoft = Color(0xFF3A2B12);
+  static const danger = Color(0xFFFF9A93);
+  static const dangerSoft = Color(0xFF3F1A1C);
+  static const like = Color(0xFFFF5F7E);
+  static const likeSoft = Color(0xFF3D1824);
+  static const neutral = silver;
+  static const neutralSoft = segment;
 }

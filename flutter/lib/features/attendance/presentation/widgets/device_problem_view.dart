@@ -27,22 +27,13 @@ class DeviceProblemView extends StatelessWidget {
     // Browser tidak mengizinkan halaman web membuka pengaturan izin.
     final canOpenSettings = problem.canOpenSettings && !kIsWeb;
     return SheetPage(
-      background: AppColors.orange,
+      background: AppColors.background,
       header: ClipRect(
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.52,
           child: Stack(
             children: [
-              const Positioned(
-                left: -65,
-                top: 106,
-                child: LogoArc(
-                  width: 520,
-                  swoosh: Colors.white,
-                  stem: Color(0xFFFFD48A),
-                  bowl: Color(0xFFF39A0B),
-                ),
-              ),
+              const Positioned(left: -65, top: 106, child: LogoArc(width: 520)),
               Positioned(
                 left: 24,
                 top: MediaQuery.paddingOf(context).top + 24,
@@ -58,7 +49,7 @@ class DeviceProblemView extends StatelessWidget {
                       width: 110,
                       height: 110,
                       decoration: BoxDecoration(
-                        color: AppColors.navy,
+                        color: AppColors.accent,
                         borderRadius: BorderRadius.circular(36),
                       ),
                       child: Icon(
@@ -66,7 +57,7 @@ class DeviceProblemView extends StatelessWidget {
                             ? Icons.photo_camera_outlined
                             : Icons.location_on_outlined,
                         size: 56,
-                        color: Colors.white,
+                        color: AppColors.ink,
                       ),
                     ),
                   ),
@@ -121,8 +112,8 @@ class DeviceProblemView extends StatelessWidget {
           ],
           AppButton(
             label: 'Coba lagi',
-            color: canOpenSettings ? AppColors.field : AppColors.brand,
-            foreground: canOpenSettings ? AppColors.navy : Colors.white,
+            color: canOpenSettings ? AppColors.field : AppColors.accent,
+            foreground: canOpenSettings ? AppColors.text : AppColors.ink,
             onPressed: onRetry,
           ),
         ],

@@ -41,7 +41,7 @@ InputDecoration appInputDecoration({
     contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
     border: _FilledOutlineBorder.from(border(fill)),
     enabledBorder: _FilledOutlineBorder.from(border(fill)),
-    focusedBorder: _FilledOutlineBorder.from(border(AppColors.brand)),
+    focusedBorder: _FilledOutlineBorder.from(border(AppColors.accent)),
     errorBorder: _FilledOutlineBorder.from(border(AppColors.danger)),
     focusedErrorBorder: _FilledOutlineBorder.from(border(AppColors.danger)),
   );

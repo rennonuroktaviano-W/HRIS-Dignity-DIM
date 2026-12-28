@@ -27,18 +27,10 @@ class SentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.sky,
+    backgroundColor: AppColors.background,
     body: Stack(
       children: [
-        const Positioned(
-          right: -150,
-          top: -110,
-          child: LogoArc(
-            width: 480,
-            stem: Color(0xFFA9DDFD),
-            bowl: Color(0xFF4FB4F2),
-          ),
-        ),
+        const Positioned(right: -150, top: -110, child: LogoArc(width: 480)),
         SafeArea(
           minimum: const EdgeInsets.all(24),
           child: Column(
@@ -67,7 +59,6 @@ class SentPage extends StatelessWidget {
                 index: 7,
                 child: AppButton(
                   label: buttonLabel,
-                  color: AppColors.navy,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
@@ -80,7 +71,7 @@ class SentPage extends StatelessWidget {
 
   Widget _details() => DecoratedBox(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(28),
     ),
     child: Padding(
@@ -111,8 +102,8 @@ class SentPage extends StatelessWidget {
           _step(
             icon: Icons.check_rounded,
             step: sent,
-            background: AppColors.brand,
-            foreground: Colors.white,
+            background: AppColors.accent,
+            foreground: AppColors.ink,
           ),
           _step(
             icon: Icons.schedule_rounded,

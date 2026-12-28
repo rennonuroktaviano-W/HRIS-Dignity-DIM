@@ -29,7 +29,7 @@ class OptionChips<T> extends StatelessWidget {
             button: true,
             selected: option == selected,
             child: Material(
-              color: option == selected ? AppColors.brand : Colors.white,
+              color: option == selected ? AppColors.accent : AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -45,7 +45,9 @@ class OptionChips<T> extends StatelessWidget {
                       fontSize: 15,
                       height: 1.3,
                       fontWeight: FontWeight.w600,
-                      color: option == selected ? Colors.white : AppColors.navy,
+                      color: option == selected
+                          ? AppColors.ink
+                          : AppColors.text,
                     ),
                   ),
                 ),

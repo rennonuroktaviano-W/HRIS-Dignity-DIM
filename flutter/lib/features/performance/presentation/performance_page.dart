@@ -82,7 +82,7 @@ class _TargetTile extends StatelessWidget {
     final isReached = target.actual >= target.target;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Padding(
@@ -104,7 +104,7 @@ class _TargetTile extends StatelessWidget {
                 minHeight: 10,
                 borderRadius: BorderRadius.circular(5),
                 backgroundColor: AppColors.segment,
-                color: isReached ? AppColors.successSolid : AppColors.brand,
+                color: isReached ? AppColors.success : AppColors.accent,
               ),
             ),
             Text(target.progressLabel, style: AppText.caption),

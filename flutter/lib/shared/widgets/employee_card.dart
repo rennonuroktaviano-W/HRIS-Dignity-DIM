@@ -98,8 +98,8 @@ class _EmployeeCardState extends State<EmployeeCard>
               clipBehavior: Clip.none,
               fit: StackFit.expand,
               children: [
-                _layer(AppColors.orange, -13, -5, const Offset(-.05, .06)),
-                _layer(AppColors.sky, 10, 4, const Offset(.05, .03)),
+                _layer(AppColors.steel, -13, -5, const Offset(-.05, .06)),
+                _layer(AppColors.silver, 10, 4, const Offset(.05, .03)),
                 TweenAnimationBuilder(
                   tween: Tween<double>(end: widget.turns),
                   duration: duration,
@@ -200,7 +200,7 @@ class _EmployeeCardState extends State<EmployeeCard>
                 style: const TextStyle(
                   fontSize: 13,
                   letterSpacing: 1.5,
-                  color: AppColors.cardMuted,
+                  color: AppColors.silver,
                 ),
               ),
             ],
@@ -211,7 +211,7 @@ class _EmployeeCardState extends State<EmployeeCard>
   );
 
   Widget _back() => ColoredBox(
-    color: AppColors.brand,
+    color: AppColors.navyBright,
     child: SizedBox.expand(
       child: Padding(
         padding: const EdgeInsets.all(22),

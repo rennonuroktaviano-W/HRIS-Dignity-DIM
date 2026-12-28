@@ -137,7 +137,7 @@ class _SelfiePageState extends State<SelfiePage> with WidgetsBindingObserver {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.navy,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           minimum: const EdgeInsets.all(24),
           child: Column(
@@ -196,7 +196,7 @@ class _CameraFrame extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(161),
         border: Border.all(
-          color: child == null ? AppColors.brand : AppColors.orange,
+          color: child == null ? AppColors.navyBright : AppColors.accent,
           width: 5,
         ),
       ),
@@ -205,7 +205,7 @@ class _CameraFrame extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const ColoredBox(color: AppColors.brandDark),
+            const ColoredBox(color: AppColors.navy),
             if (child case final preview?)
               preview
             else
@@ -252,7 +252,7 @@ class _ShutterButton extends StatelessWidget {
             border: Border.all(color: Colors.white, width: 5),
           ),
           child: Material(
-            color: enabled ? AppColors.orange : const Color(0xFF294675),
+            color: enabled ? AppColors.accent : AppColors.segment,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
             child: InkWell(onTap: enabled ? onPressed : null),

@@ -27,10 +27,10 @@ class _AnnouncementStackState extends State<AnnouncementStack>
     with SingleTickerProviderStateMixin {
   static const _visible = 3;
   static const _palette = [
-    (color: AppColors.brand, text: Colors.white, accent: AppColors.brandDark),
-    (color: AppColors.orange, text: AppColors.navy, accent: Color(0xFFF39A0B)),
-    (color: AppColors.sky, text: AppColors.navy, accent: Color(0xFF4FB4F2)),
-    (color: AppColors.navy, text: Colors.white, accent: AppColors.brand),
+    (color: AppColors.navy, text: Colors.white, accent: AppColors.navyLight),
+    (color: AppColors.silver, text: AppColors.ink, accent: Color(0xFFA9B3C6)),
+    (color: AppColors.segment, text: Colors.white, accent: Color(0xFF3A455C)),
+    (color: AppColors.accent, text: AppColors.ink, accent: Color(0xFFD3D9E5)),
   ];
 
   late final _drag = AnimationController.unbounded(vsync: this, value: 0);

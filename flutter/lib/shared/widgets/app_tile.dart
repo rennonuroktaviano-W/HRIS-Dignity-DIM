@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_button.dart';
 
-/// Baris putih dengan judul, keterangan, dan isi di sisi kanan.
+/// Kartu baris dengan judul, keterangan, dan isi di sisi kanan.
 class AppTile extends StatelessWidget {
   const AppTile({
     required this.title,
@@ -12,8 +12,8 @@ class AppTile extends StatelessWidget {
     this.icon,
     this.trailing,
     this.onTap,
-    this.color = Colors.white,
-    this.foreground = AppColors.navy,
+    this.color = AppColors.surface,
+    this.foreground = AppColors.text,
     super.key,
   });
 
@@ -46,10 +46,10 @@ class AppTile extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: AppColors.pale,
+                      color: AppColors.navy,
                       borderRadius: BorderRadius.circular(15),
                     ),
-                    child: Icon(icon, color: AppColors.brand, size: 25),
+                    child: Icon(icon, color: AppColors.silver, size: 25),
                   ),
                   const SizedBox(width: 14),
                 ],

@@ -54,7 +54,7 @@ class AppPage extends StatelessWidget {
       ),
     );
     return AnnotatedRegion(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         body: Column(
           children: [
@@ -115,8 +115,8 @@ class AppBackButton extends StatelessWidget {
     tooltip: 'Kembali',
     onPressed: () => Navigator.of(context).maybePop(),
     style: IconButton.styleFrom(
-      backgroundColor: Colors.white,
-      foregroundColor: AppColors.navy,
+      backgroundColor: AppColors.surface,
+      foregroundColor: AppColors.text,
       minimumSize: const Size.square(48),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
     ),
@@ -124,24 +124,22 @@ class AppBackButton extends StatelessWidget {
   );
 }
 
-/// Halaman dengan bagian atas berwarna dan panel putih di bawahnya.
+/// Halaman dengan bagian atas berwarna dan panel abu gelap di bawahnya.
 class SheetPage extends StatelessWidget {
   const SheetPage({
     required this.background,
     required this.header,
     required this.sheet,
-    this.overlayStyle = SystemUiOverlayStyle.dark,
     super.key,
   });
 
   final Color background;
   final Widget header;
   final Widget sheet;
-  final SystemUiOverlayStyle overlayStyle;
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
-    value: overlayStyle,
+    value: SystemUiOverlayStyle.light,
     child: Scaffold(
       backgroundColor: background,
       body: CustomScrollView(
@@ -151,7 +149,7 @@ class SheetPage extends StatelessWidget {
             hasScrollBody: false,
             child: DecoratedBox(
               decoration: const BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
               ),
               child: Padding(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'logo_arc.dart';
 
-/// Kartu biru tua dengan lengkung logo, untuk isi utama halaman.
+/// Kartu navy dengan lengkung logo, untuk isi utama halaman.
 class NavyCard extends StatelessWidget {
   const NavyCard({required this.children, this.spacing = 6, super.key});
 

@@ -3,17 +3,30 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 abstract final class AppTheme {
-  static final light = ThemeData(
+  static final dark = ThemeData(
     fontFamily: 'Plus Jakarta Sans',
     scaffoldBackgroundColor: AppColors.background,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.brand,
-      primary: AppColors.brand,
-      onSurface: AppColors.navy,
+      seedColor: AppColors.navyBright,
+      brightness: Brightness.dark,
+      primary: AppColors.accent,
+      onPrimary: AppColors.ink,
+      surface: AppColors.background,
+      surfaceContainerLow: AppColors.surface,
+      surfaceContainerHigh: AppColors.surface,
+      onSurface: AppColors.text,
+      onSurfaceVariant: AppColors.muted,
       error: AppColors.danger,
+      onError: AppColors.ink,
     ),
     snackBarTheme: const SnackBarThemeData(
-      backgroundColor: AppColors.navy,
+      backgroundColor: AppColors.segment,
+      contentTextStyle: TextStyle(
+        fontFamily: 'Plus Jakarta Sans',
+        fontSize: 14,
+        height: 1.45,
+        color: AppColors.text,
+      ),
       behavior: SnackBarBehavior.floating,
     ),
   );

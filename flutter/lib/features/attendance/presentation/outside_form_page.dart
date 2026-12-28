@@ -97,7 +97,7 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
                     label: 'Nama tempat',
                     hint: 'Contoh: PT Maju Bersama',
                     controller: _place,
-                    fill: Colors.white,
+                    fill: AppColors.surface,
                     capitalization: TextCapitalization.words,
                     validator: _required('Isi nama tempat'),
                   ),
@@ -108,7 +108,7 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
                       ? 'Contoh: pasang mesin'
                       : 'Contoh: menyusun laporan bulanan',
                   controller: _note,
-                  fill: Colors.white,
+                  fill: AppColors.surface,
                   maxLines: 3,
                   autocorrect: true,
                   capitalization: TextCapitalization.sentences,
@@ -121,7 +121,7 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
           ),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Padding(
@@ -166,7 +166,7 @@ class _TypeCard extends StatelessWidget {
       selected: selected,
       child: PressScale(
         child: Material(
-          color: selected ? AppColors.brand : Colors.white,
+          color: selected ? AppColors.accent : AppColors.surface,
           borderRadius: BorderRadius.circular(24),
           animationDuration: const Duration(milliseconds: 280),
           clipBehavior: Clip.antiAlias,
@@ -181,12 +181,12 @@ class _TypeCard extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: selected ? AppColors.orange : AppColors.pale,
+                      color: selected ? AppColors.navy : AppColors.navySoft,
                       borderRadius: BorderRadius.circular(15),
                     ),
                     child: Icon(
                       icon,
-                      color: selected ? AppColors.navy : AppColors.brand,
+                      color: selected ? Colors.white : AppColors.silver,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -196,7 +196,7 @@ class _TypeCard extends StatelessWidget {
                       fontSize: 15,
                       height: 1.4,
                       fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : AppColors.navy,
+                      color: selected ? AppColors.ink : AppColors.text,
                     ),
                   ),
                   Text(
@@ -204,7 +204,7 @@ class _TypeCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
-                      color: selected ? AppColors.pale : AppColors.muted,
+                      color: selected ? AppColors.navyLight : AppColors.muted,
                     ),
                   ),
                 ],

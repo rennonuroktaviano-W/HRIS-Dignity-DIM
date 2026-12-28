@@ -55,7 +55,7 @@ class CommentBubble extends StatelessWidget {
           ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: isMine ? AppColors.brand : fill,
+            color: isMine ? AppColors.accent : fill,
             borderRadius: BorderRadius.only(
               topLeft: isMine ? round : corner,
               topRight: round,
@@ -70,7 +70,7 @@ class CommentBubble extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 height: 1.45,
-                color: isMine ? Colors.white : AppColors.navy,
+                color: isMine ? AppColors.ink : AppColors.text,
               ),
             ),
           ),
@@ -125,10 +125,10 @@ class _Avatar extends StatelessWidget {
   const _Avatar({required this.name});
 
   static const _palette = [
-    (AppColors.pale, AppColors.brandDark),
+    (AppColors.navy, AppColors.text),
     (AppColors.warningSoft, AppColors.warning),
     (AppColors.successSoft, AppColors.success),
-    (AppColors.cardMuted, AppColors.navy),
+    (AppColors.segment, AppColors.silver),
   ];
 
   final String name;

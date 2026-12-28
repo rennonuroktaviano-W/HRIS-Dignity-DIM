@@ -24,10 +24,10 @@ class InfoRow extends StatelessWidget {
         dimension: 44,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.pale,
+            color: AppColors.navy,
             borderRadius: BorderRadius.circular(15),
           ),
-          child: Icon(icon, size: 22, color: AppColors.brand),
+          child: Icon(icon, size: 22, color: AppColors.silver),
         ),
       ),
       Expanded(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
@@ -82,10 +81,7 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
         : RadarState.outside;
     final isOutside = state == RadarState.outside;
     return SheetPage(
-      background: isOutside ? const Color(0xFFE9F1FE) : AppColors.brand,
-      overlayStyle: isOutside
-          ? SystemUiOverlayStyle.dark
-          : SystemUiOverlayStyle.light,
+      background: isOutside ? AppColors.navySoft : AppColors.navy,
       header: ClipRect(
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.56,
@@ -146,7 +142,7 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
           AppButton(
             label: 'Absen dari luar kantor',
             color: AppColors.field,
-            foreground: AppColors.navy,
+            foreground: AppColors.text,
             onPressed: () => _open(OutsideFormPage(location: check)),
           ),
         ],

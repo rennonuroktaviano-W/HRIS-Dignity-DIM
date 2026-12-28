@@ -55,8 +55,8 @@ class _LocationRadarState extends State<LocationRadar>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            _circle(460, _light ? const Color(0xFFCDDFFB) : _blend(0.1)),
-            _circle(330, _light ? AppColors.pale : _blend(0.2)),
+            _circle(460, _light ? AppColors.field : _blend(0.1)),
+            _circle(330, _light ? AppColors.segment : _blend(0.2)),
             if (!_light)
               AnimatedBuilder(
                 animation: _pulse,
@@ -67,13 +67,13 @@ class _LocationRadarState extends State<LocationRadar>
                     child: child,
                   ),
                 ),
-                child: _circle(_areaSize, AppColors.sky),
+                child: _circle(_areaSize, AppColors.silver),
               ),
             CustomPaint(
               size: const Size.square(_areaSize),
               painter: _AreaPainter(
-                fill: _light ? Colors.white : AppColors.brandLight,
-                line: _light ? AppColors.brand : Colors.white,
+                fill: _light ? AppColors.surface : AppColors.navyBright,
+                line: _light ? AppColors.silver : Colors.white,
               ),
             ),
             _office(),
@@ -85,7 +85,7 @@ class _LocationRadarState extends State<LocationRadar>
   );
 
   Color _blend(double amount) =>
-      Color.lerp(AppColors.brand, AppColors.brandLight, amount * 4)!;
+      Color.lerp(AppColors.navy, AppColors.navyBright, amount * 4)!;
 
   Widget _circle(double size, Color color) => Container(
     width: size,
@@ -97,10 +97,10 @@ class _LocationRadarState extends State<LocationRadar>
     width: 64,
     height: 64,
     decoration: BoxDecoration(
-      color: AppColors.navy,
+      color: AppColors.accent,
       borderRadius: BorderRadius.circular(22),
     ),
-    child: const Icon(Icons.apartment_rounded, size: 34, color: Colors.white),
+    child: const Icon(Icons.apartment_rounded, size: 34, color: AppColors.ink),
   );
 
   Widget _person() {
@@ -126,14 +126,14 @@ class _LocationRadarState extends State<LocationRadar>
         width: 52,
         height: 52,
         decoration: BoxDecoration(
-          color: AppColors.orange,
+          color: AppColors.silver,
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 4),
         ),
         child: const Icon(
           Icons.person_outline_rounded,
           size: 26,
-          color: AppColors.navy,
+          color: AppColors.ink,
         ),
       ),
     );

@@ -90,7 +90,7 @@ class _SelfieReviewPageState extends State<SelfieReviewPage> {
             child: AppButton(
               label: 'Ulangi',
               color: AppColors.segment,
-              foreground: AppColors.navy,
+              foreground: AppColors.text,
               onPressed: () {
                 if (!_sending) Navigator.of(context).pop();
               },
@@ -115,7 +115,7 @@ class _SelfieReviewPageState extends State<SelfieReviewPage> {
         ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Padding(
@@ -173,8 +173,8 @@ class _PhotoStack extends StatelessWidget {
           builder: (_, value, child) => Stack(
             fit: StackFit.expand,
             children: [
-              _back(AppColors.orange, -5 * value),
-              _back(AppColors.sky, 4 * value),
+              _back(AppColors.steel, -5 * value),
+              _back(AppColors.silver, 4 * value),
               child!,
             ],
           ),

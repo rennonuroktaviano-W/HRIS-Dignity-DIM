@@ -22,11 +22,11 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PressScale(
     child: Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: BorderSide(
-          color: hasError ? AppColors.danger : Colors.white,
+          color: hasError ? AppColors.danger : AppColors.surface,
           width: 2,
         ),
       ),
@@ -50,7 +50,7 @@ class DateField extends StatelessWidget {
                   fontSize: 16,
                   height: 1.45,
                   fontWeight: value == null ? FontWeight.w400 : FontWeight.w600,
-                  color: value == null ? AppColors.muted : AppColors.navy,
+                  color: value == null ? AppColors.muted : AppColors.text,
                 ),
               ),
             ],

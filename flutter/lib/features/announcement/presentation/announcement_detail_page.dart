@@ -68,8 +68,7 @@ class _AnnouncementDetailPageState extends State<AnnouncementDetailPage>
   Widget build(BuildContext context) {
     final announcement = AppStateScope.of(context).latest(widget.announcement);
     return SheetPage(
-      background: AppColors.brand,
-      overlayStyle: SystemUiOverlayStyle.light,
+      background: AppColors.navy,
       header: ClipRect(
         child: Stack(
           children: [
@@ -78,8 +77,8 @@ class _AnnouncementDetailPageState extends State<AnnouncementDetailPage>
               top: -70,
               child: LogoArc(
                 width: 420,
-                stem: AppColors.brandLight,
-                bowl: AppColors.brandDark,
+                stem: AppColors.navyBright,
+                bowl: AppColors.navyLight,
               ),
             ),
             Padding(

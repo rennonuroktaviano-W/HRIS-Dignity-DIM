@@ -887,3 +887,37 @@ Navbar memakai warna putih dan biru polos supaya lebih bersih dan modern.
 
 **Commit terkait:**
 - Memperbarui warna navbar aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tema aplikasi karyawan
+
+**Ringkasan:**
+Seluruh aplikasi karyawan memakai tema gelap monokrom dengan sedikit navy.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Logo aplikasi di atas kotak putih supaya tetap terbaca di tema gelap.
+
+#### UI Update
+- [x] Semua halaman, kartu, form, kalender, dan navbar memakai warna gelap.
+- [x] Tombol dan pilihan aktif berwarna putih, kartu utama berwarna navy.
+- [x] Warna status, pesan salah, dan tanda suka disesuaikan supaya terbaca di latar gelap.
+- [x] Layar pembuka web memakai latar gelap.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menerapkan tema gelap monokrom di aplikasi karyawan

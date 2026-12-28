@@ -16,7 +16,7 @@ class LoginSuccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final employee = AppStateScope.of(context).employee;
     return Scaffold(
-      backgroundColor: AppColors.orange,
+      backgroundColor: AppColors.background,
       body: Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -25,9 +25,9 @@ class LoginSuccessPage extends StatelessWidget {
             bottom: -60,
             child: LogoArc(
               width: 560,
-              swoosh: Colors.white,
-              stem: Color(0xFFFFD48A),
-              bowl: Color(0xFFF39A0B),
+              swoosh: AppColors.silver,
+              stem: AppColors.navyBright,
+              bowl: AppColors.navyLight,
             ),
           ),
           SafeArea(
@@ -69,7 +69,6 @@ class LoginSuccessPage extends StatelessWidget {
                   child: Builder(
                     builder: (context) => AppButton(
                       label: 'Buka beranda',
-                      color: AppColors.navy,
                       onPressed: () => Navigator.of(context).pushReplacement(
                         AppRoutes.reveal<void>(context, const HomeShell()),
                       ),
@@ -85,7 +84,7 @@ class LoginSuccessPage extends StatelessWidget {
   }
 }
 
-/// Lingkaran navy dengan centang yang digambar perlahan.
+/// Lingkaran putih dengan centang yang digambar perlahan.
 class AnimatedCheck extends StatelessWidget {
   const AnimatedCheck({super.key});
 
@@ -122,7 +121,7 @@ class _CheckPainter extends CustomPainter {
     canvas.drawCircle(
       size.center(Offset.zero),
       size.width / 2,
-      Paint()..color = AppColors.navy,
+      Paint()..color = AppColors.accent,
     );
     final path = Path()
       ..moveTo(size.width * .31, size.height * .51)
@@ -132,7 +131,7 @@ class _CheckPainter extends CustomPainter {
     canvas.drawPath(
       metric.extractPath(0, metric.length * progress),
       Paint()
-        ..color = Colors.white
+        ..color = AppColors.ink
         ..style = PaintingStyle.stroke
         ..strokeWidth = 9
         ..strokeCap = StrokeCap.round

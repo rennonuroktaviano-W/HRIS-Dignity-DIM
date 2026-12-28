@@ -16,7 +16,7 @@ Future<void> showCommentSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  backgroundColor: Colors.white,
+  backgroundColor: AppColors.surface,
   constraints: const BoxConstraints(maxWidth: 640),
   sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
       ? AnimationStyle.noAnimation
@@ -270,7 +270,7 @@ class _CommentSheetState extends State<CommentSheet> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(24),
-                borderSide: const BorderSide(color: AppColors.brand, width: 2),
+                borderSide: const BorderSide(color: AppColors.accent, width: 2),
               ),
             ),
           ),
@@ -283,8 +283,8 @@ class _CommentSheetState extends State<CommentSheet> {
                 ? null
                 : _send,
             style: IconButton.styleFrom(
-              backgroundColor: AppColors.brand,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.accent,
+              foregroundColor: AppColors.ink,
               minimumSize: const Size.square(50),
             ),
             icon: _isSending
@@ -322,7 +322,7 @@ class _Notice extends StatelessWidget {
     child: Column(
       spacing: 6,
       children: [
-        Icon(icon, size: 44, color: AppColors.brand),
+        Icon(icon, size: 44, color: AppColors.accent),
         Text(title, textAlign: TextAlign.center, style: AppText.section),
         Text(
           message,

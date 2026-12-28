@@ -75,7 +75,7 @@ class _VisitReportPageState extends State<VisitReportPage> with FormSubmit {
             label: canFinish ? 'Hasil atau alasan batal' : 'Alasan batal',
             hint: canFinish ? 'Contoh: nasabah setuju perpanjang' : null,
             controller: _result,
-            fill: Colors.white,
+            fill: AppColors.surface,
             maxLines: 5,
             autocorrect: true,
             capitalization: TextCapitalization.sentences,
@@ -93,7 +93,7 @@ class _VisitReportPageState extends State<VisitReportPage> with FormSubmit {
           AppButton(
             label: 'Kunjungan batal',
             color: AppColors.dangerSoft,
-            foreground: AppColors.dangerDark,
+            foreground: AppColors.danger,
             isBusy: isSending,
             onPressed: () => _send(isDone: false),
           ),

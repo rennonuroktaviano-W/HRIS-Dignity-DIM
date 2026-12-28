@@ -45,13 +45,13 @@ class _HrisAppState extends State<HrisApp> {
         navigatorKey: _navigatorKey,
         title: AppConfig.appName,
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
+        theme: AppTheme.dark,
         locale: const Locale('id'),
         supportedLocales: const [Locale('id')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // Di layar lebar, aplikasi tetap selebar HP dan berada di tengah.
         builder: (context, child) => ColoredBox(
-          color: AppColors.pale,
+          color: AppColors.surface,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),

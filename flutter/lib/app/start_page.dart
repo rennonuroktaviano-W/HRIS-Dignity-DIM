@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../core/config/app_config.dart';
 import '../core/theme/app_colors.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/home/presentation/home_shell.dart';
 import '../services/api_client.dart';
 import '../shared/widgets/app_button.dart';
+import '../shared/widgets/app_logo.dart';
 import 'app_state.dart';
 
 /// Melanjutkan login sebelumnya, atau membuka halaman login.
@@ -51,18 +51,14 @@ class _StartPageState extends State<StartPage> {
     true => const HomeShell(),
     false => const LoginPage(),
     null => Scaffold(
-      backgroundColor: AppColors.pale,
+      backgroundColor: AppColors.background,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Image.asset(
-                'assets/images/logo.png',
-                height: 72,
-                semanticLabel: AppConfig.appName,
-              ),
+              const Center(child: AppLogo()),
               const SizedBox(height: 32),
               if (_error case final error?) ...[
                 Text(

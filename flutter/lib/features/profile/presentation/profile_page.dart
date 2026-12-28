@@ -92,7 +92,7 @@ class _ProfilePageState extends State<ProfilePage> {
               builder: (context) => AppTile(
                 title: 'Keluar',
                 color: AppColors.dangerSoft,
-                foreground: AppColors.dangerDark,
+                foreground: AppColors.danger,
                 trailing: const Icon(Icons.logout_rounded),
                 onTap: () {
                   unawaited(AppStateScope.read(context).signOut());
@@ -111,7 +111,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget _panel(List<Widget> children) => DecoratedBox(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(22),
     ),
     child: Padding(

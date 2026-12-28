@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Menu bawah dengan bola biru yang menyelam lalu muncul di menu baru.
+/// Menu bawah dengan bola putih yang menyelam lalu muncul di menu baru.
 class HomeNavBar extends StatefulWidget {
   const HomeNavBar({
     required this.index,
@@ -156,9 +156,9 @@ class _HomeNavBarState extends State<HomeNavBar>
       height: _ballSize,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.brand,
+        color: AppColors.accent,
       ),
-      child: Icon(_items[index].active, color: Colors.white, size: 28),
+      child: Icon(_items[index].active, color: AppColors.ink, size: 28),
     ),
   );
 
@@ -184,8 +184,8 @@ class _HomeNavBarState extends State<HomeNavBar>
                   offset: Offset(0, (1 - away) * -14),
                   child: Badge(
                     isLabelVisible: i == _infoIndex && widget.unread > 0,
-                    backgroundColor: AppColors.orange,
-                    textColor: AppColors.navy,
+                    backgroundColor: AppColors.accent,
+                    textColor: AppColors.ink,
                     label: Text(
                       widget.unread > 9 ? '9+' : '${widget.unread}',
                       textScaler: TextScaler.noScaling,
@@ -202,7 +202,7 @@ class _HomeNavBarState extends State<HomeNavBar>
                 textScaler: TextScaler.noScaling,
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color.lerp(AppColors.brand, AppColors.muted, away),
+                  color: Color.lerp(AppColors.accent, AppColors.muted, away),
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
@@ -215,7 +215,7 @@ class _HomeNavBarState extends State<HomeNavBar>
   }
 }
 
-/// Latar putih dengan lekukan di bawah bola.
+/// Latar navy dengan lekukan di bawah bola.
 class _BarPainter extends CustomPainter {
   const _BarPainter({
     required this.center,
@@ -254,10 +254,10 @@ class _BarPainter extends CustomPainter {
       ..drawPath(
         bar.shift(const Offset(0, 4)),
         Paint()
-          ..color = AppColors.navy.withValues(alpha: 0.18)
+          ..color = Colors.black.withValues(alpha: 0.45)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
       )
-      ..drawPath(bar, Paint()..color = Colors.white);
+      ..drawPath(bar, Paint()..color = AppColors.navySoft);
   }
 
   @override

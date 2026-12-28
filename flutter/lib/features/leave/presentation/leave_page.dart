@@ -134,9 +134,9 @@ class _QuotaBar extends StatelessWidget {
   final LeaveBalance balance;
 
   Color _color(int index) {
-    if (index < balance.available) return AppColors.orange;
-    if (index < balance.remaining) return AppColors.sky;
-    return const Color(0xFF294675);
+    if (index < balance.available) return AppColors.accent;
+    if (index < balance.remaining) return AppColors.steel;
+    return AppColors.navyLight;
   }
 
   @override

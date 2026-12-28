@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
+import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/employee_card.dart';
 import '../../../shared/widgets/entrance.dart';
@@ -88,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
     final name = _name.text.trim();
     final code = _code.text.trim().toUpperCase();
     return SheetPage(
-      background: AppColors.pale,
+      background: AppColors.background,
       header: Padding(
         padding: EdgeInsets.fromLTRB(
           24,
@@ -116,13 +117,9 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               Entrance(
                 index: 1,
-                child: Align(
+                child: const Align(
                   alignment: Alignment.centerLeft,
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    width: 168,
-                    semanticLabel: AppConfig.appName,
-                  ),
+                  child: AppLogo(),
                 ),
               ),
               const SizedBox(height: 20),

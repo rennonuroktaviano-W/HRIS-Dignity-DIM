@@ -83,7 +83,7 @@ class _ResignPageState extends State<ResignPage> {
           AppButton(
             label: 'Batalkan pengajuan',
             color: AppColors.dangerSoft,
-            foreground: AppColors.dangerDark,
+            foreground: AppColors.danger,
             isBusy: _cancelling,
             onPressed: _cancel,
           ),

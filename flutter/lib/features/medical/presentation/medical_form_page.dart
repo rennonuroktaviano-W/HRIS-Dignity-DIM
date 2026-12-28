@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -115,7 +116,7 @@ class _MedicalFormPageState extends State<MedicalFormPage> with FormSubmit {
             label: 'Biaya (Rp)',
             hint: 'Contoh: 250.000',
             controller: _amount,
-            fill: Colors.white,
+            fill: AppColors.surface,
             keyboardType: TextInputType.number,
             inputFormatters: const [ThousandsFormatter()],
             validator: (_) => switch (_amountValue) {
@@ -128,7 +129,7 @@ class _MedicalFormPageState extends State<MedicalFormPage> with FormSubmit {
             label: 'Keterangan',
             hint: 'Contoh: demam, periksa di klinik',
             controller: _description,
-            fill: Colors.white,
+            fill: AppColors.surface,
             maxLines: 3,
             autocorrect: true,
             capitalization: TextCapitalization.sentences,

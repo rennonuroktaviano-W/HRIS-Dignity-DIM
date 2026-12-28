@@ -35,8 +35,8 @@ class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
     required this.onPressed,
-    this.color = AppColors.brand,
-    this.foreground = Colors.white,
+    this.color = AppColors.accent,
+    this.foreground = AppColors.ink,
     this.isBusy = false,
     super.key,
   });

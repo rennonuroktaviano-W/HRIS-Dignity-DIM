@@ -103,10 +103,10 @@ class _PhotoFieldState extends State<PhotoField> {
       onPressed: _pickPhoto,
       style: OutlinedButton.styleFrom(
         alignment: Alignment.centerLeft,
-        foregroundColor: AppColors.navy,
+        foregroundColor: AppColors.text,
         minimumSize: const Size.fromHeight(60),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        side: const BorderSide(color: Color(0xFF9AAACB), width: 2),
+        side: const BorderSide(color: AppColors.steel, width: 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(
           fontFamily: 'Plus Jakarta Sans',
