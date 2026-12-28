@@ -35,6 +35,11 @@ Tanpa `DB_SSL`, password dan data karyawan lewat jaringan tanpa enkripsi. Pakai 
 
 Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_bergabung_opsional.sql`. Perintah impor menawarkannya secara otomatis.
 
+`database/003_admins_dan_superadmin.sql` membuat dua tabel dan wajib dijalankan sebelum versi ini dipakai:
+
+- `admins`: akun yang boleh masuk ke web admin perusahaannya. Kolom `users.role` tidak dipakai lagi.
+- `superadmin`: pemilik Dignity. Halaman loginnya belum ada.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.

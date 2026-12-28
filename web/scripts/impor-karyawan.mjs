@@ -182,16 +182,21 @@ async function main() {
         ],
       );
       await db.execute(
-        `INSERT INTO users (company_id, employee_id, login_name, password_hash,
-           role) VALUES (?, ?, ?, ?, ?)`,
+        `INSERT INTO users (company_id, employee_id, login_name, password_hash)
+         VALUES (?, ?, ?, ?)`,
         [
           company.id,
           employee.insertId,
           person.login,
           await hashPassword(password),
-          person.isHr ? "hr" : "employee",
         ],
       );
+      if (person.isHr) {
+        await db.execute(
+          "INSERT INTO admins (company_id, login_name) VALUES (?, ?)",
+          [company.id, person.login],
+        );
+      }
       accounts.push([company.code, person.login, password]);
     }
     const isSure = await ask(

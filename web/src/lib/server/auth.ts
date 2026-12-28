@@ -11,11 +11,10 @@ export const ADMIN_SESSION_HOURS = 12;
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 
-export type Role = "employee" | "hr" | "admin";
-
 export type CurrentUser = {
   userId: number;
-  role: Role;
+  /** Tercatat di tabel admins, jadi boleh masuk ke web admin. */
+  isHr: boolean;
   employeeId: number;
   companyId: number;
   officeId: number | null;
@@ -71,12 +70,15 @@ export async function login(
   const companyId = await findCompany(companyCode);
   const [user] = await query<{
     id: number;
-    role: Role;
+    is_hr: number;
     password_hash: string;
     locked_until: Date | null;
   }>(
-    `SELECT u.id, u.role, u.password_hash, u.locked_until
+    `SELECT u.id, ad.login_name IS NOT NULL AS is_hr, u.password_hash,
+            u.locked_until
      FROM users u
+     LEFT JOIN admins ad
+       ON ad.company_id = u.company_id AND ad.login_name = u.login_name
      JOIN employees e ON e.id = u.employee_id AND e.is_active
      WHERE u.company_id = ? AND u.login_name = ? AND u.is_active`,
     [companyId, tidy(name)],
@@ -97,7 +99,7 @@ export async function login(
     if (user) await recordFailure(user.id, now);
     throw new ApiError(401, "wrong_login", "Nama atau password tidak cocok");
   }
-  if (forAdmin && user.role === "employee") {
+  if (forAdmin && !user.is_hr) {
     throw new ApiError(
       403,
       "not_hr",
@@ -158,7 +160,7 @@ export async function findUser(token: string): Promise<CurrentUser | null> {
   const tokenHash = hashToken(token);
   const [row] = await query<{
     user_id: number;
-    role: Role;
+    is_hr: number;
     employee_id: number;
     company_id: number;
     office_id: number | null;
@@ -167,19 +169,22 @@ export async function findUser(token: string): Promise<CurrentUser | null> {
     work_start: string;
     work_end: string;
   }>(
-    `SELECT u.id AS user_id, u.role, e.id AS employee_id, e.company_id, e.office_id,
+    `SELECT u.id AS user_id, ad.login_name IS NOT NULL AS is_hr,
+            e.id AS employee_id, e.company_id, e.office_id,
             e.can_work_outside, c.timezone, c.work_start, c.work_end
      FROM sessions s
      JOIN users u ON u.id = s.user_id AND u.is_active
      JOIN employees e ON e.id = u.employee_id AND e.is_active
      JOIN companies c ON c.id = e.company_id AND c.is_active
+     LEFT JOIN admins ad
+       ON ad.company_id = u.company_id AND ad.login_name = u.login_name
      WHERE s.token_hash = ? AND s.expires_at > ?`,
     [tokenHash, new Date()],
   );
   if (!row) return null;
   return {
     userId: row.user_id,
-    role: row.role,
+    isHr: Boolean(row.is_hr),
     employeeId: row.employee_id,
     companyId: row.company_id,
     officeId: row.office_id,

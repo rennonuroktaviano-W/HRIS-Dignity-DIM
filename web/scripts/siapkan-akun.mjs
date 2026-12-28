@@ -75,16 +75,16 @@ async function main() {
       [companyId, number, name, position, division, joinedOn, outside],
     );
     await db.execute(
-      `INSERT INTO users (company_id, employee_id, login_name, password_hash,
-         role) VALUES (?, ?, ?, ?, ?)`,
-      [
-        companyId,
-        employee.insertId,
-        name,
-        await hashPassword(password),
-        isHr ? "hr" : "employee",
-      ],
+      `INSERT INTO users (company_id, employee_id, login_name, password_hash)
+       VALUES (?, ?, ?, ?)`,
+      [companyId, employee.insertId, name, await hashPassword(password)],
     );
+    if (isHr) {
+      await db.execute(
+        "INSERT INTO admins (company_id, login_name) VALUES (?, ?)",
+        [companyId, name],
+      );
+    }
     await db.commit();
     console.log(`\nSelesai. Masuk dengan kode ${code} dan nama ${name}.`);
   } catch (error) {

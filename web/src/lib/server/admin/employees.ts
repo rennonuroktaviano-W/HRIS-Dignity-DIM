@@ -42,10 +42,12 @@ export async function listEmployees(
   }>(
     `SELECT e.id, e.name, e.employee_number AS number, e.position,
             o.name AS office, e.can_work_outside, e.is_active,
-            COALESCE(u.role <> 'employee', 0) AS is_hr
+            ad.login_name IS NOT NULL AS is_hr
      FROM employees e
      LEFT JOIN offices o ON o.id = e.office_id
      LEFT JOIN users u ON u.employee_id = e.id
+     LEFT JOIN admins ad
+       ON ad.company_id = u.company_id AND ad.login_name = u.login_name
      WHERE ${where}
      ORDER BY e.is_active DESC, e.name, e.id
      LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`,
@@ -78,29 +80,32 @@ export async function findEmployee(
     Omit<EmployeeDetail, "canWorkOutside" | "isHr" | "isActive"> & {
       can_work_outside: number;
       is_active: number;
-      role: CurrentUser["role"] | null;
+      is_hr: number;
     }
   >(
     `SELECT e.id, e.name, u.login_name AS loginName,
             e.employee_number AS number, e.position, e.division,
             e.joined_on AS joinedOn, e.office_id AS officeId, o.name AS office,
             e.manager_id AS managerId, m.name AS manager, c.code AS companyCode,
-            e.can_work_outside, e.is_active, u.role
+            e.can_work_outside, e.is_active,
+            ad.login_name IS NOT NULL AS is_hr
      FROM employees e
      JOIN companies c ON c.id = e.company_id
      LEFT JOIN users u ON u.employee_id = e.id
+     LEFT JOIN admins ad
+       ON ad.company_id = u.company_id AND ad.login_name = u.login_name
      LEFT JOIN offices o ON o.id = e.office_id
      LEFT JOIN employees m ON m.id = e.manager_id
      WHERE e.id = ? AND e.company_id = ?`,
     [id, user.companyId],
   );
   if (!row) return null;
-  const { can_work_outside, is_active, role, ...detail } = row;
+  const { can_work_outside, is_active, is_hr, ...detail } = row;
   return {
     ...detail,
     canWorkOutside: Boolean(can_work_outside),
     isActive: Boolean(is_active),
-    isHr: role === "hr" || role === "admin",
+    isHr: Boolean(is_hr),
   };
 }
 
@@ -224,17 +229,12 @@ export async function createEmployee(
         db,
       );
       await execute(
-        `INSERT INTO users (company_id, employee_id, login_name, password_hash,
-           role) VALUES (?, ?, ?, ?, ?)`,
-        [
-          user.companyId,
-          insertId,
-          input.loginName,
-          passwordHash,
-          input.isHr ? "hr" : "employee",
-        ],
+        `INSERT INTO users (company_id, employee_id, login_name, password_hash)
+         VALUES (?, ?, ?, ?)`,
+        [user.companyId, insertId, input.loginName, passwordHash],
         db,
       );
+      await setHr(user, input.loginName, input.isHr, db);
       const [company] = await query<{ code: string }>(
         "SELECT code FROM companies WHERE id = ?",
         [user.companyId],
@@ -252,16 +252,31 @@ export async function createEmployee(
   }
 }
 
+/** Memberi atau mencabut akses web admin untuk satu akun. */
+async function setHr(
+  user: CurrentUser,
+  loginName: string,
+  isHr: boolean,
+  db: PoolConnection,
+) {
+  await execute(
+    isHr
+      ? "INSERT IGNORE INTO admins (company_id, login_name) VALUES (?, ?)"
+      : "DELETE FROM admins WHERE company_id = ? AND login_name = ?",
+    [user.companyId, loginName],
+    db,
+  );
+}
+
 /** Mengunci karyawan yang boleh diubah HR ini. Akunnya bisa saja belum ada. */
 async function lockAccount(user: CurrentUser, id: number, db: PoolConnection) {
   const [account] = await query<{
     userId: number | null;
-    role: CurrentUser["role"] | null;
     loginName: string | null;
     name: string;
     companyCode: string;
   }>(
-    `SELECT u.id AS userId, u.role, u.login_name AS loginName,
+    `SELECT u.id AS userId, u.login_name AS loginName,
             e.name, c.code AS companyCode
      FROM employees e
      JOIN companies c ON c.id = e.company_id
@@ -271,9 +286,6 @@ async function lockAccount(user: CurrentUser, id: number, db: PoolConnection) {
     db,
   );
   if (!account) throw notFound();
-  if (account.role === "admin" && user.role !== "admin") {
-    throw new ApiError(403, "forbidden", "Akun admin tidak bisa diubah HR.");
-  }
   return account;
 }
 
@@ -311,13 +323,13 @@ export async function updateEmployee(
         db,
       );
       if (account.userId === null) return;
-      const role =
-        account.role === "admin" ? "admin" : input.isHr ? "hr" : "employee";
+      // Nama di tabel admins ikut berubah lewat foreign key.
       await execute(
-        "UPDATE users SET login_name = ?, role = ? WHERE id = ?",
-        [input.loginName, role, account.userId],
+        "UPDATE users SET login_name = ? WHERE id = ?",
+        [input.loginName, account.userId],
         db,
       );
+      await setHr(user, input.loginName, input.isHr, db);
     });
   } catch (error) {
     explainDuplicate(error);

@@ -18,7 +18,7 @@ export const findHr = cache(async () => {
   await connection();
   const token = (await cookies()).get(adminCookie)?.value;
   const user = token ? await findUser(token) : null;
-  return user && user.role !== "employee" ? user : null;
+  return user?.isHr ? user : null;
 });
 
 /** HR yang sedang masuk. Panggil di setiap halaman dan server action. */

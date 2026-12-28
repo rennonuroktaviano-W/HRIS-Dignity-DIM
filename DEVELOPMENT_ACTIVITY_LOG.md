@@ -463,3 +463,33 @@
 
 **Commit terkait:**
 - Menambahkan pengumuman dan rekap absen bulanan
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Database dan akses web admin
+
+**Ringkasan:** Memisahkan data admin perusahaan dan pemilik Dignity ke tabel sendiri.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- [x] Menentukan akses web admin dari tabel `admins`, bukan dari kolom `users.role`.
+
+#### Backend Update
+- [x] Menyesuaikan tambah karyawan, ubah data, dan skrip impor dengan tabel `admins`.
+
+#### Database Update
+- [x] Membuat tabel `admins` di `hris_v2` dan memindahkan akun HR yang sudah ada.
+- [x] Membuat tabel `superadmin` di `hris_v2`, masih kosong.
+
+#### Integration Update
+- [x] Menguji pemberian dan pencabutan akses HR di database percobaan, serta login HR di `hris_v2`.
+
+**Commit terkait:**
+- Memisahkan admin dan superadmin ke tabel sendiri
