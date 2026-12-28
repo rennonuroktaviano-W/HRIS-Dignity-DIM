@@ -3,22 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../features/document/domain/employee_document.dart';
 import '../../features/leave/domain/leave_request.dart';
+import 'app_tile.dart';
+import 'entrance.dart';
 import 'message.dart';
+import 'popups.dart';
 
 const _megabyte = 1024 * 1024;
 const _maxPhotoMegabytes = 5;
 const _maxPdfMegabytes = 8;
 
 enum _Source {
-  camera(Icons.photo_camera_rounded, 'Ambil foto'),
-  gallery(Icons.photo_library_rounded, 'Pilih dari galeri'),
-  pdf(Icons.picture_as_pdf_rounded, 'Pilih file PDF');
+  camera(Icons.photo_camera_rounded, Tone.success, 'Ambil foto'),
+  gallery(Icons.photo_library_rounded, Tone.info, 'Pilih dari galeri'),
+  pdf(Icons.picture_as_pdf_rounded, Tone.danger, 'Pilih file PDF');
 
-  const _Source(this.icon, this.label);
+  const _Source(this.icon, this.tone, this.label);
 
   final IconData icon;
+  final Tone tone;
   final String label;
 }
 
@@ -29,10 +34,9 @@ Future<Uint8List?> pickFile(
   bool allowPdf = false,
 }) async {
   FocusScope.of(context).unfocus();
-  final source = await showModalBottomSheet<_Source>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => _SourceSheet(allowPdf: allowPdf),
+  final source = await showChoices<_Source>(
+    context,
+    (_) => _SourceSheet(allowPdf: allowPdf),
   );
   if (source == null) return null;
 
@@ -105,21 +109,20 @@ class _SourceSheet extends StatelessWidget {
   final bool allowPdf;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final source in _Source.values)
-            if (allowPdf || source != _Source.pdf)
-              ListTile(
-                leading: Icon(source.icon),
-                title: Text(source.label),
-                onTap: () => Navigator.pop(context, source),
-              ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => Column(
+    spacing: 10,
+    children: [
+      for (final source in _Source.values)
+        if (allowPdf || source != _Source.pdf)
+          Entrance(
+            index: source.index + 1,
+            child: AppTile(
+              icon: source.icon,
+              tone: source.tone,
+              title: source.label,
+              onTap: () => Navigator.pop(context, source),
+            ),
+          ),
+    ],
   );
 }

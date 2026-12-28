@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/message.dart';
+import '../../../shared/widgets/popups.dart';
 import '../../../shared/widgets/refresh.dart';
 import '../../leave/domain/leave_request.dart';
 import '../../leave/presentation/leave_labels.dart';
@@ -27,24 +28,13 @@ class _ResignPageState extends State<ResignPage> {
   bool _cancelling = false;
 
   Future<void> _cancel() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Batalkan pengajuan resign?'),
-        content: const Text('Kamu bisa mengajukan lagi kapan saja.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tidak jadi'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ya, batalkan'),
-          ),
-        ],
-      ),
+    final confirmed = await confirm(
+      context,
+      title: 'Batalkan pengajuan resign?',
+      message: 'Kamu bisa mengajukan lagi kapan saja.',
+      action: 'Ya, batalkan',
     );
-    if (!(confirmed ?? false) || !mounted) return;
+    if (!confirmed || !mounted) return;
     final state = AppStateScope.read(context);
     setState(() => _cancelling = true);
     try {
@@ -77,7 +67,7 @@ class _ResignPageState extends State<ResignPage> {
             label: 'Ajukan resign',
             onPressed: () =>
                 Navigator.of(context)
-                    .push(AppRoutes.slide<void>(const ResignFormPage())),
+                    .push(AppRoutes.open<void>(const ResignFormPage())),
           )
         else if (active.status == LeaveStatus.pending)
           AppButton(

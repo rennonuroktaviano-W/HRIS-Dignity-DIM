@@ -185,8 +185,16 @@ class _PasswordFieldState extends State<PasswordField> {
       suffix: IconButton(
         tooltip: _visible ? 'Sembunyikan password' : 'Tampilkan password',
         onPressed: () => setState(() => _visible = !_visible),
-        icon: Icon(
-          _visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(
+            _visible
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            key: ValueKey(_visible),
+          ),
         ),
       ),
     ),

@@ -5,6 +5,8 @@ import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/api_client.dart';
+import '../../../shared/widgets/popups.dart';
+import '../../../shared/widgets/press_scale.dart';
 import '../domain/announcement.dart';
 import '../domain/announcement_comment.dart';
 import 'widgets/comment_bubble.dart';
@@ -20,9 +22,7 @@ Future<void> showCommentSheet(
   barrierColor: Colors.black38,
   clipBehavior: Clip.antiAlias,
   constraints: const BoxConstraints(maxWidth: 640),
-  sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
-      ? AnimationStyle.noAnimation
-      : null,
+  sheetAnimationStyle: sheetAnimation(context),
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
   ),
@@ -104,25 +104,15 @@ class _CommentSheetState extends State<CommentSheet> {
   }
 
   Future<void> _delete(AnnouncementComment comment) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus komentar ini?'),
-        content: const Text('Komentar yang dihapus tidak bisa dikembalikan.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+    final confirmed = await confirm(
+      context,
+      title: 'Hapus komentar ini?',
+      message: 'Komentar yang dihapus tidak bisa dikembalikan.',
+      action: 'Hapus',
+      cancel: 'Batal',
+      isDanger: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await _run((state) async {
       final latest = await state.deleteComment(widget.announcement, comment);
       _page = latest.continuedBy(_page!);
@@ -279,25 +269,30 @@ class _CommentSheetState extends State<CommentSheet> {
         ),
         ValueListenableBuilder(
           valueListenable: _input,
-          builder: (_, value, _) => IconButton.filled(
-            tooltip: 'Kirim komentar',
-            onPressed: value.text.trim().isEmpty || _isBusy || _page == null
-                ? null
-                : _send,
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.deep,
-              foregroundColor: AppColors.highlight,
-              minimumSize: const Size.square(50),
+          builder: (_, value, _) => PressScale(
+            scale: 0.84,
+            hasSparks: true,
+            isEnabled: value.text.trim().isNotEmpty && !_isBusy,
+            child: IconButton.filled(
+              tooltip: 'Kirim komentar',
+              onPressed: value.text.trim().isEmpty || _isBusy || _page == null
+                  ? null
+                  : _send,
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.deep,
+                foregroundColor: AppColors.highlight,
+                minimumSize: const Size.square(50),
+              ),
+              icon: _isSending
+                  ? const SizedBox.square(
+                      dimension: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        semanticsLabel: 'Mengirim',
+                      ),
+                    )
+                  : const PressTilt(child: Icon(Icons.send_rounded)),
             ),
-            icon: _isSending
-                ? const SizedBox.square(
-                    dimension: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      semanticsLabel: 'Mengirim',
-                    ),
-                  )
-                : const Icon(Icons.send_rounded),
           ),
         ),
       ],

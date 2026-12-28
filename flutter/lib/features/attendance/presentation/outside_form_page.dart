@@ -42,7 +42,7 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     Navigator.of(context).push(
-      AppRoutes.slide<void>(
+      AppRoutes.open<void>(
         SelfiePage(
           location: widget.location,
           outside: OutsideWork(

@@ -22,7 +22,7 @@ class _TicketPageState extends State<TicketPage> {
   Future<void> _open(int id, ValueChanged<List<Ticket>> update) async {
     final state = AppStateScope.read(context);
     await Navigator.of(context)
-        .push(AppRoutes.slide<void>(TicketDetailPage(id: id)));
+        .push(AppRoutes.open<void>(TicketDetailPage(id: id)));
     // Statusnya bisa berubah selama percakapan dibuka.
     try {
       update(await state.ask((services) => services.tickets()));
@@ -33,7 +33,7 @@ class _TicketPageState extends State<TicketPage> {
 
   Future<void> _create(ValueChanged<List<Ticket>> update) async {
     final ticket = await Navigator.of(context)
-        .push(AppRoutes.slide<Ticket>(const TicketFormPage()));
+        .push(AppRoutes.open<Ticket>(const TicketFormPage()));
     if (ticket != null && mounted) await _open(ticket.id, update);
   }
 

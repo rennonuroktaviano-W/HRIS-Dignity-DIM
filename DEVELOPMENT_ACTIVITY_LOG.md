@@ -1166,3 +1166,36 @@ Judul dan angka besar di aplikasi karyawan memakai font yang sama dengan web adm
 
 **Commit terkait:**
 - Menyamakan font judul aplikasi karyawan dengan web admin
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Animasi aplikasi karyawan
+
+**Ringkasan:**
+Halaman terbuka dari benda yang diketuk dan menutup kembali ke tempat yang sama. Semua yang bisa diketuk punya gerakan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Transisi buka dari kartu, menu, dan tombol, menggantikan geseran.
+- [x] Serpihan pola perusahaan dan getaran halus saat tombol ditekan.
+
+#### UI Update
+- [x] Tombol, kartu, pilihan, ikon, dan tab mengecil lalu memantul saat ditekan.
+- [x] Dialog dan kalender membesar dari titik ketukan, lembar pilihan muncul berurutan.
+
+#### Logic Update
+- [x] Semua animasi dilewati kalau pengguna mematikan animasi di HP.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan animasi buka dan sentuh di aplikasi karyawan

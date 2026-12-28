@@ -23,7 +23,7 @@ class _VisitPageState extends State<VisitPage> {
   /// Formulirnya mengembalikan daftar terbaru.
   Future<void> _open(Widget page, ValueChanged<List<Visit>> update) async {
     final visits = await Navigator.of(context)
-        .push(AppRoutes.slide<List<Visit>>(page));
+        .push(AppRoutes.open<List<Visit>>(page));
     if (visits != null) update(visits);
   }
 

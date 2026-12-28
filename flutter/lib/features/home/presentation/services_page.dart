@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/press_scale.dart';
 import '../../company/presentation/company_page.dart';
 import '../../company/presentation/regulation_page.dart';
 import '../../document/presentation/document_page.dart';
@@ -36,7 +37,7 @@ enum HomeService {
   final Widget page;
 
   void open(BuildContext context) =>
-      Navigator.of(context).push(AppRoutes.slide<void>(page));
+      Navigator.of(context).push(AppRoutes.open<void>(page));
 }
 
 class ServicesPage extends StatelessWidget {
@@ -79,9 +80,11 @@ class ServicesPage extends StatelessWidget {
                 CircleAvatar(
                   radius: 26,
                   backgroundColor: AppColors.deep,
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    color: AppColors.highlight,
+                  child: PressTilt(
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      color: AppColors.highlight,
+                    ),
                   ),
                 ),
               ],

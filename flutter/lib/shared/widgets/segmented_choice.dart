@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'press_scale.dart';
 
 /// Pilihan berjajar dengan penanda putih yang bergeser.
 class SegmentedChoice extends StatelessWidget {
@@ -30,7 +31,7 @@ class SegmentedChoice extends StatelessWidget {
               duration: Duration(
                 milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 320,
               ),
-              curve: Curves.easeOutCubic,
+              curve: Curves.easeOutBack,
               child: FractionallySizedBox(
                 widthFactor: 1 / labels.length,
                 heightFactor: 1,
@@ -49,22 +50,25 @@ class SegmentedChoice extends StatelessWidget {
                     child: Semantics(
                       button: true,
                       selected: index == selected,
-                      child: InkWell(
-                        customBorder: const StadiumBorder(),
-                        onTap: () => onChanged(index),
-                        child: Center(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: index == selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: index == selected
-                                  ? AppColors.text
-                                  : AppColors.muted,
+                      child: PressScale(
+                        scale: 0.92,
+                        child: InkWell(
+                          customBorder: const StadiumBorder(),
+                          onTap: () => onChanged(index),
+                          child: Center(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: index == selected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: index == selected
+                                    ? AppColors.text
+                                    : AppColors.muted,
+                              ),
                             ),
                           ),
                         ),

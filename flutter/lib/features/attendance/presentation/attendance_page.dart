@@ -7,7 +7,8 @@ import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/popups.dart';
+import '../../../shared/widgets/press_scale.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/person_avatar.dart';
@@ -45,7 +46,7 @@ class _AttendancePageState extends State<AttendancePage> {
   }
 
   Future<void> _push(Widget page) =>
-      Navigator.of(context).push(AppRoutes.slide<void>(page));
+      Navigator.of(context).push(AppRoutes.open<void>(page));
 
   Future<void> _record() async {
     final state = AppStateScope.read(context);
@@ -53,31 +54,16 @@ class _AttendancePageState extends State<AttendancePage> {
         state.checkIn != null &&
         state.now.isBefore(state.schedule.endOf(state.now));
     if (leavingEarly) {
-      final confirmed = await _confirmEarlyLeave(state.schedule.endLabel);
+      final confirmed = await confirm(
+        context,
+        title: 'Absen pulang sekarang?',
+        message: 'Jadwal kerja kamu selesai pukul ${state.schedule.endLabel}.',
+        action: 'Absen pulang',
+        cancel: 'Batal',
+      );
       if (!confirmed) return;
     }
     if (mounted) await _push(const LocationCheckPage());
-  }
-
-  Future<bool> _confirmEarlyLeave(String endLabel) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Absen pulang sekarang?'),
-        content: Text('Jadwal kerja kamu selesai pukul $endLabel.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Absen pulang'),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
   }
 
   String _greeting(AppState state) {
@@ -104,9 +90,13 @@ class _AttendancePageState extends State<AttendancePage> {
         button: true,
         label: 'Buka profil',
         child: PressScale(
+          radius: 17,
           child: GestureDetector(
             onTap: widget.onOpenProfile,
-            child: PersonAvatar(name: state.employee.name, size: 50),
+            child: PersonAvatar(
+              name: state.employee.name,
+              size: 50,
+            ),
           ),
         ),
       ),
@@ -146,9 +136,12 @@ class _AttendancePageState extends State<AttendancePage> {
                 const Expanded(
                   child: Text('Minggu ini', style: AppText.section),
                 ),
-                TextButton(
-                  onPressed: () => _push(const AttendanceHistoryPage()),
-                  child: const Text('Riwayat'),
+                PressScale(
+                  radius: 20,
+                  child: TextButton(
+                    onPressed: () => _push(const AttendanceHistoryPage()),
+                    child: const Text('Riwayat'),
+                  ),
                 ),
               ],
             ),
@@ -186,6 +179,8 @@ class _Shortcut extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: PressScale(
+      scale: 0.9,
+      radius: 22,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -199,7 +194,9 @@ class _Shortcut extends StatelessWidget {
                 color: color ?? AppColors.surface,
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: Icon(icon, size: 27, color: AppColors.deep),
+              child: PressTilt(
+                child: Icon(icon, size: 27, color: AppColors.deep),
+              ),
             ),
             Text(
               label,

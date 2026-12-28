@@ -9,11 +9,13 @@ import '../../../services/api_client.dart';
 import '../../../services/employee_services.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/entrance.dart';
 import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/loaded_page.dart';
 import '../../../shared/widgets/message.dart';
 import '../../../shared/widgets/open_link.dart';
 import '../../../shared/widgets/pick_file.dart';
+import '../../../shared/widgets/popups.dart';
 import '../domain/employee_document.dart';
 import 'document_form_page.dart';
 
@@ -59,19 +61,17 @@ class _DocumentPageState extends State<DocumentPage> {
   }
 
   Future<void> _addOther(_Update update) async {
-    final documents = await Navigator.of(
-      context,
-    ).push(AppRoutes.slide<List<EmployeeDocument>>(const DocumentFormPage()));
+    final documents = await Navigator.of(context)
+        .push(AppRoutes.open<List<EmployeeDocument>>(const DocumentFormPage()));
     if (documents == null || !mounted) return;
     update(documents);
     showMessage(context, 'Dokumen tersimpan.');
   }
 
   Future<void> _showActions(EmployeeDocument document, _Update update) async {
-    final action = await showModalBottomSheet<_Action>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => _ActionSheet(document),
+    final action = await showChoices<_Action>(
+      context,
+      (_) => _ActionSheet(document),
     );
     if (!mounted) return;
     switch (action) {
@@ -86,26 +86,14 @@ class _DocumentPageState extends State<DocumentPage> {
   }
 
   Future<void> _delete(EmployeeDocument document, _Update update) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Hapus ${document.name}?'),
-        content: const Text(
-          'Filenya hilang dan HR tidak bisa membukanya lagi.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tidak jadi'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ya, hapus'),
-          ),
-        ],
-      ),
+    final confirmed = await confirm(
+      context,
+      title: 'Hapus ${document.name}?',
+      message: 'Filenya hilang dan HR tidak bisa membukanya lagi.',
+      action: 'Ya, hapus',
+      isDanger: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await _run(
       document.type,
       (services) => services.deleteDocument(document.id),
@@ -230,25 +218,24 @@ class _ActionSheet extends StatelessWidget {
   final EmployeeDocument document;
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (action, icon, label) in [
-            (_Action.open, Icons.open_in_new_rounded, 'Buka'),
-            if (document.type != DocumentType.other)
-              (_Action.replace, Icons.sync_rounded, 'Ganti file'),
-            (_Action.delete, Icons.delete_rounded, 'Hapus'),
-          ])
-            ListTile(
-              leading: Icon(icon),
-              title: Text(label),
-              onTap: () => Navigator.pop(context, action),
-            ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => Column(
+    spacing: 10,
+    children: [
+      for (final (index, (action, icon, tone, label)) in [
+        (_Action.open, Icons.open_in_new_rounded, Tone.success, 'Buka'),
+        if (document.type != DocumentType.other)
+          (_Action.replace, Icons.sync_rounded, Tone.info, 'Ganti file'),
+        (_Action.delete, Icons.delete_rounded, Tone.danger, 'Hapus'),
+      ].indexed)
+        Entrance(
+          index: index + 1,
+          child: AppTile(
+            icon: icon,
+            tone: tone,
+            title: label,
+            onTap: () => Navigator.pop(context, action),
+          ),
+        ),
+    ],
   );
 }

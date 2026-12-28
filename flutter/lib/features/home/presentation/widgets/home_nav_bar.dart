@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/press_scale.dart';
 
 /// Menu bawah dengan bola yang menyelam lalu muncul di menu baru.
 class HomeNavBar extends StatefulWidget {
@@ -145,11 +146,12 @@ class _HomeNavBarState extends State<HomeNavBar>
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkResponse(
+      child: PressScale(
+        scale: 0.86,
+        hasSparks: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => widget.onChanged(i),
-          radius: 34,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [

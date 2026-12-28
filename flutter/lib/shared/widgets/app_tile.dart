@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_card.dart';
+import 'press_scale.dart';
 
 /// Ikon di atas kotak membulat.
 class IconTile extends StatelessWidget {
@@ -25,7 +26,9 @@ class IconTile extends StatelessWidget {
       color: tone.background,
       borderRadius: BorderRadius.circular(size * 0.34),
     ),
-    child: Icon(icon, size: size * 0.52, color: tone.foreground),
+    child: PressTilt(
+      child: Icon(icon, size: size * 0.52, color: tone.foreground),
+    ),
   );
 }
 
@@ -102,7 +105,18 @@ class AppTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       child: row,
     );
-    return onTap == null ? content : InkWell(onTap: onTap, child: content);
+    return onTap == null
+        ? content
+        : PressScale(
+            scale: 0.97,
+            radius: 20,
+            color: AppColors.surface,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: onTap,
+              child: content,
+            ),
+          );
   }
 }
 

@@ -13,8 +13,8 @@ class Entrance extends StatefulWidget {
 
 class _EntranceState extends State<Entrance>
     with SingleTickerProviderStateMixin {
-  static const _length = 480;
-  static const _step = 65;
+  static const _length = 380;
+  static const _step = 40;
   static const _maxIndex = 8;
 
   late final int _delay = widget.index.clamp(0, _maxIndex) * _step;
@@ -59,7 +59,7 @@ class _EntranceState extends State<Entrance>
     child: AnimatedBuilder(
       animation: _offset,
       builder: (_, child) => Transform.translate(
-        offset: Offset(0, 32 * (1 - _offset.value)),
+        offset: Offset(0, 24 * (1 - _offset.value)),
         child: child,
       ),
       child: widget.child,

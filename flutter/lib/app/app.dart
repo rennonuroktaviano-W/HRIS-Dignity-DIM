@@ -24,7 +24,7 @@ class _HrisAppState extends State<HrisApp> {
     ..onSessionEnded = _openLogin;
 
   void _openLogin() => _navigatorKey.currentState?.pushAndRemoveUntil(
-    AppRoutes.slide<void>(
+    AppRoutes.open<void>(
       const LoginPage(notice: 'Sesi berakhir. Silakan masuk lagi.'),
     ),
     (_) => false,

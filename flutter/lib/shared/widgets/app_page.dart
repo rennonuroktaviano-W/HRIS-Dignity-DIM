@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'brand_pattern.dart';
 import 'entrance.dart';
+import 'press_scale.dart';
 
 /// Kerangka halaman. Isinya muncul berurutan dan bisa digulir.
 class AppPage extends StatelessWidget {
@@ -120,16 +121,21 @@ class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key});
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: 'Kembali',
-    onPressed: () => Navigator.of(context).maybePop(),
-    style: IconButton.styleFrom(
-      backgroundColor: AppColors.surface,
-      foregroundColor: AppColors.text,
-      minimumSize: const Size.square(46),
-      shape: const CircleBorder(),
+  Widget build(BuildContext context) => PressScale(
+    scale: 0.86,
+    child: IconButton(
+      tooltip: 'Kembali',
+      onPressed: () => Navigator.of(context).maybePop(),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.text,
+        minimumSize: const Size.square(46),
+        shape: const CircleBorder(),
+      ),
+      icon: const PressTilt(
+        child: Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+      ),
     ),
-    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
   );
 }
 

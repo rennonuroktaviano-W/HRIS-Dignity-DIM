@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import 'app_card.dart';
+import 'press_scale.dart';
 
 /// Pilihan satu dari beberapa, tampil semuanya sekaligus.
 class OptionChips<T> extends StatelessWidget {
@@ -31,6 +32,7 @@ class OptionChips<T> extends StatelessWidget {
             color: option == selected ? AppColors.deep : null,
             radius: 24,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            hasSparks: true,
             onTap: () => onChanged(option),
             child: Text(
               labelOf(option),
@@ -99,14 +101,17 @@ class OptionTiles<T> extends StatelessWidget {
         color: isSelected ? AppColors.deep : null,
         radius: 24,
         padding: const EdgeInsets.all(14),
+        hasSparks: true,
         onTap: () => onChanged(option),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              iconOf(option),
-              size: 26,
-              color: isSelected ? AppColors.highlight : AppColors.primary,
+            PressTilt(
+              child: Icon(
+                iconOf(option),
+                size: 26,
+                color: isSelected ? AppColors.highlight : AppColors.primary,
+              ),
             ),
             const SizedBox(height: 18),
             Text(

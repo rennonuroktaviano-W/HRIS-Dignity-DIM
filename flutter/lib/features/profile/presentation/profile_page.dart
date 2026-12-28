@@ -25,7 +25,7 @@ class _ProfilePageState extends State<ProfilePage> {
   double _turns = 0;
 
   Future<void> _push(Widget page) =>
-      Navigator.of(context).push(AppRoutes.slide<void>(page));
+      Navigator.of(context).push(AppRoutes.open<void>(page));
 
   @override
   Widget build(BuildContext context) {

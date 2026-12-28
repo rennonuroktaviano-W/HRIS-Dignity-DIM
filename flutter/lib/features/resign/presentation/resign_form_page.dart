@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/date_field.dart';
 import '../../../shared/widgets/message.dart';
+import '../../../shared/widgets/popups.dart';
 import '../../../shared/widgets/sent_page.dart';
 
 class ResignFormPage extends StatefulWidget {
@@ -35,8 +36,8 @@ class _ResignFormPageState extends State<ResignFormPage> {
 
   Future<void> _pickDate() async {
     final today = dateOnly(AppStateScope.read(context).now);
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
       firstDate: today,
       lastDate: DateTime(today.year, today.month, today.day + 365),
       initialDate: _lastDay ?? today,
@@ -48,29 +49,15 @@ class _ResignFormPageState extends State<ResignFormPage> {
     });
   }
 
-  Future<bool> _confirm(DateTime lastDay) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Kirim pengajuan resign?'),
-        content: Text(
-          'Hari kerja terakhirmu ${formatDate(lastDay)}. '
-          'Kamu masih bisa membatalkannya sebelum diputuskan HR.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Belum'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ya, kirim'),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
-  }
+  Future<bool> _confirm(DateTime lastDay) => confirm(
+    context,
+    title: 'Kirim pengajuan resign?',
+    message:
+        'Hari kerja terakhirmu ${formatDate(lastDay)}. '
+        'Kamu masih bisa membatalkannya sebelum diputuskan HR.',
+    action: 'Ya, kirim',
+    cancel: 'Belum',
+  );
 
   Future<void> _submit() async {
     if (_sending) return;

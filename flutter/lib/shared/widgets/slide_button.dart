@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'press_scale.dart';
 
 /// Tombol yang digeser sampai ujung supaya tidak tersentuh tanpa sengaja.
 ///
@@ -63,7 +64,9 @@ class _SlideButtonState extends State<SlideButton>
     _busy = true;
     try {
       await _slide.animateTo(1, curve: Curves.easeOut);
-      if (mounted) await widget.onConfirmed();
+      if (!mounted) return;
+      TapOrigin.mark(context, radius: _height / 2, color: AppColors.deepLight);
+      await widget.onConfirmed();
     } finally {
       _busy = false;
       if (mounted) await _slide.animateBack(0, curve: Curves.easeOutCubic);

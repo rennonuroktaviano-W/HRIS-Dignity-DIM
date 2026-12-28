@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
-import 'app_button.dart';
+import 'press_scale.dart';
 
 /// Kotak tanggal yang membuka kalender saat diketuk.
 class DateField extends StatelessWidget {
@@ -22,6 +22,7 @@ class DateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PressScale(
+    radius: 20,
     child: Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(

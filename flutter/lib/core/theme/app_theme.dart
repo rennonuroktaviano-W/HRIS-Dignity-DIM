@@ -33,6 +33,12 @@ abstract final class AppTheme {
         color: AppColors.muted,
       ),
     ),
+    textButtonTheme: const TextButtonThemeData(
+      style: ButtonStyle(foregroundBuilder: _shrinkOnPress),
+    ),
+    iconButtonTheme: const IconButtonThemeData(
+      style: ButtonStyle(foregroundBuilder: _shrinkOnPress),
+    ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.text,
       contentTextStyle: const TextStyle(
@@ -45,6 +51,21 @@ abstract final class AppTheme {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),
   );
+
+  /// Tombol kecil di seluruh aplikasi ikut memantul saat ditekan.
+  static Widget _shrinkOnPress(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) {
+    final isPressed = states.contains(WidgetState.pressed);
+    return AnimatedScale(
+      scale: isPressed && !MediaQuery.disableAnimationsOf(context) ? 0.86 : 1,
+      duration: Duration(milliseconds: isPressed ? 90 : 420),
+      curve: isPressed ? Curves.easeOut : Curves.easeOutBack,
+      child: child,
+    );
+  }
 }
 
 abstract final class AppText {

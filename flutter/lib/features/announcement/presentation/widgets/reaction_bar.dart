@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/press_scale.dart';
 import '../../domain/announcement.dart';
 import 'heart_burst.dart';
 

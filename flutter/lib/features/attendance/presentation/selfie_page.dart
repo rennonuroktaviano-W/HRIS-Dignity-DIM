@@ -9,7 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/device_problem.dart';
 import '../../../services/selfie_camera.dart';
-import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/press_scale.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/attendance_proof.dart';
 import 'selfie_review_page.dart';
@@ -114,7 +114,7 @@ class _SelfiePageState extends State<SelfiePage> with WidgetsBindingObserver {
       );
       _stop();
       await Navigator.of(context).push(
-        AppRoutes.slide<void>(
+        AppRoutes.open<void>(
           SelfieReviewPage(proof: proof, isCheckOut: state.checkIn != null),
         ),
       );
@@ -240,6 +240,9 @@ class _ShutterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PressScale(
+    scale: 0.86,
+    radius: 44,
+    isEnabled: enabled,
     child: Tooltip(
       message: 'Ambil foto',
       child: Semantics(

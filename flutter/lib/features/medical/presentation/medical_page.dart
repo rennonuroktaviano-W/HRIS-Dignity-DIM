@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/loaded_page.dart';
 import '../../../shared/widgets/message.dart';
+import '../../../shared/widgets/popups.dart';
 import '../../leave/domain/leave_request.dart';
 import '../../leave/presentation/leave_labels.dart';
 import '../domain/medical_claim.dart';
@@ -24,7 +25,7 @@ class MedicalPage extends StatefulWidget {
 class _MedicalPageState extends State<MedicalPage> {
   Future<void> _create(ValueChanged<List<MedicalClaim>> update) async {
     final claims = await Navigator.of(context)
-        .push(AppRoutes.slide<List<MedicalClaim>>(const MedicalFormPage()));
+        .push(AppRoutes.open<List<MedicalClaim>>(const MedicalFormPage()));
     if (claims == null || !mounted) return;
     update(claims);
     showMessage(context, 'Klaim terkirim. HR akan memeriksanya.');
@@ -34,24 +35,13 @@ class _MedicalPageState extends State<MedicalPage> {
     MedicalClaim claim,
     ValueChanged<List<MedicalClaim>> update,
   ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Batalkan klaim ini?'),
-        content: Text('${claim.type.label}, ${formatRupiah(claim.amount)}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tidak jadi'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ya, batalkan'),
-          ),
-        ],
-      ),
+    final confirmed = await confirm(
+      context,
+      title: 'Batalkan klaim ini?',
+      message: '${claim.type.label}, ${formatRupiah(claim.amount)}',
+      action: 'Ya, batalkan',
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     try {
       update(
         await AppStateScope.read(context)

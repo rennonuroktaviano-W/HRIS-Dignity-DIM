@@ -1,35 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-
-/// Mengecil sedikit saat ditekan.
-class PressScale extends StatefulWidget {
-  const PressScale({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  State<PressScale> createState() => _PressScaleState();
-}
-
-class _PressScaleState extends State<PressScale> {
-  bool _pressed = false;
-
-  void _set(bool value) => setState(() => _pressed = value);
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) => _set(true),
-    onPointerUp: (_) => _set(false),
-    onPointerCancel: (_) => _set(false),
-    child: AnimatedScale(
-      scale: _pressed && !MediaQuery.disableAnimationsOf(context) ? 0.95 : 1,
-      duration: Duration(milliseconds: _pressed ? 90 : 320),
-      curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
-      child: widget.child,
-    ),
-  );
-}
+import 'press_scale.dart';
 
 enum ButtonTone {
   primary,
@@ -71,6 +43,10 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PressScale(
+    radius: 28,
+    color: tone.background,
+    hasSparks: true,
+    isEnabled: !isBusy,
     child: FilledButton(
       onPressed: isBusy ? null : onPressed,
       style: FilledButton.styleFrom(
@@ -86,23 +62,42 @@ class AppButton extends StatelessWidget {
         ),
         shape: const StadiumBorder(),
       ),
-      child: isBusy
-          ? SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 3,
-                color: tone.foreground,
-                semanticsLabel: 'Sedang diproses',
-              ),
-            )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                if (icon case final icon?) Icon(icon, size: 21),
-                Flexible(child: Text(label, textAlign: TextAlign.center)),
-              ],
+      child: AnimatedSwitcher(
+        duration: Duration(
+          milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 280,
+        ),
+        switchInCurve: Curves.easeOutBack,
+        switchOutCurve: Curves.easeIn,
+        transitionBuilder: (child, animation) => ScaleTransition(
+          scale: animation,
+          child: FadeTransition(
+            // Pantulan membuat nilainya sempat lewat dari 1.
+            opacity: animation.drive(
+              Animatable.fromCallback((value) => value.clamp(0, 1)),
             ),
+            child: child,
+          ),
+        ),
+        child: isBusy ? _spinner() : _label(),
+      ),
     ),
+  );
+
+  Widget _spinner() => SizedBox.square(
+    dimension: 24,
+    child: CircularProgressIndicator(
+      strokeWidth: 3,
+      color: tone.foreground,
+      semanticsLabel: 'Sedang diproses',
+    ),
+  );
+
+  Widget _label() => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: 8,
+    children: [
+      if (icon case final icon?) PressTilt(child: Icon(icon, size: 21)),
+      Flexible(child: Text(label, textAlign: TextAlign.center)),
+    ],
   );
 }

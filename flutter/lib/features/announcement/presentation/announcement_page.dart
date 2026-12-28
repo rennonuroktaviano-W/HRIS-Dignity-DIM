@@ -23,7 +23,7 @@ class _AnnouncementPageState extends State<AnnouncementPage> {
   bool _onlyUnread = false;
 
   void _open(Announcement announcement) => Navigator.of(context).push(
-    AppRoutes.slide<void>(AnnouncementDetailPage(announcement: announcement)),
+    AppRoutes.open<void>(AnnouncementDetailPage(announcement: announcement)),
   );
 
   @override

@@ -66,7 +66,7 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
   }
 
   void _open(Widget page) =>
-      Navigator.of(context).push(AppRoutes.slide<void>(page));
+      Navigator.of(context).push(AppRoutes.open<void>(page));
 
   @override
   Widget build(BuildContext context) {

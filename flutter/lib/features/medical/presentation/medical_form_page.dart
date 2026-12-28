@@ -11,6 +11,7 @@ import '../../../shared/widgets/date_field.dart';
 import '../../../shared/widgets/form_submit.dart';
 import '../../../shared/widgets/option_chips.dart';
 import '../../../shared/widgets/photo_field.dart';
+import '../../../shared/widgets/popups.dart';
 import '../domain/medical_claim.dart';
 
 class MedicalFormPage extends StatefulWidget {
@@ -45,8 +46,8 @@ class _MedicalFormPageState extends State<MedicalFormPage> with FormSubmit {
 
   Future<void> _pickDate() async {
     final today = dateOnly(AppStateScope.read(context).now);
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
       firstDate: DateTime(today.year, today.month, today.day - 365),
       lastDate: today,
       initialDate: _treatedOn ?? today,

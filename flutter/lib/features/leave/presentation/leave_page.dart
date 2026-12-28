@@ -43,7 +43,7 @@ class LeavePage extends StatelessWidget {
           tone: ButtonTone.highlight,
           onPressed: () =>
               Navigator.of(context)
-                  .push(AppRoutes.slide<void>(const LeaveFormPage())),
+                  .push(AppRoutes.open<void>(const LeaveFormPage())),
         ),
         Row(
           spacing: 10,

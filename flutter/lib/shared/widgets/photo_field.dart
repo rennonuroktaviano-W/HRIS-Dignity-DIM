@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
-import 'app_button.dart';
+import 'entrance.dart';
 import 'pick_file.dart';
+import 'press_scale.dart';
 
 /// Memilih satu foto dari kamera atau galeri.
 class PhotoField extends StatefulWidget {
@@ -36,15 +37,18 @@ class _PhotoFieldState extends State<PhotoField> {
     spacing: 8,
     children: [
       if (widget.photo case final photo?)
-        ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Image.memory(
-            photo,
-            width: 60,
-            height: 60,
-            cacheWidth: 180,
-            fit: BoxFit.cover,
-            semanticLabel: 'Foto lampiran',
+        Entrance(
+          key: ValueKey(photo),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Image.memory(
+              photo,
+              width: 60,
+              height: 60,
+              cacheWidth: 180,
+              fit: BoxFit.cover,
+              semanticLabel: 'Foto lampiran',
+            ),
           ),
         ),
       Expanded(child: _picker()),
@@ -58,6 +62,7 @@ class _PhotoFieldState extends State<PhotoField> {
   );
 
   Widget _picker() => PressScale(
+    hasSparks: true,
     child: OutlinedButton.icon(
       onPressed: _pickPhoto,
       style: OutlinedButton.styleFrom(
@@ -72,7 +77,7 @@ class _PhotoFieldState extends State<PhotoField> {
           fontWeight: FontWeight.w700,
         ),
       ),
-      icon: const Icon(Icons.add_a_photo_rounded, size: 22),
+      icon: const PressTilt(child: Icon(Icons.add_a_photo_rounded, size: 22)),
       label: Text(widget.photo == null ? widget.label : 'Ganti foto'),
     ),
   );

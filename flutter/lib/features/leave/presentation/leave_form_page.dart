@@ -13,6 +13,7 @@ import '../../../shared/widgets/date_field.dart';
 import '../../../shared/widgets/message.dart';
 import '../../../shared/widgets/option_chips.dart';
 import '../../../shared/widgets/photo_field.dart';
+import '../../../shared/widgets/popups.dart';
 import '../domain/leave_request.dart';
 import 'leave_labels.dart';
 import 'leave_sent_page.dart';
@@ -52,8 +53,8 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
     final first = isStart ? earliest : _start ?? earliest;
     final current = isStart ? _start : _end;
     final initial = current ?? (first.isAfter(today) ? first : today);
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
       firstDate: first,
       lastDate: DateTime(today.year + 1, 12, 31),
       initialDate: initial.isBefore(first) ? first : initial,
