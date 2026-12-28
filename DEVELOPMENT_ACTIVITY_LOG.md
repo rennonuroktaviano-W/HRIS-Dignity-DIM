@@ -114,3 +114,38 @@
 **Commit terkait:**
 - Menambahkan logo dan ikon aplikasi Dignity HRIS
 - Membuat halaman aplikasi karyawan dengan animasi
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Absen dengan lokasi dan selfie pada aplikasi karyawan Flutter
+
+**Ringkasan:** Menambahkan pengecekan lokasi dan selfie pada absen masuk dan pulang, serta absen luar kantor untuk karyawan yang diizinkan HR. Data masih contoh karena backend belum tersedia.
+
+#### Fixed
+- [x] Memperbaiki build APK yang gagal karena cache Kotlin di drive berbeda.
+
+#### Add
+- [x] Menambahkan halaman cek lokasi, ambil selfie, dan periksa selfie.
+- [x] Menambahkan halaman absen luar kantor untuk kerja lapangan dan kerja dari rumah.
+- [x] Menambahkan halaman kendala izin lokasi dan kamera.
+- [x] Menambahkan pengujian alur absen kantor, luar kantor, izin ditolak, dan waktu habis.
+
+#### UI Update
+- [x] Menambahkan animasi radar lokasi, bingkai kamera, dan tumpukan foto.
+- [x] Menampilkan keterangan absen luar kantor pada riwayat absen.
+
+#### Logic Update
+- [x] Membatasi absen kantor sampai 100 meter dari titik kantor.
+- [x] Membatasi absen luar kantor hanya untuk karyawan yang diizinkan HR.
+- [x] Membatasi hasil cek lokasi selama 10 menit.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menambahkan paket `geolocator` dan `camera` untuk Android dan web.
+
+**Commit terkait:**
+- Menambahkan absen dengan lokasi dan selfie
