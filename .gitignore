@@ -1,6 +1,7 @@
 # Aturan kerja lokal, tidak boleh masuk GitHub
 /Aturan AGENT/
 /CLAUDE.md
+/.claude/
 Aturan Github.txt
 Prompt Explore AI*
 development_activity_checklist.*

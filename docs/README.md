@@ -1,8 +1,9 @@
 # Panduan Pengembangan
 
-1. Kerjakan kode web di `web/` dan kode mobile di `flutter/`.
-2. Letakkan komunikasi API di folder `services` masing-masing aplikasi.
-3. Jangan menyimpan kredensial di repository.
-4. Jalankan pemeriksaan di README aplikasi sebelum commit.
-5. Tulis pesan commit dalam bahasa Indonesia tanpa prefix seperti `feat:`.
-6. Catat pekerjaan yang selesai di `DEVELOPMENT_ACTIVITY_LOG.md`.
+1. Kerjakan fitur admin dan HR di `web/`, dan fitur karyawan di `flutter/`.
+2. Pastikan fitur karyawan berjalan di Android dan browser iPhone. Hindari `dart:io` dan paket yang tidak mendukung web.
+3. Letakkan komunikasi API di folder `services` masing-masing aplikasi.
+4. Jangan menyimpan kredensial di repository.
+5. Jalankan pemeriksaan di README aplikasi sebelum commit.
+6. Tulis pesan commit dalam bahasa Indonesia tanpa prefix seperti `feat:`.
+7. Catat pekerjaan yang selesai di `DEVELOPMENT_ACTIVITY_LOG.md`.
