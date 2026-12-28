@@ -21,8 +21,10 @@ flutter run -d chrome
 Untuk menghubungkan API:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://alamat-api
+flutter run --dart-define=API_BASE_URL=https://alamat-api/api/v1
 ```
+
+API ada di folder `../web`. Untuk komputer sendiri, alamatnya `http://localhost:3000/api/v1`.
 
 Nilai `--dart-define` ikut tersimpan di aplikasi. Jangan isi dengan rahasia.
 
@@ -33,7 +35,6 @@ Selama `API_BASE_URL` kosong, aplikasi memakai data contoh:
 - Login menerima kode perusahaan, nama, dan password apa saja.
 - Password `salah` menampilkan keadaan login gagal.
 - Absen dan pengajuan cuti hilang saat aplikasi ditutup.
-
 - Titik kantor memakai lokasi pertama saat absen, jadi hasilnya selalu di area kantor.
 
 Kode perusahaan khusus untuk mencoba absen luar kantor:
@@ -43,7 +44,11 @@ Kode perusahaan khusus untuk mencoba absen luar kantor:
 | `LUAR` | Di luar area, diizinkan HR |
 | `TOLAK` | Di luar area, belum diizinkan HR |
 
-Kalau `API_BASE_URL` diisi, login ditolak sampai API login disambungkan di `lib/features/auth/data/auth_service.dart`.
+## Mode server
+
+Kalau `API_BASE_URL` diisi, semua data berasal dari API. Token login disimpan di penyimpanan aman perangkat, jadi karyawan tidak perlu login setiap membuka aplikasi. Data dimuat ulang saat pindah tab, saat aplikasi dibuka lagi, dan saat halaman ditarik ke bawah.
+
+Jam di aplikasi mengikuti jam server, bukan jam HP.
 
 ## Absen dengan lokasi dan selfie
 
@@ -51,9 +56,9 @@ Kalau `API_BASE_URL` diisi, login ditolak sampai API login disambungkan di `lib/
 2. Karyawan yang diizinkan HR bisa absen dari luar untuk kerja lapangan atau WFH.
 3. Selfie diambil dengan kamera depan, lalu diperiksa sebelum dikirim.
 
-Hasil cek lokasi berlaku 10 menit. Jam absen memakai waktu selfie diambil. Foto dan lokasi belum dikirim ke mana pun karena server belum ada.
+Hasil cek lokasi berlaku 10 menit. Jam absen memakai waktu selfie diambil.
 
-Lokasi palsu hanya terdeteksi di Android. Server tetap perlu memeriksa jarak, waktu, dan izin absen luar.
+Lokasi palsu hanya terdeteksi di Android. Server memeriksa ulang jarak, umur selfie, dan izin absen luar.
 
 Versi web hanya bisa memakai kamera dan lokasi di alamat HTTPS atau `localhost`.
 
@@ -65,7 +70,7 @@ Versi web hanya bisa memakai kamera dan lokasi di alamat HTTPS atau `localhost`.
 | `core` | Konfigurasi, tema, dan format tanggal |
 | `features` | Login, beranda, absen, pengumuman, cuti, dan profil |
 | `shared` | Model dan widget bersama, termasuk kartu karyawan dan animasi |
-| `services` | API, lokasi, dan kamera |
+| `services` | API, data contoh, token, lokasi, dan kamera |
 
 State memakai `ChangeNotifier` bawaan Flutter. Animasi mati saat pengguna mengaktifkan pengurangan gerakan di perangkatnya.
 

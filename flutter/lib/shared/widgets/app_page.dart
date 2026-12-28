@@ -13,6 +13,7 @@ class AppPage extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.bottom,
+    this.onRefresh,
     this.showBack = false,
     this.spacing = 18,
     super.key,
@@ -25,6 +26,9 @@ class AppPage extends StatelessWidget {
 
   /// Tombol yang selalu terlihat di bawah halaman.
   final Widget? bottom;
+
+  /// Dijalankan saat halaman ditarik ke bawah.
+  final RefreshCallback? onRefresh;
   final bool showBack;
   final double spacing;
 
@@ -32,28 +36,37 @@ class AppPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
     final items = [_header(context), ...children];
+    final content = SingleChildScrollView(
+      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        padding.top + 24,
+        24,
+        24 + (bottom == null ? padding.bottom : 0),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing,
+        children: [
+          for (final (index, item) in items.indexed)
+            Entrance(index: index, child: item),
+        ],
+      ),
+    );
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  padding.top + 24,
-                  24,
-                  24 + (bottom == null ? padding.bottom : 0),
+              child: switch (onRefresh) {
+                final onRefresh? => RefreshIndicator(
+                  edgeOffset: padding.top,
+                  onRefresh: onRefresh,
+                  child: content,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: spacing,
-                  children: [
-                    for (final (index, item) in items.indexed)
-                      Entrance(index: index, child: item),
-                  ],
-                ),
-              ),
+                null => content,
+              },
             ),
             if (bottom case final bottom?)
               Padding(

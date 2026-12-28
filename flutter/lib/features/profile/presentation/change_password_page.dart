@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/app_state.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/message.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -20,6 +23,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   final _next = TextEditingController();
   final _repeat = TextEditingController();
 
+  bool _saving = false;
+  String? _currentError;
+
   @override
   void dispose() {
     _current.dispose();
@@ -28,15 +34,26 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    // Sambungkan ke API setelah server tersedia.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Password belum diubah karena server belum terhubung.'),
-      ),
-    );
+    setState(() => _saving = true);
+    try {
+      await AppStateScope.read(context)
+          .changePassword(current: _current.text, next: _next.text);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      final isWrongPassword = error.code == 'wrong_password';
+      setState(() {
+        _saving = false;
+        _currentError = isWrongPassword ? error.message : null;
+      });
+      if (!isWrongPassword) showApiError(context, error);
+      return;
+    }
+    if (!mounted) return;
+    showMessage(context, 'Password sudah diubah.');
+    Navigator.of(context).pop();
   }
 
   @override
@@ -47,11 +64,17 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       title: 'Ubah password',
       showBack: true,
       spacing: 12,
-      bottom: AppButton(label: 'Simpan password', onPressed: _submit),
+      bottom: AppButton(
+        label: 'Simpan password',
+        isBusy: _saving,
+        onPressed: _submit,
+      ),
       children: [
         PasswordField(
           label: 'Password sekarang',
           controller: _current,
+          errorText: _currentError,
+          onChanged: (_) => setState(() => _currentError = null),
           fill: Colors.white,
           validator: (value) => value!.isEmpty ? 'Isi password sekarang' : null,
         ),

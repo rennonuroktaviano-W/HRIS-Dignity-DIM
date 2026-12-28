@@ -5,11 +5,13 @@ import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../services/api_client.dart';
 import '../../../services/device_problem.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/entrance.dart';
 import '../../../shared/widgets/info_row.dart';
+import '../../../shared/widgets/message.dart';
 import '../domain/attendance_proof.dart';
 import 'outside_form_page.dart';
 import 'selfie_page.dart';
@@ -41,6 +43,13 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
       check = await AppStateScope.read(context).checkLocation();
     } on DeviceException catch (error) {
       problem = error.problem;
+    } on ApiException catch (error) {
+      if (!mounted || error.isSessionEnded) return;
+      showApiError(context, error);
+      if (ModalRoute.of(context)?.isCurrent ?? false) {
+        Navigator.of(context).pop();
+      }
+      return;
     }
     if (!mounted) return;
     setState(() {
@@ -101,7 +110,7 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
 
   Widget _result(LocationCheck check) {
     final canWorkOutside = AppStateScope.of(context).employee.canWorkOutside;
-    final radius = check.office.radius.round();
+    final radius = check.radius.round();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -120,7 +129,7 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
         const SizedBox(height: 18),
         InfoRow(
           icon: Icons.apartment_rounded,
-          title: check.office.name,
+          title: check.officeName,
           subtitle: '${_distance(check.distance)} dari titik kantor',
         ),
         const Spacer(),

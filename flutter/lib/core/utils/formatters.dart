@@ -45,15 +45,20 @@ bool isSameDay(DateTime a, DateTime b) =>
 
 DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// Jumlah hari Senin sampai Jumat, termasuk tanggal awal dan akhir.
-int countWorkdays(DateTime start, DateTime end) {
+/// Jumlah hari Senin sampai Jumat selain hari libur, termasuk tanggal awal
+/// dan akhir.
+int countWorkdays(
+  DateTime start,
+  DateTime end, {
+  Set<DateTime> holidays = const {},
+}) {
   var total = 0;
   for (
     var day = dateOnly(start);
     !day.isAfter(end);
     day = DateTime(day.year, day.month, day.day + 1)
   ) {
-    if (day.weekday <= DateTime.friday) total++;
+    if (day.weekday <= DateTime.friday && !holidays.contains(day)) total++;
   }
   return total;
 }

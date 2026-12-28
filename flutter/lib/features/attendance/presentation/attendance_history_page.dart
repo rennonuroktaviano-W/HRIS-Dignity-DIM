@@ -7,6 +7,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/count_up.dart';
+import '../../../shared/widgets/refresh.dart';
 import '../domain/attendance.dart';
 
 class AttendanceHistoryPage extends StatelessWidget {
@@ -21,6 +22,7 @@ class AttendanceHistoryPage extends StatelessWidget {
     return AppPage(
       title: 'Riwayat absen',
       showBack: true,
+      onRefresh: () => refreshPage(context),
       spacing: 10,
       children: [
         Padding(
@@ -84,7 +86,7 @@ class AttendanceHistoryPage extends StatelessWidget {
     final outside = record.outside;
     return outside == null
         ? hours
-        : '$hours\n${outside.type.label}, menunggu pemeriksaan HR';
+        : '$hours\n${outside.type.label}, ${outside.review.label}';
   }
 }
 

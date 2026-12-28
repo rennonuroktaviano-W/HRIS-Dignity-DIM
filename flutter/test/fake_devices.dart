@@ -18,11 +18,9 @@ final Uint8List _photo = base64Decode(
 AttendanceProof proofAt(DateTime time) => AttendanceProof(
   location: LocationCheck(
     fix: _fix,
-    office: const OfficeLocation(
-      name: 'Kantor',
-      latitude: -6.2,
-      longitude: 106.8,
-    ),
+    officeName: 'Kantor',
+    distance: 0,
+    radius: 100,
     checkedAt: time,
   ),
   photo: _photo,

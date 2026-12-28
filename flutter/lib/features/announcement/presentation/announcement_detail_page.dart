@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/entrance.dart';
@@ -14,6 +16,16 @@ class AnnouncementDetailPage extends StatelessWidget {
   const AnnouncementDetailPage({required this.announcement, super.key});
 
   final Announcement announcement;
+
+  Future<void> _markRead(BuildContext context) async {
+    final state = AppStateScope.read(context);
+    Navigator.of(context).pop();
+    try {
+      await state.markRead(announcement);
+    } on ApiException {
+      // Tanda "Baru" tetap ada, jadi bisa dicoba lagi.
+    }
+  }
 
   @override
   Widget build(BuildContext context) => SheetPage(
@@ -85,7 +97,7 @@ class AnnouncementDetailPage extends StatelessWidget {
         const SizedBox(height: 12),
         AppButton(
           label: 'Sudah saya baca',
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => _markRead(context),
         ),
       ],
     ),

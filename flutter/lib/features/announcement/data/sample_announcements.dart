@@ -1,8 +1,9 @@
 import '../domain/announcement.dart';
 
-/// Data contoh sampai API pengumuman tersedia.
+/// Pengumuman untuk mode tanpa server.
 final sampleAnnouncements = [
   Announcement(
+    id: 1,
     title: 'Libur Tahun Baru',
     summary: 'Kantor libur Jumat, 1 Januari 2027. Masuk lagi hari Senin.',
     paragraphs: const [
@@ -15,6 +16,7 @@ final sampleAnnouncements = [
     date: DateTime(2026, 12, 28),
   ),
   Announcement(
+    id: 2,
     title: 'Rapat semua tim',
     summary: 'Rabu, 30 Desember, pukul 09.00 di ruang utama.',
     paragraphs: const [
@@ -26,6 +28,7 @@ final sampleAnnouncements = [
     date: DateTime(2026, 12, 27),
   ),
   Announcement(
+    id: 3,
     title: 'Cek data BPJS',
     summary: 'Pastikan data keluarga kamu benar sebelum 15 Januari.',
     paragraphs: const [
@@ -36,6 +39,7 @@ final sampleAnnouncements = [
     date: DateTime(2026, 12, 26),
   ),
   Announcement(
+    id: 4,
     title: 'Aturan jam lembur',
     summary: 'Lembur perlu disetujui atasan sebelum dikerjakan.',
     paragraphs: const [

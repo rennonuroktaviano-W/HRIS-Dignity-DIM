@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
@@ -74,7 +76,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 _row('NIK', employee.employeeId),
                 _row('Jabatan', employee.position),
                 _row('Divisi', employee.division),
-                _row('Atasan', employee.manager),
+                _row('Atasan', employee.manager ?? 'Belum diatur'),
                 _row('Bergabung', formatDate(employee.joinedAt)),
               ],
             ),
@@ -96,10 +98,13 @@ class _ProfilePageState extends State<ProfilePage> {
                 color: AppColors.dangerSoft,
                 foreground: AppColors.dangerDark,
                 trailing: const Icon(Icons.logout_rounded),
-                onTap: () => Navigator.of(context).pushAndRemoveUntil(
-                  AppRoutes.reveal<void>(context, const LoginPage()),
-                  (_) => false,
-                ),
+                onTap: () {
+                  unawaited(AppStateScope.read(context).signOut());
+                  Navigator.of(context).pushAndRemoveUntil(
+                    AppRoutes.reveal<void>(context, const LoginPage()),
+                    (_) => false,
+                  );
+                },
               ),
             ),
           ],

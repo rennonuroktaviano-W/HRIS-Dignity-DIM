@@ -1,0 +1,61 @@
+import '../features/announcement/domain/announcement.dart';
+import '../features/attendance/domain/attendance.dart';
+import '../features/attendance/domain/attendance_proof.dart';
+import '../features/leave/domain/leave_request.dart';
+import '../shared/models/employee.dart';
+import 'location_service.dart';
+
+/// Data karyawan dan jadwal kerjanya setelah login.
+class Session {
+  const Session({
+    required this.employee,
+    required this.schedule,
+    required this.now,
+  });
+
+  final Employee employee;
+  final WorkSchedule schedule;
+
+  /// Jam perusahaan menurut server.
+  final DateTime now;
+}
+
+/// Sumber data aplikasi: server asli atau data contoh.
+///
+/// Semua fungsi melempar `ApiException` kalau gagal.
+abstract interface class HrisBackend {
+  /// Melanjutkan login sebelumnya. Kosong kalau perlu login lagi.
+  Future<Session?> restore();
+
+  Future<Session> login({
+    required String companyCode,
+    required String name,
+    required String password,
+  });
+
+  Future<void> logout();
+
+  /// Melupakan login di perangkat ini tanpa menghubungi server.
+  Future<void> forget();
+
+  Future<void> changePassword({required String current, required String next});
+
+  Future<LocationCheck> checkLocation(LocationFix fix, DateTime now);
+
+  /// Riwayat bulan berjalan, dari yang terbaru.
+  Future<List<AttendanceRecord>> attendance();
+
+  Future<List<AttendanceRecord>> recordAttendance(
+    AttendanceProof proof, {
+    required bool isCheckOut,
+    required DateTime now,
+  });
+
+  Future<LeaveOverview> leave();
+
+  Future<LeaveOverview> submitLeave(LeaveDraft draft);
+
+  Future<List<Announcement>> announcements();
+
+  Future<void> markRead(Announcement announcement);
+}

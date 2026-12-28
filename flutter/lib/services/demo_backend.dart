@@ -1,0 +1,219 @@
+import '../core/utils/formatters.dart';
+import '../features/announcement/data/sample_announcements.dart';
+import '../features/announcement/domain/announcement.dart';
+import '../features/attendance/data/demo_office.dart';
+import '../features/attendance/domain/attendance.dart';
+import '../features/attendance/domain/attendance_proof.dart';
+import '../features/leave/domain/leave_request.dart';
+import '../shared/models/employee.dart';
+import 'api_client.dart';
+import 'hris_backend.dart';
+import 'location_service.dart';
+
+/// Data contoh di memori untuk melihat aplikasi tanpa server.
+class DemoBackend implements HrisBackend {
+  DemoBackend({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  /// Password khusus untuk melihat tampilan login gagal.
+  static const wrongPassword = 'salah';
+
+  static const _quota = 12;
+  static const _schedule = WorkSchedule();
+
+  final DateTime Function() _clock;
+
+  String _companyCode = '';
+  OfficeLocation? _office;
+  AttendanceRecord? _today;
+  List<LeaveRequest> _requests = [];
+  final _readIds = <int>{};
+
+  @override
+  Future<Session?> restore() async => null;
+
+  @override
+  Future<Session> login({
+    required String companyCode,
+    required String name,
+    required String password,
+  }) async {
+    if (password == wrongPassword) {
+      throw const ApiException(
+        'Data login tidak cocok',
+        statusCode: 401,
+        code: 'wrong_login',
+      );
+    }
+    _companyCode = companyCode.toUpperCase();
+    _office = null;
+    _today = null;
+    _readIds.clear();
+    _requests = [
+      _approved(LeaveType.permit, DateTime(2026, 12, 21), 1, 'Izin keluarga'),
+      _approved(LeaveType.annual, DateTime(2026, 11, 12), 2, 'Acara keluarga'),
+      _approved(LeaveType.sick, DateTime(2026, 10, 6), 1, 'Demam'),
+    ];
+    return Session(
+      employee: Employee(
+        name: name,
+        companyCode: _companyCode,
+        employeeId: '2403017',
+        position: 'Staf operasional',
+        division: 'Operasional',
+        manager: 'Sari Wulandari',
+        joinedAt: DateTime(2024, 3, 3),
+        canWorkOutside: DemoOffice.allowsOutside(_companyCode),
+      ),
+      schedule: _schedule,
+      now: _clock(),
+    );
+  }
+
+  @override
+  Future<void> logout() async {}
+
+  @override
+  Future<void> forget() async {}
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async =>
+      throw const ApiException('Password tidak bisa diubah di mode contoh.');
+
+  @override
+  Future<LocationCheck> checkLocation(LocationFix fix, DateTime now) async {
+    final office = _office ??= DemoOffice.near(fix, _companyCode);
+    return LocationCheck(
+      fix: fix,
+      officeName: office.name,
+      distance: office.distanceTo(fix),
+      radius: office.radius,
+      checkedAt: now,
+    );
+  }
+
+  @override
+  Future<List<AttendanceRecord>> attendance() async {
+    final today = dateOnly(_clock());
+    return [
+      if (_today case final record? when record.date == today) record,
+      for (var day = today.day - 1; day >= 1; day--)
+        if (DateTime(today.year, today.month, day) case final date
+            when date.weekday <= DateTime.friday)
+          _sampleRecord(date),
+    ];
+  }
+
+  @override
+  Future<List<AttendanceRecord>> recordAttendance(
+    AttendanceProof proof, {
+    required bool isCheckOut,
+    required DateTime now,
+  }) {
+    final checkIn = isCheckOut ? _today!.checkIn! : proof.takenAt;
+    _today = AttendanceRecord(
+      date: dateOnly(proof.takenAt),
+      status: _schedule.statusFor(checkIn),
+      checkIn: checkIn,
+      checkOut: isCheckOut ? proof.takenAt : null,
+      outside: proof.outside ?? (isCheckOut ? _today!.outside : null),
+    );
+    return attendance();
+  }
+
+  AttendanceRecord _sampleRecord(DateTime date) {
+    if (date.month == DateTime.december && date.day == 25) {
+      return AttendanceRecord(
+        date: date,
+        status: AttendanceStatus.holiday,
+        note: 'Libur Natal',
+      );
+    }
+    if (date.day == 21) {
+      return AttendanceRecord(
+        date: date,
+        status: AttendanceStatus.permit,
+        note: 'Izin keluarga',
+      );
+    }
+    final checkIn = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      7,
+      45,
+    ).add(Duration(minutes: date.day % 8 == 0 ? 31 : date.day * 7 % 14));
+    return AttendanceRecord(
+      date: date,
+      status: _schedule.statusFor(checkIn),
+      checkIn: checkIn,
+      checkOut: DateTime(date.year, date.month, date.day, 17, date.day % 11),
+    );
+  }
+
+  @override
+  Future<LeaveOverview> leave() async {
+    final year = _clock().year;
+    return LeaveOverview(
+      balances: {year: _balance(year, 4), year + 1: _balance(year + 1, 0)},
+      requests: List.of(_requests),
+    );
+  }
+
+  LeaveBalance _balance(int year, int used) => LeaveBalance(
+    quota: _quota,
+    used: used,
+    pending: _requests
+        .where(
+          (request) =>
+              request.type == LeaveType.annual &&
+              request.status == LeaveStatus.pending &&
+              request.start.year == year,
+        )
+        .fold(0, (total, request) => total + request.days),
+  );
+
+  @override
+  Future<LeaveOverview> submitLeave(LeaveDraft draft) {
+    _requests.insert(
+      0,
+      LeaveRequest(
+        type: draft.type,
+        start: draft.start,
+        end: draft.end,
+        days: countWorkdays(draft.start, draft.end),
+        reason: draft.reason,
+        submittedAt: _clock(),
+        status: LeaveStatus.pending,
+      ),
+    );
+    return leave();
+  }
+
+  LeaveRequest _approved(
+    LeaveType type,
+    DateTime start,
+    int days,
+    String reason,
+  ) => LeaveRequest(
+    type: type,
+    start: start,
+    end: start.add(Duration(days: days - 1)),
+    days: days,
+    reason: reason,
+    submittedAt: start,
+    status: LeaveStatus.approved,
+  );
+
+  @override
+  Future<List<Announcement>> announcements() async => [
+    for (final announcement in sampleAnnouncements)
+      _readIds.contains(announcement.id) ? announcement.asRead() : announcement,
+  ];
+
+  @override
+  Future<void> markRead(Announcement announcement) async =>
+      _readIds.add(announcement.id);
+}

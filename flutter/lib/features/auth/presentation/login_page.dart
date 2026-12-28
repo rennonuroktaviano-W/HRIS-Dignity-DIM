@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/employee_card.dart';
 import '../../../shared/widgets/entrance.dart';
-import '../data/auth_service.dart';
 import 'login_success_page.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({this.authService = const AuthService(), super.key});
+  const LoginPage({this.notice, super.key});
 
-  final AuthService authService;
+  /// Pesan awal, misalnya saat sesi berakhir.
+  final String? notice;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -29,7 +31,7 @@ class _LoginPageState extends State<LoginPage> {
   final _password = TextEditingController();
 
   bool _entering = false;
-  String? _error;
+  late String? _error = widget.notice;
 
   @override
   void dispose() {
@@ -42,26 +44,27 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _submit() async {
     if (_entering || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    setState(() => _entering = true);
+    setState(() {
+      _entering = true;
+      _error = null;
+    });
 
-    final result = await widget.authService.login(
-      companyCode: _code.text,
-      name: _name.text,
-      password: _password.text,
-    );
-    if (!mounted) return;
-    if (result != LoginResult.success) {
+    try {
+      await AppStateScope.read(context).signIn(
+        companyCode: _code.text,
+        name: _name.text,
+        password: _password.text,
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
       setState(() {
         _entering = false;
-        _error = result == LoginResult.invalid
-            ? 'Data login tidak cocok'
-            : 'Login belum tersedia karena server belum terhubung';
+        _error = error.message;
       });
       return;
     }
-
-    AppStateScope.read(context)
-        .signIn(companyCode: _code.text, name: _name.text);
+    if (!mounted) return;
+    TextInput.finishAutofillContext();
     // Beri waktu kartu berputar sebelum halaman berganti.
     if (!MediaQuery.disableAnimationsOf(context)) {
       await Future<void>.delayed(const Duration(milliseconds: 620));
@@ -165,6 +168,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: AppButton(
                   key: _buttonKey,
                   label: 'Masuk',
+                  isBusy: _entering,
                   onPressed: _submit,
                 ),
               ),

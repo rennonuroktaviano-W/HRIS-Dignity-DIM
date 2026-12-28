@@ -37,6 +37,7 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.color = AppColors.brand,
     this.foreground = Colors.white,
+    this.isBusy = false,
     super.key,
   });
 
@@ -45,13 +46,17 @@ class AppButton extends StatelessWidget {
   final Color color;
   final Color foreground;
 
+  /// Menampilkan putaran dan menahan ketukan selama proses berjalan.
+  final bool isBusy;
+
   @override
   Widget build(BuildContext context) => PressScale(
     child: FilledButton(
-      onPressed: onPressed,
+      onPressed: isBusy ? null : onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: color,
         foregroundColor: foreground,
+        disabledBackgroundColor: color,
         minimumSize: const Size.fromHeight(56),
         textStyle: const TextStyle(
           fontFamily: 'Plus Jakarta Sans',
@@ -60,7 +65,16 @@ class AppButton extends StatelessWidget {
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
-      child: Text(label, textAlign: TextAlign.center),
+      child: isBusy
+          ? SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 3,
+                color: foreground,
+                semanticsLabel: 'Sedang diproses',
+              ),
+            )
+          : Text(label, textAlign: TextAlign.center),
     ),
   );
 }

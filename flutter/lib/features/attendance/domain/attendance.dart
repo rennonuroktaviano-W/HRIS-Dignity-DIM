@@ -1,3 +1,4 @@
+import '../../../core/utils/formatters.dart';
 import 'attendance_proof.dart';
 
 enum AttendanceStatus {
@@ -27,23 +28,34 @@ class AttendanceRecord {
   final DateTime? checkOut;
   final String? note;
 
-  /// Terisi kalau absen dari luar kantor dan perlu diperiksa HR.
+  /// Terisi kalau absen dari luar kantor.
   final OutsideWork? outside;
 }
 
-abstract final class WorkSchedule {
-  static const startHour = 8;
-  static const endHour = 17;
-  static const label = 'Jadwal 08.00 sampai 17.00';
+class WorkSchedule {
+  const WorkSchedule({
+    this.start = const Duration(hours: 8),
+    this.end = const Duration(hours: 17),
+  });
 
-  static DateTime endOf(DateTime day) =>
-      DateTime(day.year, day.month, day.day, endHour);
+  /// Jarak dari pukul 00.00.
+  final Duration start;
+  final Duration end;
 
-  static AttendanceStatus statusFor(DateTime checkIn) {
-    final start = DateTime(checkIn.year, checkIn.month, checkIn.day, startHour);
-    // Pukul 08.00 masih dihitung tepat waktu.
-    return checkIn.isBefore(start.add(const Duration(minutes: 1)))
-        ? AttendanceStatus.present
-        : AttendanceStatus.late;
-  }
+  String get startLabel => _label(start);
+  String get endLabel => _label(end);
+  String get label => 'Jadwal $startLabel sampai $endLabel';
+
+  DateTime endOf(DateTime day) => _at(day, end);
+
+  AttendanceStatus statusFor(DateTime checkIn) =>
+      // Menit yang sama dengan jam masuk masih dihitung tepat waktu.
+      checkIn.isBefore(_at(checkIn, start).add(const Duration(minutes: 1)))
+      ? AttendanceStatus.present
+      : AttendanceStatus.late;
+
+  static DateTime _at(DateTime day, Duration time) =>
+      DateTime(day.year, day.month, day.day, 0, time.inMinutes);
+
+  static String _label(Duration time) => formatTime(_at(DateTime(2000), time));
 }

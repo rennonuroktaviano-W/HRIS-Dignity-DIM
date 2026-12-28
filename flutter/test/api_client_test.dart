@@ -16,6 +16,44 @@ void main() {
     expect(await api.request('POST', '/items', body: {'name': 'A'}), {'id': 1});
   });
 
+  test('menampilkan pesan dan kode kesalahan dari server', () async {
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((request) async {
+        expect(request.headers['Authorization'], 'Bearer abc');
+        return http.Response(
+          '{"error":{"code":"session_ended","message":"Sesi berakhir."}}',
+          401,
+        );
+      }),
+    )..token = 'abc';
+    await expectLater(
+      api.request('GET', '/me'),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.message, 'message', 'Sesi berakhir.')
+            .having((error) => error.isSessionEnded, 'isSessionEnded', isTrue),
+      ),
+    );
+  });
+
+  test('server yang tidak bisa dihubungi memberi pesan jelas', () {
+    final api = ApiClient(
+      baseUrl: 'https://api.test',
+      client: MockClient((_) async => throw http.ClientException('putus')),
+    );
+    expect(
+      api.request('GET', '/me'),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          contains('Periksa internetmu'),
+        ),
+      ),
+    );
+  });
+
   test('melempar ApiException saat status gagal', () {
     final api = ApiClient(
       baseUrl: 'https://api.test',

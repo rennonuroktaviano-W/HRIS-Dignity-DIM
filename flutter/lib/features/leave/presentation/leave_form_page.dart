@@ -1,12 +1,15 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/message.dart';
 import '../domain/leave_request.dart';
 import 'leave_sent_page.dart';
 
@@ -18,6 +21,8 @@ class LeaveFormPage extends StatefulWidget {
 }
 
 class _LeaveFormPageState extends State<LeaveFormPage> {
+  static const _maxAttachmentBytes = 5 * 1024 * 1024;
+
   final _formKey = GlobalKey<FormState>();
   final _buttonKey = GlobalKey();
   final _reason = TextEditingController();
@@ -27,10 +32,8 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
   DateTime? _end;
   String? _dateError;
 
-  int? get _days => switch ((_start, _end)) {
-    (final start?, final end?) => countWorkdays(start, end),
-    _ => null,
-  };
+  LeaveAttachment? _attachment;
+  bool _sending = false;
 
   @override
   void dispose() {
@@ -78,43 +81,86 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
     });
   }
 
-  String? _validateDates(int available) {
-    final days = _days;
-    if (days == null) return 'Pilih tanggal mulai dan selesai';
+  /// Jatah cuti di tahun yang dipilih.
+  int? _available(AppState state) =>
+      state.leave.balances[(_start ?? state.now).year]?.available;
+
+  String? _validateDates(AppState state) {
+    final (start, end) = (_start, _end);
+    if (start == null || end == null) return 'Pilih tanggal mulai dan selesai';
+    final days = state.leave.workdays(start, end);
     if (days == 0) return 'Tanggal yang dipilih bukan hari kerja';
-    if (_type == LeaveType.annual && days > available) {
-      return 'Sisa cuti yang bisa dipakai $available hari';
+    if (_type != LeaveType.annual) return null;
+    if (start.year != end.year) {
+      return 'Pisahkan pengajuan cuti untuk tahun yang berbeda';
     }
-    return null;
+    final available = _available(state);
+    return available != null && days > available
+        ? 'Sisa cuti yang bisa dipakai $available hari'
+        : null;
   }
 
-  void _submit() {
+  Future<void> _pickAttachment() async {
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'Foto atau PDF',
+          extensions: ['pdf', 'jpg', 'jpeg', 'png'],
+          mimeTypes: ['application/pdf', 'image/jpeg', 'image/png'],
+        ),
+      ],
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    if (bytes.length > _maxAttachmentBytes) {
+      showMessage(context, 'Ukuran lampiran paling besar 5 MB.');
+      return;
+    }
+    setState(() => _attachment = (name: file.name, bytes: bytes));
+  }
+
+  Future<void> _submit() async {
+    if (_sending) return;
     final state = AppStateScope.read(context);
-    final dateError = _validateDates(state.availableLeave);
+    final dateError = _validateDates(state);
     setState(() => _dateError = dateError);
     if (!_formKey.currentState!.validate() || dateError != null) return;
 
-    final request = LeaveRequest(
-      type: _type,
-      start: _start!,
-      end: _end!,
-      days: _days!,
-      reason: _reason.text.trim(),
-      submittedAt: state.now,
-      status: LeaveStatus.pending,
-    );
-    state.submitLeave(request);
-    Navigator.of(context).pushReplacement(
+    FocusScope.of(context).unfocus();
+    setState(() => _sending = true);
+    try {
+      await state.submitLeave(
+        LeaveDraft(
+          type: _type,
+          start: _start!,
+          end: _end!,
+          reason: _reason.text.trim(),
+          attachment: _attachment,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      showApiError(context, error);
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(
       AppRoutes.reveal<void>(
         _buttonKey.currentContext!,
-        LeaveSentPage(request: request),
+        LeaveSentPage(request: state.leave.requests.first),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final available = AppStateScope.of(context).availableLeave;
+    final state = AppStateScope.of(context);
+    final days = switch ((_start, _end)) {
+      (final start?, final end?) => state.leave.workdays(start, end),
+      _ => null,
+    };
     return Form(
       key: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteractionIfError,
@@ -125,6 +171,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
         bottom: AppButton(
           key: _buttonKey,
           label: 'Kirim pengajuan',
+          isBusy: _sending,
           onPressed: _submit,
         ),
         children: [
@@ -181,20 +228,20 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
                 value == null || value.trim().isEmpty ? 'Isi alasan' : null,
           ),
           _AttachmentButton(
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Lampiran bisa dipakai setelah server terhubung.',
-                ),
-              ),
-            ),
+            name: _attachment?.name,
+            onTap: _pickAttachment,
+            onRemove: () => setState(() => _attachment = null),
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 320),
             curve: Curves.easeOutCubic,
-            child: _days == null
+            child: days == null
                 ? const SizedBox(width: double.infinity)
-                : _Summary(type: _type, days: _days!, available: available),
+                : _Summary(
+                    type: _type,
+                    days: days,
+                    available: _available(state) ?? 0,
+                  ),
           ),
         ],
       ),
@@ -332,12 +379,32 @@ class _DateField extends StatelessWidget {
 }
 
 class _AttachmentButton extends StatelessWidget {
-  const _AttachmentButton({required this.onTap});
+  const _AttachmentButton({
+    required this.name,
+    required this.onTap,
+    required this.onRemove,
+  });
 
+  /// Nama file yang dipilih.
+  final String? name;
   final VoidCallback onTap;
+  final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) => PressScale(
+  Widget build(BuildContext context) => Row(
+    spacing: 8,
+    children: [
+      Expanded(child: _picker()),
+      if (name != null)
+        IconButton(
+          tooltip: 'Hapus lampiran',
+          onPressed: onRemove,
+          icon: const Icon(Icons.close_rounded),
+        ),
+    ],
+  );
+
+  Widget _picker() => PressScale(
     child: OutlinedButton.icon(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
@@ -354,7 +421,11 @@ class _AttachmentButton extends StatelessWidget {
         ),
       ),
       icon: const Icon(Icons.attach_file_rounded, size: 22),
-      label: const Text('Tambah lampiran (opsional)'),
+      label: Text(
+        name ?? 'Tambah lampiran (opsional)',
+        maxLines: name == null ? null : 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     ),
   );
 }

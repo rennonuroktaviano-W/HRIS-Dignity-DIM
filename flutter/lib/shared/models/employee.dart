@@ -5,8 +5,8 @@ class Employee {
     required this.employeeId,
     required this.position,
     required this.division,
-    required this.manager,
     required this.joinedAt,
+    this.manager,
     this.canWorkOutside = false,
   });
 
@@ -15,7 +15,7 @@ class Employee {
   final String employeeId;
   final String position;
   final String division;
-  final String manager;
+  final String? manager;
   final DateTime joinedAt;
 
   /// Izin dari HR untuk absen di luar kantor.

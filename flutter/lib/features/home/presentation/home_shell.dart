@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../announcement/presentation/announcement_page.dart';
 import '../../attendance/presentation/attendance_page.dart';
@@ -22,6 +23,26 @@ class _HomeShellState extends State<HomeShell> {
   ];
 
   int _index = 0;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refresh() => AppStateScope.read(context).refreshQuietly();
+
+  void _open(int index) {
+    setState(() => _index = index);
+    _refresh();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -32,7 +53,7 @@ class _HomeShellState extends State<HomeShell> {
       minimum: const EdgeInsets.fromLTRB(16, 0, 16, 18),
       child: _NavigationBar(
         index: _index,
-        onChanged: (index) => setState(() => _index = index),
+        onChanged: _open,
         items: [for (final tab in _tabs) (label: tab.label, icon: tab.icon)],
       ),
     ),

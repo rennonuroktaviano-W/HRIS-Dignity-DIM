@@ -8,7 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/employee_card.dart';
-import '../domain/attendance.dart';
+import '../../../shared/widgets/refresh.dart';
 import 'attendance_history_page.dart';
 import 'location_check_page.dart';
 import 'widgets/attendance_button.dart';
@@ -41,8 +41,11 @@ class _AttendancePageState extends State<AttendancePage> {
     final leavingEarly =
         state.checkIn != null &&
         state.checkOut == null &&
-        state.now.isBefore(WorkSchedule.endOf(state.now));
-    if (leavingEarly && !await _confirmEarlyLeave()) return;
+        state.now.isBefore(state.schedule.endOf(state.now));
+    if (leavingEarly) {
+      final confirmed = await _confirmEarlyLeave(state.schedule.endLabel);
+      if (!confirmed) return;
+    }
     if (!mounted) return;
     final before = (state.checkIn, state.checkOut);
     await Navigator.of(context)
@@ -53,12 +56,12 @@ class _AttendancePageState extends State<AttendancePage> {
     }
   }
 
-  Future<bool> _confirmEarlyLeave() async {
+  Future<bool> _confirmEarlyLeave(String endLabel) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Absen pulang sekarang?'),
-        content: const Text('Jadwal kerja kamu selesai pukul 17.00.'),
+        content: Text('Jadwal kerja kamu selesai pukul $endLabel.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -83,6 +86,7 @@ class _AttendancePageState extends State<AttendancePage> {
     return AppPage(
       title: 'Halo, ${state.employee.firstName}',
       subtitle: formatDayDate(now),
+      onRefresh: () => refreshPage(context),
       spacing: 26,
       trailing: TextButton(
         onPressed: () =>
@@ -109,7 +113,9 @@ class _AttendancePageState extends State<AttendancePage> {
               ),
             ),
             Text(
-              checkOut == null ? WorkSchedule.label : 'Absen hari ini lengkap',
+              checkOut == null
+                  ? state.schedule.label
+                  : 'Absen hari ini lengkap',
               style: AppText.caption.copyWith(fontSize: 14),
             ),
           ],

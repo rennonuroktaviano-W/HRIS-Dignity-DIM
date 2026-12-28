@@ -5,7 +5,9 @@ import '../core/config/app_config.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/login_page.dart';
+import 'app_routes.dart';
 import 'app_state.dart';
+import 'start_page.dart';
 
 class HrisApp extends StatefulWidget {
   const HrisApp({this.buildState, super.key});
@@ -18,7 +20,16 @@ class HrisApp extends StatefulWidget {
 }
 
 class _HrisAppState extends State<HrisApp> {
-  late final _state = widget.buildState?.call() ?? AppState();
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final _state = (widget.buildState?.call() ?? AppState())
+    ..onSessionEnded = _openLogin;
+
+  void _openLogin() => _navigatorKey.currentState?.pushAndRemoveUntil(
+    AppRoutes.slide<void>(
+      const LoginPage(notice: 'Sesi berakhir. Silakan masuk lagi.'),
+    ),
+    (_) => false,
+  );
 
   @override
   void dispose() {
@@ -31,6 +42,7 @@ class _HrisAppState extends State<HrisApp> {
     return AppStateScope(
       state: _state,
       child: MaterialApp(
+        navigatorKey: _navigatorKey,
         title: AppConfig.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
@@ -47,7 +59,7 @@ class _HrisAppState extends State<HrisApp> {
             ),
           ),
         ),
-        home: const LoginPage(),
+        home: const StartPage(),
       ),
     );
   }

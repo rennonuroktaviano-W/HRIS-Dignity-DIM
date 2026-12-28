@@ -1,7 +1,31 @@
-import '../../../services/location_service.dart';
-import '../domain/attendance_proof.dart';
+import 'package:geolocator/geolocator.dart' show Geolocator;
 
-/// Kantor contoh sampai titik kantor asli tersedia dari API.
+import '../../../services/location_service.dart';
+
+class OfficeLocation {
+  const OfficeLocation({
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    this.radius = 100,
+  });
+
+  final String name;
+  final double latitude;
+  final double longitude;
+
+  /// Jarak absen paling jauh dalam meter.
+  final double radius;
+
+  double distanceTo(LocationFix fix) => Geolocator.distanceBetween(
+    latitude,
+    longitude,
+    fix.latitude,
+    fix.longitude,
+  );
+}
+
+/// Kantor contoh untuk mode tanpa server.
 ///
 /// Titik kantor mengikuti lokasi pertama pengguna. Kode perusahaan
 /// [outsideCode] dan [outsideNotAllowedCode] menaruh kantor lebih jauh supaya

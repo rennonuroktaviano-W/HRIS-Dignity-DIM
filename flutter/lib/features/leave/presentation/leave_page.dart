@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/count_up.dart';
 import '../../../shared/widgets/logo_arc.dart';
+import '../../../shared/widgets/refresh.dart';
 import '../domain/leave_request.dart';
 import 'leave_form_page.dart';
 
@@ -19,18 +20,18 @@ class LeavePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final year = state.now.year;
+    final balance = state.leave.balances[year];
     return AppPage(
       title: 'Cuti dan izin',
+      onRefresh: () => refreshPage(context),
       spacing: 10,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: _QuotaCard(
-            year: state.now.year,
-            remaining: state.remainingLeave,
-            pending: state.pendingLeave,
+        if (balance != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: _QuotaCard(year: year, balance: balance),
           ),
-        ),
         AppButton(
           label: 'Ajukan cuti atau izin',
           onPressed: () =>
@@ -41,13 +42,23 @@ class LeavePage extends StatelessWidget {
           padding: EdgeInsets.only(top: 14, bottom: 2),
           child: Text('Pengajuan kamu', style: AppText.section),
         ),
-        for (final request in state.leaveRequests)
+        if (state.leave.requests.isEmpty)
+          const AppTile(
+            title: 'Belum ada pengajuan',
+            subtitle: 'Cuti dan izinmu akan muncul di sini.',
+          ),
+        for (final request in state.leave.requests)
           AppTile(
             title: '${request.type.label}, ${request.days} hari',
-            subtitle: formatRange(request.start, request.end),
-            trailing: request.status == LeaveStatus.approved
-                ? StatusTag.success(request.status.label)
-                : StatusTag.warning(request.status.label),
+            subtitle: [
+              formatRange(request.start, request.end),
+              if (request.reviewNote case final note?) 'Catatan HR: $note',
+            ].join('\n'),
+            trailing: switch (request.status) {
+              LeaveStatus.approved => StatusTag.success(request.status.label),
+              LeaveStatus.pending => StatusTag.warning(request.status.label),
+              _ => StatusTag.neutral(request.status.label),
+            },
           ),
       ],
     );
@@ -55,15 +66,10 @@ class LeavePage extends StatelessWidget {
 }
 
 class _QuotaCard extends StatelessWidget {
-  const _QuotaCard({
-    required this.year,
-    required this.remaining,
-    required this.pending,
-  });
+  const _QuotaCard({required this.year, required this.balance});
 
   final int year;
-  final int remaining;
-  final int pending;
+  final LeaveBalance balance;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -88,7 +94,7 @@ class _QuotaCard extends StatelessWidget {
                     spacing: 8,
                     children: [
                       CountUp(
-                        value: remaining,
+                        value: balance.remaining,
                         style: const TextStyle(
                           fontSize: 60,
                           height: 1.08,
@@ -97,18 +103,18 @@ class _QuotaCard extends StatelessWidget {
                           color: Colors.white,
                         ),
                       ),
-                      const Text(
-                        'dari ${AppState.yearlyLeave} hari',
-                        style: TextStyle(fontSize: 16),
+                      Text(
+                        'dari ${balance.quota} hari',
+                        style: const TextStyle(fontSize: 16),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
-                  _QuotaBar(remaining: remaining, pending: pending),
-                  if (pending > 0) ...[
+                  _QuotaBar(balance),
+                  if (balance.pending > 0) ...[
                     const SizedBox(height: 12),
                     Text(
-                      '$pending hari menunggu persetujuan',
+                      '${balance.pending} hari menunggu persetujuan',
                       style: const TextStyle(fontSize: 14),
                     ),
                   ],
@@ -123,14 +129,13 @@ class _QuotaCard extends StatelessWidget {
 }
 
 class _QuotaBar extends StatelessWidget {
-  const _QuotaBar({required this.remaining, required this.pending});
+  const _QuotaBar(this.balance);
 
-  final int remaining;
-  final int pending;
+  final LeaveBalance balance;
 
   Color _color(int index) {
-    if (index < remaining - pending) return AppColors.orange;
-    if (index < remaining) return AppColors.sky;
+    if (index < balance.available) return AppColors.orange;
+    if (index < balance.remaining) return AppColors.sky;
     return const Color(0xFF294675);
   }
 
@@ -141,14 +146,15 @@ class _QuotaBar extends StatelessWidget {
       tween: Tween<double>(begin: still ? 1 : 0, end: 1),
       duration: const Duration(milliseconds: 1100),
       builder: (_, value, _) => Row(
-        spacing: 5,
+        // Jatah yang banyak tetap muat di layar kecil.
+        spacing: balance.quota > 15 ? 2 : 5,
         children: [
-          for (var i = 0; i < AppState.yearlyLeave; i++)
+          for (var i = 0; i < balance.quota; i++)
             Expanded(
               child: Transform.scale(
                 scale: Interval(
-                  0.25 + i * 0.04,
-                  0.55 + i * 0.04,
+                  0.25 + i / balance.quota * 0.45,
+                  0.55 + i / balance.quota * 0.45,
                   curve: Curves.easeOutBack,
                 ).transform(value),
                 child: Container(

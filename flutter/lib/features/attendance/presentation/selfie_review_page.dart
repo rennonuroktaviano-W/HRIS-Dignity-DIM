@@ -8,14 +8,16 @@ import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/info_row.dart';
+import '../../../shared/widgets/message.dart';
 import '../domain/attendance_proof.dart';
 import 'outside_sent_page.dart';
 
 /// Langkah terakhir absen: memeriksa foto, jam, dan tempat.
-class SelfieReviewPage extends StatelessWidget {
+class SelfieReviewPage extends StatefulWidget {
   const SelfieReviewPage({
     required this.proof,
     required this.isCheckOut,
@@ -25,27 +27,46 @@ class SelfieReviewPage extends StatelessWidget {
   final AttendanceProof proof;
   final bool isCheckOut;
 
-  void _submit(BuildContext context) {
+  @override
+  State<SelfieReviewPage> createState() => _SelfieReviewPageState();
+}
+
+class _SelfieReviewPageState extends State<SelfieReviewPage> {
+  bool _sending = false;
+
+  Future<void> _submit(BuildContext context) async {
+    if (_sending) return;
+    final proof = widget.proof;
     final state = AppStateScope.read(context);
     final navigator = Navigator.of(context);
     if (proof.location.isExpired(state.now)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Waktu absen habis. Ulangi dari awal, ya.'),
-        ),
-      );
+      showMessage(context, 'Waktu absen habis. Ulangi dari awal, ya.');
       navigator.popUntil((route) => route.isFirst);
       return;
     }
+    setState(() => _sending = true);
+    try {
+      await state.recordAttendance(proof);
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      setState(() => _sending = false);
+      showApiError(context, error);
+      // Absennya ternyata sudah tercatat, misalnya saat koneksi terputus.
+      if (error.code == 'already_recorded') {
+        await state.refreshQuietly();
+        navigator.popUntil((route) => route.isFirst);
+      }
+      return;
+    }
     unawaited(HapticFeedback.mediumImpact());
-    state.recordAttendance(proof);
+    if (!context.mounted) return;
     if (proof.outside == null) {
       navigator.popUntil((route) => route.isFirst);
     } else {
       navigator.pushAndRemoveUntil(
         AppRoutes.reveal<void>(
           context,
-          OutsideSentPage(proof: proof, isCheckOut: isCheckOut),
+          OutsideSentPage(proof: proof, isCheckOut: widget.isCheckOut),
         ),
         (route) => route.isFirst,
       );
@@ -54,6 +75,8 @@ class SelfieReviewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final proof = widget.proof;
+    final isCheckOut = widget.isCheckOut;
     final outside = proof.outside;
     final location = proof.location;
     return AppPage(
@@ -68,7 +91,9 @@ class SelfieReviewPage extends StatelessWidget {
               label: 'Ulangi',
               color: AppColors.segment,
               foreground: AppColors.navy,
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                if (!_sending) Navigator.of(context).pop();
+              },
             ),
           ),
           Expanded(
@@ -76,6 +101,7 @@ class SelfieReviewPage extends StatelessWidget {
             child: Builder(
               builder: (context) => AppButton(
                 label: 'Kirim absen',
+                isBusy: _sending,
                 onPressed: () => _submit(context),
               ),
             ),
@@ -107,7 +133,7 @@ class SelfieReviewPage extends StatelessWidget {
                 if (outside == null)
                   InfoRow(
                     icon: Icons.location_on_outlined,
-                    title: location.office.name,
+                    title: location.officeName,
                     subtitle:
                         '${location.distance.round()} meter dari titik kantor',
                   )
