@@ -10,6 +10,12 @@ export function AdminNav({
       items={[
         { href: "/karyawan", label: "Karyawan", short: "Karyawan", icon: "user" },
         {
+          href: "/struktur",
+          label: "Struktur",
+          short: "Struktur",
+          icon: "tree",
+        },
+        {
           href: "/absen",
           label: "Absen",
           short: "Absen",

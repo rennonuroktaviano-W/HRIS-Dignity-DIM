@@ -591,3 +591,33 @@
 
 **Commit terkait:**
 - Menambahkan profil, logo, jam kerja, dan hari libur di menu Kantor
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Struktur
+
+**Ringkasan:** Struktur perusahaan tampil sebagai pohon bergerak yang bisa langsung diatur HR.
+
+#### Fixed
+- [x] Menolak atasan yang berada di bawah tim karyawan itu sendiri.
+
+#### Add
+- [x] Halaman Struktur dengan pencarian orang, zoom, geser, dan layar penuh.
+- [x] Panel untuk mengganti atasan dan memasukkan banyak orang ke satu tim sekaligus.
+
+#### UI Update
+- [x] Animasi cabang tumbuh, daun, dan cahaya yang mengalir di sepanjang cabang.
+
+#### Logic Update
+- [x] Mengelompokkan karyawan yang belum punya atasan maupun tim di cabang tersendiri.
+
+#### Backend Update
+- [x] Memeriksa perusahaan dan susunan atasan sebelum menyimpan.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji pohon, atasan berputar, akses lintas perusahaan, dan layar HP di database percobaan.
+
+**Commit terkait:**
+- Menambahkan halaman struktur perusahaan berbentuk pohon

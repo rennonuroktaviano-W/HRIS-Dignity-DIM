@@ -62,6 +62,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/karyawan` | Daftar dan pencarian karyawan |
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
+| `/struktur` | Pohon struktur perusahaan, atur atasan dan tim |
 | `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
 | `/absen/rekap` | Rekap bulanan per karyawan, bisa diunduh sebagai file Excel |

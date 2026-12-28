@@ -8,6 +8,7 @@ import { leaveBalance } from "../leave";
 import { hashPassword, newPassword } from "../password.mjs";
 import { isDate, localDate } from "../time";
 import { parseId } from "./id";
+import { checkManager } from "./structure";
 
 const PAGE_SIZE = 20;
 
@@ -295,12 +296,10 @@ export async function updateEmployee(
   form: FormData,
 ) {
   const input = await readEmployee(user, form);
-  if (input.managerId === id) {
-    throw invalid("Karyawan tidak bisa menjadi atasannya sendiri");
-  }
   try {
     await transaction(async (db) => {
       const account = await lockAccount(user, id, db);
+      await checkManager(user, [id], input.managerId, db);
       if (account.userId === user.userId && !input.isHr) {
         throw invalid("Kamu tidak bisa mencabut akses HR milikmu sendiri");
       }

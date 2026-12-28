@@ -44,6 +44,47 @@ body {
   }
 }
 
+/* Pohon struktur: cabang tumbuh, kartu mekar, lalu cahaya mengalir. */
+@keyframes grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bud {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes sway {
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes flow {
+  from {
+    stroke-dashoffset: 0.06;
+  }
+  to {
+    stroke-dashoffset: -1.38;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(34px, -60px);
+  }
+}
+
 @keyframes shake {
   20%,
   60% {

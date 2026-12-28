@@ -42,6 +42,7 @@ export const config = {
   matcher: [
     "/api/:path*",
     "/karyawan/:path*",
+    "/struktur",
     "/absen/:path*",
     "/cuti/:path*",
     "/pengumuman/:path*",
