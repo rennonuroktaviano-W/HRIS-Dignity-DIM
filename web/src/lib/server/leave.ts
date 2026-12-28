@@ -10,7 +10,7 @@ import { removeUpload, saveUpload } from "./uploads";
 export const LEAVE_TYPES = ["annual", "permit", "sick"] as const;
 
 /** Jatah yang berlaku kalau HR belum mengisi tahun itu. */
-const DEFAULT_QUOTA = 12;
+export const DEFAULT_QUOTA = 12;
 /** Izin dan sakit boleh diajukan setelah harinya lewat. */
 const BACKDATE_DAYS = 14;
 const MAX_CALENDAR_DAYS = 180;

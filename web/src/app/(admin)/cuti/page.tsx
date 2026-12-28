@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import { LeaveList } from "@/components/leave/leave-list";
+import { LeaveTabs } from "@/components/leave/leave-tabs";
 import { REVIEW } from "@/components/reviews/labels";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { PageHeader } from "@/components/ui/page-header";
@@ -45,6 +46,7 @@ export default async function LeavePage({ searchParams }: PageProps<"/cuti">) {
             : "Tidak ada yang menunggu keputusan"
         }
       />
+      <LeaveTabs />
       <FilterTabs
         label="Saring status"
         items={filters.map((filter) => ({

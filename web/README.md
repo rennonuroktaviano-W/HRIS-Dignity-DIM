@@ -51,7 +51,7 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 Password lama tidak ikut dipindahkan. Password baru ditulis ke `storage/akun`. Bagikan ke karyawan, lalu hapus filenya.
 
-Jatah cuti belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
+Jatah cuti diatur di `/cuti/jatah` untuk tahun ini dan tahun depan. Jatah yang belum diisi dihitung 12 hari.
 
 ## Halaman admin
 
@@ -67,6 +67,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
 | `/absen/rekap` | Rekap bulanan per karyawan, bisa diunduh sebagai file Excel |
 | `/cuti` | Pengajuan cuti, izin, dan sakit |
+| `/cuti/jatah` | Jatah cuti tiap karyawan atau semua sekaligus |
 | `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
 | `/kantor` | Logo dan profil perusahaan |

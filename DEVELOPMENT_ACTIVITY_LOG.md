@@ -621,3 +621,33 @@
 
 **Commit terkait:**
 - Menambahkan halaman struktur perusahaan berbentuk pohon
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Jatah cuti
+
+**Ringkasan:** HR bisa mengatur jatah cuti tiap karyawan untuk tahun ini dan tahun depan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Halaman jatah cuti dengan jumlah terpakai, menunggu, dan sisa.
+- [x] Pengisian jatah yang sama untuk semua karyawan aktif sekaligus.
+
+#### UI Update
+- [x] Menambahkan tab Pengajuan dan Jatah cuti di menu Cuti/izin.
+
+#### Logic Update
+- [x] Menandai karyawan yang cutinya sudah melebihi jatah.
+
+#### Backend Update
+- [x] Membatasi jatah 0 sampai 60 hari dan hanya untuk karyawan aktif di perusahaan sendiri.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji jatah baru sampai ke API karyawan di database percobaan.
+
+**Commit terkait:**
+- Menambahkan halaman jatah cuti
