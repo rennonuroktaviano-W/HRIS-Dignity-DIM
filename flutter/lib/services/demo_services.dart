@@ -1,4 +1,5 @@
 import '../features/announcement/domain/announcement_comment.dart';
+import '../features/document/domain/employee_document.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
@@ -49,6 +50,17 @@ class DemoServices implements EmployeeServices {
       description: 'Tambal gigi',
       status: LeaveStatus.approved,
       approvedAmount: 400000,
+    ),
+  ];
+
+  late List<EmployeeDocument> _documents = [
+    EmployeeDocument(
+      id: 1,
+      type: DocumentType.cv,
+      size: 240000,
+      isPdf: true,
+      addedAt: DateTime(2026, 12, 14, 9),
+      file: Uri.parse('https://contoh.test/cv.pdf'),
     ),
   ];
 
@@ -155,6 +167,32 @@ class DemoServices implements EmployeeServices {
         size: 180000,
         file: Uri.parse('https://contoh.test/slip-$month.pdf'),
       ),
+  ];
+
+  @override
+  Future<List<EmployeeDocument>> documents() async => _documents;
+
+  @override
+  Future<List<EmployeeDocument>> saveDocument(DocumentDraft draft) async =>
+      _documents = [
+        for (final document in _documents)
+          if (draft.type == DocumentType.other || document.type != draft.type)
+            document,
+        EmployeeDocument(
+          id: ++_lastId,
+          type: draft.type,
+          title: draft.title,
+          size: draft.bytes.length,
+          isPdf: isPdf(draft.bytes),
+          addedAt: _clock(),
+          file: Uri.parse('https://contoh.test/dokumen-$_lastId'),
+        ),
+      ];
+
+  @override
+  Future<List<EmployeeDocument>> deleteDocument(int id) async => _documents = [
+    for (final document in _documents)
+      if (document.id != id) document,
   ];
 
   @override

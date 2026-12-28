@@ -39,3 +39,17 @@ export type PerformanceTarget = {
   target: number;
   actual: number;
 };
+
+/** Dokumen yang diminta dari setiap karyawan. */
+export const REQUIRED_DOCUMENTS = {
+  cv: "CV",
+  ktp: "KTP",
+  kk: "Kartu keluarga",
+  npwp: "NPWP",
+  diploma: "Ijazah",
+  bpjs: "BPJS",
+  bankbook: "Buku tabungan",
+} as const;
+
+export type RequiredDocument = keyof typeof REQUIRED_DOCUMENTS;
+export type DocumentType = RequiredDocument | "other";

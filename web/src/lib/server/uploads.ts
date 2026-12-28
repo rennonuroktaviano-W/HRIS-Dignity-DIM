@@ -60,6 +60,14 @@ export async function saveDocument(
   return store(file, folder, ["pdf"], "File harus berupa PDF.");
 }
 
+/** Dokumen pribadi karyawan, berupa foto atau PDF. */
+export async function savePersonalFile(file: File): Promise<string> {
+  if (file.size === 0 || file.size > MAX_DOCUMENT_MB * 1024 * 1024) {
+    throw invalid(`Ukuran file paling besar ${MAX_DOCUMENT_MB} MB.`, "file_size");
+  }
+  return store(file, "dokumen", KINDS, "File harus berupa foto atau PDF.");
+}
+
 async function store(
   file: File,
   folder: string,
@@ -97,6 +105,7 @@ export async function uploadResponse(
   relative: string,
   /** Nama file saat diunduh. */
   title?: string,
+  isDownload = false,
 ): Promise<Response> {
   const upload = await readUpload(relative);
   if (!upload) return new Response("File tidak ditemukan", { status: 404 });
@@ -107,7 +116,7 @@ export async function uploadResponse(
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       ...(title && {
-        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(title).replace(/['()*]/g, "")}${path.extname(relative)}`,
+        "Content-Disposition": `${isDownload ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(title).replace(/['()*]/g, "")}${path.extname(relative)}`,
       }),
     },
   });

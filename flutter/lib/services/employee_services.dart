@@ -1,3 +1,4 @@
+import '../features/document/domain/employee_document.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
 import '../features/performance/domain/performance.dart';
@@ -32,6 +33,14 @@ abstract interface class EmployeeServices {
 
   /// Dari bulan terbaru.
   Future<List<Payslip>> payslips();
+
+  /// Dokumen pribadi sendiri.
+  Future<List<EmployeeDocument>> documents();
+
+  /// Menyimpan dokumen. Selain dokumen lain, file lamanya diganti.
+  Future<List<EmployeeDocument>> saveDocument(DocumentDraft draft);
+
+  Future<List<EmployeeDocument>> deleteDocument(int id);
 
   /// Rencana yang belum dilaporkan ada di depan.
   Future<List<Visit>> visits();

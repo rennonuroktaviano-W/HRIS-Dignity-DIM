@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/glass.dart';
 import '../../../company/presentation/company_page.dart';
 import '../../../company/presentation/regulation_page.dart';
+import '../../../document/presentation/document_page.dart';
 import '../../../medical/presentation/medical_page.dart';
 import '../../../payslip/presentation/payslip_page.dart';
 import '../../../performance/presentation/performance_page.dart';
@@ -57,6 +58,13 @@ class MenuGrid extends StatelessWidget {
       color: AppColors.silver,
       foreground: AppColors.ink,
       page: PayslipPage(),
+    ),
+    (
+      label: 'Dokumen',
+      icon: Icons.folder_shared_rounded,
+      color: AppColors.navyBright,
+      foreground: Colors.white,
+      page: DocumentPage(),
     ),
     (
       label: 'Kinerja',

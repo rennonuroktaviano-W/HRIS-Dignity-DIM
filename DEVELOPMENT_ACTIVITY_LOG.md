@@ -1021,3 +1021,39 @@ Web admin HR dan superadmin memakai tema gelap kaca buram yang sama dengan aplik
 
 **Commit terkait:**
 - Menerapkan tema gelap kaca buram di web admin
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Dokumen karyawan
+
+**Ringkasan:**
+Karyawan mengunggah CV, KTP, dan dokumen penting lain dari aplikasi. HR melihat kelengkapannya di web admin.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menu Dokumen di aplikasi untuk CV, KTP, kartu keluarga, NPWP, ijazah, BPJS, dan buku tabungan.
+- [x] Dokumen lain dengan nama bebas, misalnya sertifikat, sampai 20 file.
+- [x] Halaman kelengkapan dokumen di Layanan HR dan daftar dokumen di detail karyawan, bisa dibuka dan diunduh.
+
+#### UI Update
+- [x] Pilihan sumber file di aplikasi bisa kamera, galeri, atau PDF.
+
+#### Logic Update
+- [x] Unggahan baru di jenis yang sama menggantikan file lama.
+- [x] Waktu tunggu pengiriman file di aplikasi menjadi 2 menit.
+
+#### Backend Update
+- [x] API `/documents` untuk melihat, mengunggah, dan menghapus dokumen sendiri.
+- [x] File hanya bisa dibuka pemiliknya dan HR perusahaan yang sama.
+- [x] Dokumen ikut terhapus saat superadmin menghapus perusahaan.
+
+#### Database Update
+- [x] Tabel `employee_documents` lewat `012_dokumen_karyawan.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Paket `file_selector` di Flutter untuk memilih file PDF.
+
+**Commit terkait:**
+- Menambahkan dokumen karyawan di aplikasi dan web admin

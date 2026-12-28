@@ -7,6 +7,7 @@ import 'package:hris_dignity_dim/app/app.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dart';
+import 'package:hris_dignity_dim/features/document/domain/employee_document.dart';
 import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
 import 'package:hris_dignity_dim/features/medical/domain/medical_claim.dart';
 import 'package:hris_dignity_dim/features/ticket/domain/ticket.dart';
@@ -189,6 +190,19 @@ void main() {
                 },
               ],
             },
+            '/documents' || '/documents/9' => {
+              'documents': [
+                {
+                  'id': 9,
+                  'type': 'other',
+                  'title': 'Sertifikat',
+                  'size': 2048,
+                  'isPdf': true,
+                  'addedAt': '2026-12-28T09:00:00',
+                  'file': 'documents/9/file?s=x',
+                },
+              ],
+            },
             '/visits' || '/visits/8' => {
               'visits': [
                 {
@@ -317,6 +331,24 @@ void main() {
     final payslip = (await state.ask((services) => services.payslips())).single;
     expect(payslip.period, DateTime(2026, 11));
     expect('${payslip.file}', 'https://api.test/payslips/2/file?s=x');
+
+    final document = (await state.ask(
+      (services) => services.saveDocument(
+        DocumentDraft(
+          type: DocumentType.other,
+          title: 'Sertifikat',
+          bytes: utf8.encode('%PDF-1.4'),
+        ),
+      ),
+    )).single;
+    final upload = latin1.decode(requests.last.bodyBytes);
+    expect(upload, contains('name="type"\r\n\r\nother'));
+    expect(upload, contains('name="title"\r\n\r\nSertifikat'));
+    expect(upload, contains('name="file"; filename='));
+    expect(document.name, 'Sertifikat');
+    expect('${document.file}', 'https://api.test/documents/9/file?s=x');
+    await state.ask((services) => services.deleteDocument(9));
+    expect(requests.last.method, 'DELETE');
 
     final visits = await state.ask(
       (services) => services.reportVisit(8, isDone: true, result: 'Setuju'),

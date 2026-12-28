@@ -57,10 +57,12 @@ export async function readJson(
   throw new ApiError(400, "bad_request", "Data yang dikirim tidak terbaca.");
 }
 
-const MAX_FORM_BYTES = 6 * 1024 * 1024;
-
-export async function readForm(request: Request): Promise<FormData> {
-  if (Number(request.headers.get("content-length")) > MAX_FORM_BYTES) {
+export async function readForm(
+  request: Request,
+  maxMegabytes = 6,
+): Promise<FormData> {
+  const maxBytes = maxMegabytes * 1024 * 1024;
+  if (Number(request.headers.get("content-length")) > maxBytes) {
     throw new ApiError(413, "too_large", "File terlalu besar.");
   }
   try {

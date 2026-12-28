@@ -38,6 +38,12 @@ export default async function ServicesPage() {
             text: "Unggah slip gaji tiap bulan",
           },
           {
+            href: "/layanan/dokumen",
+            icon: "document",
+            title: "Dokumen",
+            text: "Lihat CV, KTP, dan dokumen lain",
+          },
+          {
             href: "/layanan/kunjungan",
             icon: "route",
             title: "Route plan",

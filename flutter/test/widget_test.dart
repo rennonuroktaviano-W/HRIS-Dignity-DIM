@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -427,6 +430,33 @@ void main() {
     expect(find.text('November 2026'), findsOneWidget);
   });
 
+  testWidgets('dokumen bisa diunggah, ditambah, lalu dihapus', (tester) async {
+    FileSelectorPlatform.instance = _FakePdfPicker();
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Dokumen');
+    expect(find.text('1 dari 7 dokumen sudah ada'), findsOneWidget);
+
+    await tapText(tester, 'KTP');
+    await tapText(tester, 'Pilih file PDF');
+    expect(find.text('2 dari 7 dokumen sudah ada'), findsOneWidget);
+
+    await tapText(tester, 'Tambah dokumen lain');
+    await tapText(tester, 'Simpan dokumen');
+    expect(find.text('Isi nama dokumen'), findsOneWidget);
+    expect(find.text('Pilih filenya dulu'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'Sertifikat AAJI');
+    await tapText(tester, 'Pilih foto atau PDF');
+    await tapText(tester, 'Pilih file PDF');
+    await tapText(tester, 'Simpan dokumen');
+    expect(find.text('Sertifikat AAJI'), findsOneWidget);
+
+    await tapText(tester, 'CV');
+    await tapText(tester, 'Hapus');
+    await tapText(tester, 'Ya, hapus');
+    expect(find.text('1 dari 7 dokumen sudah ada'), findsOneWidget);
+  });
+
   testWidgets('ubah password diperiksa dan keluar kembali ke login', (
     tester,
   ) async {
@@ -480,6 +510,7 @@ void main() {
         ('Medical', 'Ajukan klaim'),
         ('Kinerja', 'November 2026'),
         ('Pay slip', null),
+        ('Dokumen', 'Tambah dokumen lain'),
       ]) {
         await tapText(tester, menu);
         if (form != null) await tapText(tester, form);
@@ -579,4 +610,13 @@ void main() {
     expect(find.text('NIK 2403017'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+class _FakePdfPicker extends FileSelectorPlatform {
+  @override
+  Future<XFile?> openFile({
+    List<XTypeGroup>? acceptedTypeGroups,
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async => XFile.fromData(utf8.encode('%PDF-1.4 contoh'));
 }

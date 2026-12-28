@@ -215,6 +215,7 @@ const DELETE_STEPS = [
     "tickets",
     "medical_claims",
     "payslips",
+    "employee_documents",
     "visits",
     "performance_targets",
   ].map(
@@ -270,8 +271,11 @@ export async function deleteClient(id: number, typedCode: unknown) {
        JOIN employees e ON e.id = m.employee_id WHERE e.company_id = ?
        UNION ALL
        SELECT p.file_path FROM payslips p
-       JOIN employees e ON e.id = p.employee_id WHERE e.company_id = ?`,
-      [id, id, id, id, id, id],
+       JOIN employees e ON e.id = p.employee_id WHERE e.company_id = ?
+       UNION ALL
+       SELECT d.file_path FROM employee_documents d
+       JOIN employees e ON e.id = d.employee_id WHERE e.company_id = ?`,
+      [id, id, id, id, id, id, id],
       db,
     );
     for (const sql of DELETE_STEPS) await execute(sql, [id], db);

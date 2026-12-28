@@ -1,4 +1,5 @@
 import '../features/announcement/domain/announcement_comment.dart';
+import '../features/document/domain/employee_document.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
@@ -111,6 +112,37 @@ class ApiServices implements EmployeeServices {
       Payslip(
         period: _month(json['period']),
         size: json['size']! as int,
+        file: _api.resolve(json['file']! as String),
+      ),
+  ];
+
+  @override
+  Future<List<EmployeeDocument>> documents() async =>
+      _documents(await _api.request('GET', 'documents'));
+
+  @override
+  Future<List<EmployeeDocument>> saveDocument(DocumentDraft draft) async =>
+      _documents(
+        await _api.upload(
+          'documents',
+          fields: {'type': draft.type.name, 'title': ?draft.title},
+          files: {'file': draft.bytes},
+        ),
+      );
+
+  @override
+  Future<List<EmployeeDocument>> deleteDocument(int id) async =>
+      _documents(await _api.request('DELETE', 'documents/$id'));
+
+  List<EmployeeDocument> _documents(Object? response) => [
+    for (final json in jsonList(response, 'documents'))
+      EmployeeDocument(
+        id: json['id']! as int,
+        type: DocumentType.values.byName(json['type']! as String),
+        title: json['title'] as String?,
+        size: json['size']! as int,
+        isPdf: json['isPdf']! as bool,
+        addedAt: jsonTime(json['addedAt']),
         file: _api.resolve(json['file']! as String),
       ),
   ];

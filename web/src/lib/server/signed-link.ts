@@ -7,7 +7,7 @@ import { query } from "./db";
 const LINK_MS = 60 * 60 * 1000;
 
 /** Bagian API yang menyediakan file. */
-type Section = "regulations" | "payslips";
+type Section = "regulations" | "payslips" | "documents";
 
 const sign = (
   tokenHash: Buffer,

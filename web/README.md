@@ -56,6 +56,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/011_layanan_karyawan.sql` membuat tabel tiket HR, klaim medical, slip gaji, rencana kunjungan, dan target kinerja.
 
+`database/012_dokumen_karyawan.sql` membuat tabel `employee_documents` untuk dokumen pribadi karyawan.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -85,6 +87,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/layanan/tiket` | Jawab dan selesaikan tiket dari karyawan |
 | `/layanan/medical` | Klaim biaya berobat, foto kuitansi, dan keputusannya |
 | `/layanan/slip-gaji` | Unggah slip gaji per karyawan setiap bulan (PDF, paling besar 8 MB) |
+| `/layanan/dokumen` | Kelengkapan dokumen setiap karyawan. Filenya dibuka dari detail karyawan |
 | `/layanan/kunjungan` | Rencana dan hasil kunjungan ke nasabah |
 | `/layanan/kinerja` | Target dan pencapaian karyawan setiap bulan |
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
@@ -138,6 +141,8 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET, POST | `/medical` | Klaim sendiri, kirim klaim dan foto kuitansi |
 | DELETE | `/medical/{id}` | Batalkan klaim yang belum diputuskan |
 | GET | `/payslips` | Slip gaji sendiri dan tautan filenya yang berlaku satu jam |
+| GET, POST | `/documents` | Dokumen pribadi sendiri, unggah atau ganti (foto atau PDF, paling besar 8 MB) |
+| DELETE | `/documents/{id}` | Hapus dokumen sendiri |
 | GET, POST | `/visits` | Rencana kunjungan sendiri, tambah rencana |
 | POST | `/visits/{id}` | Laporkan hasil atau batalkan kunjungan |
 | GET | `/performance` | Target dan pencapaian sendiri per bulan |

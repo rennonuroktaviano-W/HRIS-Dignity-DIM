@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { DocumentList } from "@/components/employees/document-list";
 import {
   ActiveButton,
   ResetPasswordButton,
@@ -15,6 +16,7 @@ import { Tag } from "@/components/ui/tag";
 import { findEmployee, monthSummary } from "@/lib/server/admin/employees";
 import { parseId } from "@/lib/server/admin/id";
 import { requireHr } from "@/lib/server/admin/session";
+import { documentsOf } from "@/lib/server/documents";
 import { longDate } from "@/utils/format";
 
 export const metadata: Metadata = { title: "Detail karyawan" };
@@ -26,7 +28,10 @@ export default async function EmployeePage({
   const id = parseId((await params).id);
   const employee = id && (await findEmployee(user, id));
   if (!employee) notFound();
-  const summary = await monthSummary(user, employee.id);
+  const [summary, documents] = await Promise.all([
+    monthSummary(user, employee.id),
+    documentsOf(employee.id, user.timezone),
+  ]);
   const hasAccount = employee.loginName !== null;
   const isSelf = employee.id === user.employeeId;
 
@@ -115,6 +120,7 @@ export default async function EmployeePage({
               <Stat label="Sisa cuti" value={summary.leaveLeft} tone="bg-segment" />
             </dl>
           </section>
+          <DocumentList documents={documents} />
           {!isSelf && (
             <Row
               title={employee.isActive ? "Karyawan keluar" : "Akun ditutup"}

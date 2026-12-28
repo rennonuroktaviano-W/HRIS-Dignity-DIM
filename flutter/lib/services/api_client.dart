@@ -57,7 +57,8 @@ class ApiClient {
         http.MultipartFile.fromBytes(key, value, filename: key),
       );
     }
-    return _send(request);
+    // Internet HP yang lambat butuh waktu lebih untuk mengirim file.
+    return _send(request, timeout * 4);
   }
 
   /// Alamat lengkap untuk [path] di server.
@@ -67,7 +68,7 @@ class ApiClient {
     return Uri.parse('$base/${path.replaceFirst(RegExp(r'^/+'), '')}');
   }
 
-  Future<Object?> _send(http.BaseRequest request) async {
+  Future<Object?> _send(http.BaseRequest request, [Duration? limit]) async {
     request.headers['Accept'] = 'application/json';
     if (token case final token?) {
       request.headers['Authorization'] = 'Bearer $token';
@@ -77,7 +78,7 @@ class ApiClient {
       response = await _client
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(timeout);
+          .timeout(limit ?? timeout);
     } on Exception {
       throw const ApiException(
         'Server tidak bisa dihubungi. Periksa internetmu, lalu coba lagi.',
