@@ -21,6 +21,7 @@
   --color-neutral-soft: #e3e9f4;
   --animate-float: float 4s ease-in-out infinite alternate;
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-drop: drop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-shake: shake 0.4s ease-in-out;
   --font-sans: var(--font-jakarta);
 }
@@ -68,6 +69,13 @@ body {
   }
 }
 
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -81,6 +89,114 @@ body {
     outline: 3px solid var(--color-brand-orange);
     outline-offset: 2px;
   }
+
+  /* Centang dan pilihan bulat. Ukurannya bisa diganti dari komponen. */
+  [type="checkbox"],
+  [type="radio"] {
+    display: grid;
+    flex-shrink: 0;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    appearance: none;
+    cursor: pointer;
+    background: #ffffff;
+    border: 2px solid #8a97b3;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+
+  [type="checkbox"] {
+    border-radius: 30%;
+  }
+
+  [type="radio"] {
+    border-radius: 50%;
+  }
+
+  [type="checkbox"]:checked {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+  }
+
+  [type="radio"]:checked {
+    background: var(--color-brand-orange);
+    border-color: var(--color-brand-orange);
+  }
+
+  [type="checkbox"]::before {
+    width: 0.8em;
+    height: 0.8em;
+    content: "";
+    background: #ffffff;
+    clip-path: polygon(14% 47%, 4% 58%, 39% 90%, 97% 21%, 86% 11%, 38% 68%);
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+
+  [type="radio"]::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    content: "";
+    background: var(--color-brand-navy);
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
+  }
+
+  [type="checkbox"]:checked::before,
+  [type="radio"]:checked::before {
+    transform: scale(1);
+  }
+
+  :is([type="checkbox"], [type="radio"]):disabled {
+    cursor: not-allowed;
+  }
+
+  /* Panah angka dan tanda silang pencarian bawaan browser. */
+  [type="number"] {
+    appearance: textfield;
+  }
+
+  [type="number"]::-webkit-inner-spin-button,
+  [type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+
+  [type="search"]::-webkit-search-cancel-button {
+    width: 1rem;
+    height: 1rem;
+    appearance: none;
+    cursor: pointer;
+    background: var(--color-muted);
+    clip-path: polygon(
+      18% 8%,
+      50% 40%,
+      82% 8%,
+      92% 18%,
+      60% 50%,
+      92% 82%,
+      82% 92%,
+      50% 60%,
+      18% 92%,
+      8% 82%,
+      40% 50%,
+      8% 18%
+    );
+  }
+
+  /* Tanpa latar biru saat browser mengisi login yang tersimpan. */
+  input:-webkit-autofill {
+    background-clip: text;
+    -webkit-text-fill-color: var(--color-brand-navy);
+  }
+}
+
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #b6c3dc transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

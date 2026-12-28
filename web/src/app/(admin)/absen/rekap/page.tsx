@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import { RecapTable } from "@/components/attendance/recap-table";
-import { SelectField } from "@/components/ui/field";
+import { SelectField } from "@/components/ui/select-field";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
@@ -42,13 +42,11 @@ export default async function RecapPage({
               label="Bulan"
               name="bulan"
               defaultValue={recap.month}
-            >
-              {recap.months.map((month) => (
-                <option key={month} value={month}>
-                  {longMonth(month)}
-                </option>
-              ))}
-            </SelectField>
+              options={recap.months.map((month) => ({
+                value: month,
+                label: longMonth(month),
+              }))}
+            />
           </div>
           <button type="submit" className={buttons.soft}>
             Tampilkan

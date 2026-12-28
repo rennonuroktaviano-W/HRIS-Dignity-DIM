@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createHrAction } from "@/app/(pemilik)/pemilik/hr/actions";
 import { NewLoginDialog } from "@/components/employees/new-login-dialog";
-import { SelectField, TextField } from "@/components/ui/field";
+import { TextField } from "@/components/ui/field";
+import { SelectField } from "@/components/ui/select-field";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { NewLogin } from "@/types/admin";
@@ -35,18 +36,14 @@ export function HrForm({
         <SelectField
           label="Perusahaan"
           name="companyId"
-          defaultValue={clientId ?? ""}
+          placeholder="Pilih perusahaan"
+          defaultValue={clientId}
+          options={clients.map(({ id, name, code }) => ({
+            value: id,
+            label: `${name} (${code})`,
+          }))}
           required
-        >
-          <option value="" disabled>
-            Pilih perusahaan
-          </option>
-          {clients.map(({ id, name, code }) => (
-            <option key={id} value={id}>
-              {name} ({code})
-            </option>
-          ))}
-        </SelectField>
+        />
         <TextField
           label="Nama HR"
           name="name"

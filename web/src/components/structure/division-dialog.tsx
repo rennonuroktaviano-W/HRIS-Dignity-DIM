@@ -6,8 +6,9 @@ import {
   saveDivisionAction,
 } from "@/app/(admin)/struktur/actions";
 import { Dialog } from "@/components/ui/dialog";
-import { SelectField, TextField } from "@/components/ui/field";
+import { TextField } from "@/components/ui/field";
 import { SaveBar } from "@/components/ui/save-bar";
+import { SelectField } from "@/components/ui/select-field";
 import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { OrgData, OrgDivision } from "@/types/structure";
@@ -64,27 +65,27 @@ export function DivisionDialog({
           label="Departemen"
           name="departmentId"
           defaultValue={division?.departmentId ?? departmentId ?? ""}
-        >
-          <option value="">Tanpa departemen</option>
-          {data.departments.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </SelectField>
+          options={[
+            { value: "", label: "Tanpa departemen" },
+            ...data.departments.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            })),
+          ]}
+        />
         <SelectField
           label="Head divisi"
           name="headId"
           defaultValue={division?.headId ?? ""}
           hint="Otomatis masuk ke divisi ini."
-        >
-          <option value="">Belum ada</option>
-          {data.people.map(({ id, name, position }) => (
-            <option key={id} value={id}>
-              {name}, {position}
-            </option>
-          ))}
-        </SelectField>
+          options={[
+            { value: "", label: "Belum ada" },
+            ...data.people.map(({ id, name, position }) => ({
+              value: id,
+              label: `${name}, ${position}`,
+            })),
+          ]}
+        />
         {candidates.length > 0 && (
           <fieldset className="min-w-0">
             <legend className="font-bold">Masukkan anggota</legend>
@@ -100,19 +101,19 @@ export function DivisionDialog({
               placeholder="Cari nama"
               className="mt-2 h-12 w-full rounded-2xl bg-field px-4 placeholder:text-muted"
             />
-            <div className="mt-2 grid max-h-52 gap-1 overflow-y-auto">
+            <div className="mt-2 grid max-h-52 thin-scroll gap-1 overflow-y-auto">
               {candidates.map((person) => (
                 <label
                   key={person.id}
                   // Yang tidak cocok disembunyikan saja, supaya centangnya tetap.
                   hidden={!person.name.toLowerCase().includes(query)}
-                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-canvas px-3 py-1.5 text-sm [&[hidden]]:hidden"
+                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-canvas px-3 py-1.5 text-sm transition hover:bg-pale has-checked:bg-pale [&[hidden]]:hidden"
                 >
                   <input
                     type="checkbox"
                     name="members"
                     value={person.id}
-                    className="size-5 shrink-0 accent-brand"
+                    className="size-5"
                   />
                   <span className="min-w-0">
                     <b className="block">{person.name}</b>

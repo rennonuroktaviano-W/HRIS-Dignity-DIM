@@ -718,3 +718,35 @@
 
 **Commit terkait:**
 - Menambahkan like dan komentar di pengumuman
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Semua formulir web
+
+**Ringkasan:** Semua isian bawaan browser di web diganti dengan desain Dignity.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Dropdown dengan pencarian untuk daftar panjang.
+- [x] Kalender, pemilih jam, saran jabatan dan divisi, serta tombol kurang dan tambah untuk angka.
+
+#### UI Update
+- [x] Tampilan baru untuk centang, pilihan bulat, dan kotak pencarian.
+- [x] Pesan salah tampil di bawah isian, bukan balon bawaan browser.
+
+#### Logic Update
+- [x] Semua pilihan bisa dipakai dengan mouse dan papan ketik, juga di layar HP.
+- [x] Waktu terbit pengumuman dipisah menjadi tanggal dan jam.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji penyimpanan dari isian baru di database percobaan.
+
+**Commit terkait:**
+- Mengganti isian bawaan browser dengan desain Dignity

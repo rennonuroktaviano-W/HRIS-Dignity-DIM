@@ -112,7 +112,6 @@ function PositionRow({ position }: { position: OrgPosition }) {
         >
           <input
             autoFocus
-            required
             maxLength={100}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -121,7 +120,7 @@ function PositionRow({ position }: { position: OrgPosition }) {
           />
           <button
             type="submit"
-            disabled={save.isPending}
+            disabled={save.isPending || !draft.trim()}
             className={`${linkStyle} text-brand hover:bg-pale`}
           >
             Simpan

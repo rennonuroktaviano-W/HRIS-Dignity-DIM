@@ -5,6 +5,7 @@ import {
   addHolidaysAction,
   removeHolidayAction,
 } from "@/app/(admin)/kantor/actions";
+import { DateField } from "@/components/ui/date-field";
 import { TextField } from "@/components/ui/field";
 import { SaveBar } from "@/components/ui/save-bar";
 import { panel } from "@/components/ui/styles";
@@ -59,20 +60,18 @@ export function Holidays({
           required
         />
         <div className="grid items-start gap-3 sm:grid-cols-2">
-          <TextField
+          <DateField
             label="Tanggal"
             name="start"
-            type="date"
             min={min}
             max={max}
             value={start}
             onChange={(event) => setStart(event.target.value)}
             required
           />
-          <TextField
+          <DateField
             label="Sampai tanggal"
             name="end"
-            type="date"
             min={start || min}
             max={max}
             hint="Kosongkan kalau hanya satu hari."

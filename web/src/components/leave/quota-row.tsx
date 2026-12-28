@@ -6,6 +6,7 @@ import { quotaColumns } from "@/components/leave/quota-columns";
 import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { listQuotas } from "@/lib/server/admin/quotas";
+import { invalidMessage } from "@/utils/native-input";
 
 type Row = Awaited<ReturnType<typeof listQuotas>>["rows"][number];
 
@@ -13,6 +14,7 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
   // Null berarti angkanya belum diubah di layar.
   const [draft, setDraft] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [invalid, setInvalid] = useState("");
   const save = useServerAction(saveQuotaAction, () => {
     setDraft(null);
     setIsSaved(true);
@@ -60,12 +62,17 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
             min={0}
             max={60}
             value={draft ?? row.quota}
+            onInvalid={(event) => {
+              event.preventDefault();
+              setInvalid(invalidMessage(event.currentTarget));
+            }}
             onChange={(event) => {
+              setInvalid("");
               setDraft(event.target.value);
               setIsSaved(false);
             }}
             aria-label={`Jatah cuti ${row.name}`}
-            className="h-12 w-20 rounded-2xl border border-segment bg-white px-3 text-center text-base font-bold"
+            className="h-12 w-20 rounded-2xl border border-segment bg-white px-3 text-center text-base font-bold outline-none focus:border-brand focus:ring-2 focus:ring-brand"
           />
           <span className="text-muted">hari</span>
           <button
@@ -79,9 +86,9 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
             {save.isPending ? "Menyimpan" : "Simpan"}
           </button>
         </div>
-        {save.error ? (
+        {invalid || save.error ? (
           <p role="alert" className="mt-1 text-[13px] text-danger">
-            {save.error}
+            {invalid || save.error}
           </p>
         ) : (
           <p

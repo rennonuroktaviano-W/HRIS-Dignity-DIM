@@ -7,7 +7,10 @@ import {
   createEmployeeAction,
   updateEmployeeAction,
 } from "@/app/(admin)/karyawan/actions";
-import { CheckField, SelectField, TextField } from "@/components/ui/field";
+import { ComboField } from "@/components/ui/combo-field";
+import { DateField } from "@/components/ui/date-field";
+import { CheckField, TextField } from "@/components/ui/field";
+import { SelectField } from "@/components/ui/select-field";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type {
@@ -17,6 +20,8 @@ import type {
   Option,
 } from "@/types/admin";
 import { NewLoginDialog } from "./new-login-dialog";
+
+const toOption = ({ id, name }: Option) => ({ value: id, label: name });
 
 export function EmployeeForm({
   employee,
@@ -81,66 +86,47 @@ export function EmployeeForm({
             maxLength={30}
             required
           />
-          <TextField
+          <DateField
             label="Tanggal bergabung"
             name="joinedOn"
-            type="date"
             defaultValue={employee?.joinedOn ?? ""}
           />
-          <TextField
+          <ComboField
             label="Jabatan"
             name="position"
             defaultValue={employee?.position}
-            list="positions"
-            autoComplete="off"
+            suggestions={positions}
             hint="Nama baru otomatis masuk daftar jabatan."
             maxLength={100}
             required
           />
-          <TextField
+          <ComboField
             label="Divisi"
             name="division"
             defaultValue={employee?.division}
-            list="divisions"
-            autoComplete="off"
+            suggestions={divisions}
             hint="Nama baru otomatis masuk daftar divisi."
             maxLength={100}
             required
           />
-          <datalist id="positions">
-            {positions.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-          <datalist id="divisions">
-            {divisions.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
           <SelectField
             label="Kantor"
             name="officeId"
             defaultValue={employee?.officeId ?? ""}
-          >
-            <option value="">Kantor terdekat</option>
-            {offices.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </SelectField>
+            options={[
+              { value: "", label: "Kantor terdekat" },
+              ...offices.map(toOption),
+            ]}
+          />
           <SelectField
             label="Atasan"
             name="managerId"
             defaultValue={employee?.managerId ?? ""}
-          >
-            <option value="">Belum diatur</option>
-            {managers.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </SelectField>
+            options={[
+              { value: "", label: "Belum diatur" },
+              ...managers.map(toOption),
+            ]}
+          />
           <CheckField
             label="Boleh absen dari luar kantor"
             name="canWorkOutside"

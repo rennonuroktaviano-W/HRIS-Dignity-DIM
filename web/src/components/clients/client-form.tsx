@@ -5,11 +5,13 @@ import {
   createClientAction,
   updateClientAction,
 } from "@/app/(pemilik)/pemilik/klien/actions";
-import { SelectField, TextField } from "@/components/ui/field";
+import { TextField } from "@/components/ui/field";
+import { SelectField } from "@/components/ui/select-field";
 import { buttons, panel } from "@/components/ui/styles";
+import { TimeField } from "@/components/ui/time-field";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Client } from "@/types/admin";
-import { TIMEZONE_LABELS } from "@/utils/timezones";
+import { TIMEZONE_OPTIONS } from "@/utils/timezones";
 
 export function ClientForm({ client }: { client?: Client }) {
   const { run, isPending, error } = useServerAction((form: FormData) =>
@@ -46,28 +48,24 @@ export function ClientForm({ client }: { client?: Client }) {
           }
           required
         />
-        <TextField
+        <TimeField
           label="Jam masuk"
           name="workStart"
-          type="time"
           defaultValue={client?.workStart ?? "08:00"}
           required
         />
-        <TextField
+        <TimeField
           label="Jam pulang"
           name="workEnd"
-          type="time"
           defaultValue={client?.workEnd ?? "17:00"}
           required
         />
         {!client && (
-          <SelectField label="Zona waktu" name="timezone">
-            {Object.entries(TIMEZONE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </SelectField>
+          <SelectField
+            label="Zona waktu"
+            name="timezone"
+            options={TIMEZONE_OPTIONS}
+          />
         )}
       </div>
       <p role="alert" className="text-sm text-danger empty:hidden">

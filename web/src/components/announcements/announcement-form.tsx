@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { saveAnnouncementAction } from "@/app/(admin)/pengumuman/actions";
 import { BrandArc } from "@/components/ui/brand-arc";
+import { DateField } from "@/components/ui/date-field";
 import { CheckField, TextAreaField, TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { buttons, panel } from "@/components/ui/styles";
+import { TimeField } from "@/components/ui/time-field";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Announcement } from "@/types/admin";
 
@@ -34,6 +36,12 @@ export function AnnouncementForm({
   );
   const [allowComments, setAllowComments] = useState(
     announcement?.allowComments ?? true,
+  );
+  const planned =
+    announcement?.status === "scheduled" ? announcement.publishedAt : null;
+  const [publishDate, setPublishDate] = useState(planned?.slice(0, 10) ?? "");
+  const [publishTime, setPublishTime] = useState(
+    planned?.slice(11, 16) ?? "08:00",
   );
   const { run, isPending, error } = useServerAction(
     saveAnnouncementAction.bind(null, announcement?.id ?? null),
@@ -123,7 +131,6 @@ export function AnnouncementForm({
                   value={value}
                   checked={when === value}
                   onChange={() => setWhen(value)}
-                  className="accent-brand-orange"
                 />
                 {label}
               </label>
@@ -131,17 +138,27 @@ export function AnnouncementForm({
           </div>
         </fieldset>
         {when === "schedule" && (
-          <TextField
-            label="Tanggal dan jam terbit"
-            name="publishAt"
-            type="datetime-local"
-            defaultValue={
-              announcement?.status === "scheduled"
-                ? announcement.publishedAt?.slice(0, 16)
-                : undefined
-            }
-            required
-          />
+          <div className="grid items-start gap-3 sm:grid-cols-2">
+            <DateField
+              label="Tanggal terbit"
+              name="publishDate"
+              value={publishDate}
+              onChange={(event) => setPublishDate(event.target.value)}
+              required
+            />
+            <TimeField
+              label="Jam terbit"
+              name="publishTime"
+              value={publishTime}
+              onChange={(event) => setPublishTime(event.target.value)}
+              required
+            />
+            <input
+              type="hidden"
+              name="publishAt"
+              value={`${publishDate}T${publishTime}`}
+            />
+          </div>
         )}
         <p role="alert" className="text-sm text-danger empty:hidden">
           {error}

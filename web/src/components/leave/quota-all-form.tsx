@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { saveAllQuotasAction } from "@/app/(admin)/cuti/actions";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { TextField } from "@/components/ui/field";
+import { NumberField } from "@/components/ui/number-field";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 
@@ -37,12 +37,10 @@ export function QuotaAllForm({
           setIsAsking(true);
         }}
       >
-        <div className="w-40">
-          <TextField
+        <div className="w-60">
+          <NumberField
             label="Jatah (hari)"
             name="days"
-            type="number"
-            inputMode="numeric"
             required
             min={0}
             max={60}

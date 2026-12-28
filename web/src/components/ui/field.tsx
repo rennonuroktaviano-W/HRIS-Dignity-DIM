@@ -1,32 +1,96 @@
-import type { ComponentProps, ReactNode } from "react";
+"use client";
 
-const control =
-  "block h-6 w-full bg-transparent text-base font-semibold text-brand-navy outline-none placeholder:font-normal placeholder:text-muted";
+import {
+  useId,
+  useState,
+  type ComponentProps,
+  type InvalidEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
+import {
+  invalidMessage,
+  isFirstInvalid,
+  type NativeField,
+} from "@/utils/native-input";
 
-type FieldProps = {
+export const control =
+  "block h-6 w-full bg-transparent text-left text-base font-semibold text-brand-navy outline-none placeholder:font-normal placeholder:text-muted";
+
+export type FieldProps = {
   label: string;
   name: string;
   hint?: string;
 };
 
-function Frame({
+/** Pesan salah di bawah isian, pengganti balon bawaan browser. */
+export function useFieldError() {
+  const [error, setError] = useState("");
+  return {
+    error,
+    clearError: () => setError(""),
+    /** `focus` diisi kalau yang terlihat bukan kolom aslinya. */
+    showInvalid: (event: InvalidEvent<NativeField>, focus?: HTMLElement | null) => {
+      event.preventDefault();
+      const field = event.currentTarget;
+      setError(invalidMessage(field));
+      if (isFirstInvalid(field)) (focus ?? field).focus();
+    },
+  };
+}
+
+export function Frame({
+  id,
   label,
-  name,
   hint,
+  error,
+  frameRef,
+  action,
   children,
-}: FieldProps & { children: ReactNode }) {
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string;
+  frameRef?: Ref<HTMLDivElement>;
+  /** Tombol atau ikon di sisi kanan. */
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="min-w-0">
-      <div className="rounded-[18px] border-2 border-transparent bg-field px-4 py-2 transition focus-within:border-brand focus-within:bg-white">
-        <label htmlFor={name} className="block text-xs leading-[17px] text-muted">
-          {label}
-        </label>
-        {children}
+      <div
+        ref={frameRef}
+        className={`relative flex items-center gap-2 rounded-[18px] border-2 px-4 py-2 transition focus-within:border-brand focus-within:bg-white has-[input:disabled]:opacity-60 ${
+          error ? "border-danger bg-danger-soft" : "border-transparent bg-field"
+        }`}
+      >
+        <div className="min-w-0 flex-1">
+          <label
+            id={`${id}-label`}
+            htmlFor={id}
+            className="block text-xs leading-[17px] text-muted"
+          >
+            {label}
+          </label>
+          {children}
+        </div>
+        {action}
       </div>
-      {hint && (
-        <p id={`${name}-hint`} className="mt-1.5 px-1 text-[13px] text-muted">
-          {hint}
+      {error ? (
+        <p
+          id={`${id}-hint`}
+          role="alert"
+          className="mt-1.5 px-1 text-[13px] font-semibold text-danger"
+        >
+          {error}
         </p>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className="mt-1.5 px-1 text-[13px] text-muted">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );
@@ -35,14 +99,24 @@ function Frame({
 export function TextField({
   label,
   hint,
+  action,
+  onChange,
   ...input
-}: FieldProps & ComponentProps<"input">) {
+}: FieldProps & ComponentProps<"input"> & { action?: ReactNode }) {
+  const id = useId();
+  const { error, clearError, showInvalid } = useFieldError();
   return (
-    <Frame label={label} name={input.name} hint={hint}>
+    <Frame id={id} label={label} hint={hint} error={error} action={action}>
       <input
-        id={input.name}
-        aria-describedby={hint && `${input.name}-hint`}
+        id={id}
+        aria-describedby={error || hint ? `${id}-hint` : undefined}
+        aria-invalid={Boolean(error)}
         className={control}
+        onInvalid={showInvalid}
+        onChange={(event) => {
+          clearError();
+          onChange?.(event);
+        }}
         {...input}
       />
     </Frame>
@@ -52,36 +126,29 @@ export function TextField({
 export function TextAreaField({
   label,
   hint,
+  onChange,
+  rows = 3,
   ...textarea
 }: FieldProps & ComponentProps<"textarea">) {
+  const id = useId();
+  const { error, clearError, showInvalid } = useFieldError();
   return (
-    <Frame label={label} name={textarea.name} hint={hint}>
+    <Frame id={id} label={label} hint={hint} error={error}>
       <textarea
-        id={textarea.name}
-        aria-describedby={hint && `${textarea.name}-hint`}
-        className="block w-full resize-y bg-transparent text-base leading-7 text-brand-navy outline-none placeholder:text-muted"
+        id={id}
+        rows={rows}
+        style={{ minHeight: rows * 28 }}
+        aria-describedby={error || hint ? `${id}-hint` : undefined}
+        aria-invalid={Boolean(error)}
+        // Tingginya mengikuti isi kalau browsernya mendukung.
+        className="block field-sizing-content max-h-[60vh] w-full resize-y bg-transparent text-base leading-7 text-brand-navy outline-none placeholder:text-muted supports-[field-sizing:content]:resize-none"
+        onInvalid={showInvalid}
+        onChange={(event) => {
+          clearError();
+          onChange?.(event);
+        }}
         {...textarea}
       />
-    </Frame>
-  );
-}
-
-export function SelectField({
-  label,
-  hint,
-  children,
-  ...select
-}: FieldProps & ComponentProps<"select">) {
-  return (
-    <Frame label={label} name={select.name} hint={hint}>
-      <select
-        id={select.name}
-        aria-describedby={hint && `${select.name}-hint`}
-        className={control}
-        {...select}
-      >
-        {children}
-      </select>
     </Frame>
   );
 }
@@ -92,12 +159,8 @@ export function CheckField({
   ...input
 }: FieldProps & ComponentProps<"input">) {
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-[18px] bg-field px-4 py-3">
-      <input
-        type="checkbox"
-        className="size-6 shrink-0 accent-brand"
-        {...input}
-      />
+    <label className="flex cursor-pointer items-center gap-4 rounded-[18px] border-2 border-transparent bg-field px-4 py-2.5 transition hover:bg-pale has-checked:border-brand has-checked:bg-white has-disabled:cursor-not-allowed has-disabled:opacity-60">
+      <input type="checkbox" className="size-6" {...input} />
       <span>
         <span className="block text-[15px] font-semibold">{label}</span>
         {hint && <span className="block text-[13px] text-muted">{hint}</span>}

@@ -54,24 +54,24 @@ export function LoginScreen() {
           maxLength={150}
           required
         />
-        <div className="relative [&_input]:pr-16">
-          <TextField
-            label="Password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="current-password"
-            required
-          />
-          <button
-            type="button"
-            aria-pressed={showPassword}
-            aria-label="Tampilkan password"
-            onClick={() => setShowPassword((shown) => !shown)}
-            className="absolute inset-y-1.5 right-2 rounded-xl px-3 text-sm font-semibold text-brand"
-          >
-            {showPassword ? "Tutup" : "Lihat"}
-          </button>
-        </div>
+        <TextField
+          label="Password"
+          name="password"
+          type={showPassword ? "text" : "password"}
+          autoComplete="current-password"
+          required
+          action={
+            <button
+              type="button"
+              aria-pressed={showPassword}
+              aria-label="Tampilkan password"
+              onClick={() => setShowPassword((shown) => !shown)}
+              className="-mr-2 h-10 rounded-xl px-3 text-sm font-semibold text-brand"
+            >
+              {showPassword ? "Tutup" : "Lihat"}
+            </button>
+          }
+        />
         <p role="alert" className="text-sm text-danger empty:hidden">
           {error}
         </p>

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { saveScheduleAction } from "@/app/(admin)/kantor/actions";
-import { SelectField, TextField } from "@/components/ui/field";
 import { SaveBar } from "@/components/ui/save-bar";
+import { SelectField } from "@/components/ui/select-field";
 import { panel } from "@/components/ui/styles";
+import { TimeField } from "@/components/ui/time-field";
 import { useServerAction } from "@/hooks/use-server-action";
-import { TIMEZONE_LABELS } from "@/utils/timezones";
+import { TIMEZONE_OPTIONS } from "@/utils/timezones";
 
 export function ScheduleForm({
   workStart,
@@ -38,27 +39,24 @@ export function ScheduleForm({
           yang sudah masuk tidak berubah.
         </p>
       </div>
-      <TextField
+      <TimeField
         label="Jam masuk"
         name="workStart"
-        type="time"
         defaultValue={workStart}
         required
       />
-      <TextField
+      <TimeField
         label="Jam pulang"
         name="workEnd"
-        type="time"
         defaultValue={workEnd}
         required
       />
-      <SelectField label="Zona waktu" name="timezone" defaultValue={timezone}>
-        {Object.entries(TIMEZONE_LABELS).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </SelectField>
+      <SelectField
+        label="Zona waktu"
+        name="timezone"
+        defaultValue={timezone}
+        options={TIMEZONE_OPTIONS}
+      />
       <SaveBar
         label="Simpan jam kerja"
         savedNote={isSaved ? "Jam kerja tersimpan" : ""}

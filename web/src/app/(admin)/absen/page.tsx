@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { AttendanceList } from "@/components/attendance/attendance-list";
 import { Icon } from "@/components/ui/icon";
+import { DateField } from "@/components/ui/date-field";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
@@ -82,14 +83,14 @@ export default async function AttendancePage({
       />
       <section className={panel}>
         <Form action="/absen" className="mb-3 flex flex-wrap gap-2">
-          <input
+          <DateField
             key={day.date}
-            type="date"
+            label="Tanggal"
             name="tanggal"
-            aria-label="Tanggal"
             defaultValue={day.date}
             max={day.today}
-            className="h-12 rounded-2xl bg-field px-4 text-base font-semibold outline-none focus:ring-2 focus:ring-brand"
+            required
+            isCompact
           />
           {day.status && (
             <input type="hidden" name="status" value={day.status} />

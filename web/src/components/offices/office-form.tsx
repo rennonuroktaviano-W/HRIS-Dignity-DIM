@@ -5,6 +5,7 @@ import { useState } from "react";
 import { saveOfficeAction } from "@/app/(admin)/kantor/actions";
 import { TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import { NumberField } from "@/components/ui/number-field";
 import { SaveBar } from "@/components/ui/save-bar";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -66,10 +67,10 @@ export function OfficeForm({ office }: { office?: Office }) {
           maxLength={100}
           required
         />
-        <TextField
+        <NumberField
           label="Jarak absen paling jauh (meter)"
           name="radius"
-          type="number"
+          step={10}
           min={20}
           max={5000}
           value={radius}

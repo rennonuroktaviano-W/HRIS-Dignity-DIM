@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import { savePlacementAction } from "@/app/(admin)/struktur/actions";
-import { CheckField, SelectField } from "@/components/ui/field";
+import { CheckField } from "@/components/ui/field";
 import { SaveBar } from "@/components/ui/save-bar";
+import { SelectField } from "@/components/ui/select-field";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { OrgData, OrgPerson } from "@/types/structure";
 import { Avatar } from "./avatar";
+
+const toOption = ({ id, name }: { id: number; name: string }) => ({
+  value: id,
+  label: name,
+});
 
 /** Tempat HR mengatur jabatan, divisi, dan atasan satu orang. */
 export function PersonPanel({
@@ -67,13 +73,8 @@ export function PersonPanel({
           label="Jabatan"
           name="positionId"
           defaultValue={position?.id}
-        >
-          {data.positions.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </SelectField>
+          options={data.positions.map(toOption)}
+        />
         <SelectField
           label="Divisi"
           name="divisionId"
@@ -82,14 +83,11 @@ export function PersonPanel({
             setDivision(event.target.value);
             setWillLead(false);
           }}
-        >
-          <option value="">Belum masuk divisi</option>
-          {data.divisions.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </SelectField>
+          options={[
+            { value: "", label: "Belum masuk divisi" },
+            ...data.divisions.map(toOption),
+          ]}
+        />
         <CheckField
           label="Head divisi"
           name="isHead"
@@ -103,18 +101,15 @@ export function PersonPanel({
           name="managerId"
           defaultValue={person.managerId ?? ""}
           hint="Membentuk tim kecil kalau satu divisi."
-        >
-          <option value="">Tidak ada</option>
-          {person.managerId !== null &&
-            !managers.some(({ id }) => id === person.managerId) && (
-              <option value={person.managerId}>Atasan nonaktif</option>
-            )}
-          {managers.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </SelectField>
+          options={[
+            { value: "", label: "Tidak ada" },
+            ...(person.managerId !== null &&
+            !managers.some(({ id }) => id === person.managerId)
+              ? [{ value: person.managerId, label: "Atasan nonaktif" }]
+              : []),
+            ...managers.map(toOption),
+          ]}
+        />
         <SaveBar
           label="Simpan"
           savedNote={note}
