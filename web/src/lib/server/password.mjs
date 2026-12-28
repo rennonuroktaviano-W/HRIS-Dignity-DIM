@@ -10,12 +10,11 @@ const LENGTH = 32;
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 200;
 
-// Tanpa huruf dan angka yang mirip, supaya mudah dibaca.
-const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
-
-/** Password acak untuk akun baru atau yang di-reset. */
-export const newPassword = () =>
-  Array.from({ length: 10 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
+/**
+ * Password 8 angka untuk akun baru atau yang di-reset. Angka pertama bukan nol,
+ * supaya tidak hilang saat daftarnya dibuka di Excel.
+ */
+export const newPassword = () => String(randomInt(10_000_000, 100_000_000));
 
 /** @param {string} password */
 export async function hashPassword(password) {

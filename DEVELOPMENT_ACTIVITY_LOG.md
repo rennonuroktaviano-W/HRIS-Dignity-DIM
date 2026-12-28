@@ -307,3 +307,32 @@
 
 **Commit terkait:**
 - Menambahkan web admin untuk kantor dan karyawan
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Password akun karyawan
+
+**Ringkasan:** Mengganti bentuk password buatan sistem menjadi 8 angka acak supaya mudah dibaca dan diketik.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- [x] Membuat password 8 angka acak untuk akun baru, reset password, dan impor.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Mengganti password 27 akun di `hris_v2` dengan angka acak dan mencocokkannya satu per satu.
+
+#### Integration Update
+- [x] Menguji login API dengan password baru.
+
+**Commit terkait:**
+- Memakai angka acak untuk password akun
