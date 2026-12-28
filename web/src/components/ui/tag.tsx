@@ -1,14 +1,18 @@
 const TONES = {
   success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
   neutral: "bg-neutral-soft text-neutral",
   brand: "bg-pale text-brand",
 };
+
+export type Tone = keyof typeof TONES;
 
 export function Tag({
   tone,
   children,
 }: {
-  tone: keyof typeof TONES;
+  tone: Tone;
   children: string;
 }) {
   return (

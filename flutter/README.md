@@ -55,6 +55,7 @@ Jam di aplikasi mengikuti jam server, bukan jam HP.
 1. Lokasi dicek. Absen kantor berlaku sampai 100 meter dari titik kantor.
 2. Karyawan yang diizinkan HR bisa absen dari luar untuk kerja lapangan atau WFH.
 3. Selfie diambil dengan kamera depan, lalu diperiksa sebelum dikirim.
+4. Lampiran cuti dan izin hanya berupa foto dari kamera atau galeri. Foto dikecilkan sebelum dikirim.
 
 Hasil cek lokasi berlaku 10 menit. Jam absen memakai waktu selfie diambil.
 

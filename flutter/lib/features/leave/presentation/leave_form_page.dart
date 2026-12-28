@@ -1,5 +1,6 @@
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
@@ -21,7 +22,7 @@ class LeaveFormPage extends StatefulWidget {
 }
 
 class _LeaveFormPageState extends State<LeaveFormPage> {
-  static const _maxAttachmentBytes = 5 * 1024 * 1024;
+  static const _maxPhotoBytes = 5 * 1024 * 1024;
 
   final _formKey = GlobalKey<FormState>();
   final _buttonKey = GlobalKey();
@@ -32,7 +33,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
   DateTime? _end;
   String? _dateError;
 
-  LeaveAttachment? _attachment;
+  Uint8List? _photo;
   bool _sending = false;
 
   @override
@@ -100,24 +101,46 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
         : null;
   }
 
-  Future<void> _pickAttachment() async {
-    final file = await openFile(
-      acceptedTypeGroups: const [
-        XTypeGroup(
-          label: 'Foto atau PDF',
-          extensions: ['pdf', 'jpg', 'jpeg', 'png'],
-          mimeTypes: ['application/pdf', 'image/jpeg', 'image/png'],
-        ),
-      ],
+  Future<void> _pickPhoto() async {
+    FocusScope.of(context).unfocus();
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => const _PhotoSourceSheet(),
     );
-    if (file == null) return;
-    final bytes = await file.readAsBytes();
-    if (!mounted) return;
-    if (bytes.length > _maxAttachmentBytes) {
-      showMessage(context, 'Ukuran lampiran paling besar 5 MB.');
+    if (source == null) return;
+
+    final Uint8List bytes;
+    try {
+      // Foto kamera bisa lebih dari 5 MB, jadi dikecilkan dulu.
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      bytes = await file.readAsBytes();
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      showMessage(
+        context,
+        error.code.contains('access_denied')
+            ? 'Izinkan kamera atau galeri di pengaturan HP.'
+            : 'Foto tidak bisa dibuka. Coba foto lain.',
+      );
       return;
     }
-    setState(() => _attachment = (name: file.name, bytes: bytes));
+    if (!mounted) return;
+    if (!isPhoto(bytes)) {
+      showMessage(context, 'Lampiran harus berupa foto JPG, PNG, atau WebP.');
+      return;
+    }
+    if (bytes.length > _maxPhotoBytes) {
+      showMessage(context, 'Ukuran foto paling besar 5 MB.');
+      return;
+    }
+    setState(() => _photo = bytes);
   }
 
   Future<void> _submit() async {
@@ -136,7 +159,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
           start: _start!,
           end: _end!,
           reason: _reason.text.trim(),
-          attachment: _attachment,
+          photo: _photo,
         ),
       );
     } on ApiException catch (error) {
@@ -227,10 +250,10 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
             validator: (value) =>
                 value == null || value.trim().isEmpty ? 'Isi alasan' : null,
           ),
-          _AttachmentButton(
-            name: _attachment?.name,
-            onTap: _pickAttachment,
-            onRemove: () => setState(() => _attachment = null),
+          _PhotoButton(
+            photo: _photo,
+            onTap: _pickPhoto,
+            onRemove: () => setState(() => _photo = null),
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 320),
@@ -378,15 +401,40 @@ class _DateField extends StatelessWidget {
   );
 }
 
-class _AttachmentButton extends StatelessWidget {
-  const _AttachmentButton({
-    required this.name,
+class _PhotoSourceSheet extends StatelessWidget {
+  const _PhotoSourceSheet();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_camera_rounded),
+            title: const Text('Ambil foto'),
+            onTap: () => Navigator.pop(context, ImageSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_rounded),
+            title: const Text('Pilih dari galeri'),
+            onTap: () => Navigator.pop(context, ImageSource.gallery),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _PhotoButton extends StatelessWidget {
+  const _PhotoButton({
+    required this.photo,
     required this.onTap,
     required this.onRemove,
   });
 
-  /// Nama file yang dipilih.
-  final String? name;
+  final Uint8List? photo;
   final VoidCallback onTap;
   final VoidCallback onRemove;
 
@@ -394,10 +442,22 @@ class _AttachmentButton extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 8,
     children: [
+      if (photo case final photo?)
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Image.memory(
+            photo,
+            width: 60,
+            height: 60,
+            cacheWidth: 180,
+            fit: BoxFit.cover,
+            semanticLabel: 'Foto lampiran',
+          ),
+        ),
       Expanded(child: _picker()),
-      if (name != null)
+      if (photo != null)
         IconButton(
-          tooltip: 'Hapus lampiran',
+          tooltip: 'Hapus foto',
           onPressed: onRemove,
           icon: const Icon(Icons.close_rounded),
         ),
@@ -420,12 +480,8 @@ class _AttachmentButton extends StatelessWidget {
           fontWeight: FontWeight.w600,
         ),
       ),
-      icon: const Icon(Icons.attach_file_rounded, size: 22),
-      label: Text(
-        name ?? 'Tambah lampiran (opsional)',
-        maxLines: name == null ? null : 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      icon: const Icon(Icons.add_a_photo_rounded, size: 22),
+      label: Text(photo == null ? 'Tambah foto (opsional)' : 'Ganti foto'),
     ),
   );
 }

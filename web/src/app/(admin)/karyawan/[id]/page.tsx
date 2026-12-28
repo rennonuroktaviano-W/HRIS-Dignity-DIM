@@ -15,15 +15,9 @@ import { Tag } from "@/components/ui/tag";
 import { findEmployee, monthSummary } from "@/lib/server/admin/employees";
 import { parseId } from "@/lib/server/admin/id";
 import { requireHr } from "@/lib/server/admin/session";
+import { longDate } from "@/utils/format";
 
 export const metadata: Metadata = { title: "Detail karyawan" };
-
-function longDate(date: string) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("id-ID", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  });
-}
 
 export default async function EmployeePage({
   params,

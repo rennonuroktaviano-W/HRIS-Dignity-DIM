@@ -47,7 +47,15 @@ class LeaveRequest {
   final String? reviewNote;
 }
 
-typedef LeaveAttachment = ({String name, Uint8List bytes});
+/// Jenis file dilihat dari isinya: JPG, PNG, atau WebP.
+bool isPhoto(Uint8List bytes) {
+  bool matches(List<int> signature, [int offset = 0]) =>
+      bytes.length >= offset + signature.length &&
+      signature.indexed.every((item) => bytes[offset + item.$1] == item.$2);
+  return matches([0xFF, 0xD8, 0xFF]) ||
+      matches([0x89, 0x50, 0x4E, 0x47]) ||
+      (matches('RIFF'.codeUnits) && matches('WEBP'.codeUnits, 8));
+}
 
 /// Pengajuan yang belum dikirim.
 class LeaveDraft {
@@ -56,14 +64,14 @@ class LeaveDraft {
     required this.start,
     required this.end,
     required this.reason,
-    this.attachment,
+    this.photo,
   });
 
   final LeaveType type;
   final DateTime start;
   final DateTime end;
   final String reason;
-  final LeaveAttachment? attachment;
+  final Uint8List? photo;
 }
 
 class LeaveBalance {

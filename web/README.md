@@ -42,7 +42,7 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 Password lama tidak ikut dipindahkan. Password baru ditulis ke `storage/akun`. Bagikan ke karyawan, lalu hapus filenya.
 
-Hari libur, jatah cuti, pengumuman, dan persetujuan cuti serta absen luar belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
+Hari libur, jatah cuti, dan pengumuman belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
 
 ## Halaman admin
 
@@ -53,9 +53,15 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/karyawan` | Daftar dan pencarian karyawan |
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
+| `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
+| `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
+| `/cuti` | Pengajuan cuti, izin, dan sakit |
+| `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
 | `/kantor` | Titik kantor dan jarak absen |
 
 HR hanya bisa melihat dan mengubah data perusahaannya. Setiap server action memeriksa sesi dan perusahaan lagi. Password baru hanya tampil sekali dan tidak tersimpan sebagai teks biasa.
+
+Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta dimuat setelah tombolnya ditekan, karena titik lokasi dikirim ke OpenStreetMap atau Google.
 
 Isi `NEXT_PUBLIC_SITE_URL` dengan alamat `https://` saat dipasang di server, supaya cookie hanya dikirim lewat koneksi terenkripsi.
 
@@ -75,7 +81,7 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET | `/announcements` | Pengumuman yang sudah terbit |
 | POST | `/announcements/{id}/read` | Tandai sudah dibaca |
 
-Akun terkunci 15 menit setelah 5 kali salah password. Jarak, izin absen luar, jumlah hari cuti, dan sisa cuti selalu dihitung ulang di server.
+Akun terkunci 15 menit setelah 5 kali salah password. Selfie dan lampiran harus berupa foto JPG, PNG, atau WebP, paling besar 5 MB. Jarak, izin absen luar, jumlah hari cuti, dan sisa cuti selalu dihitung ulang di server.
 
 Website ini meminta mesin pencari untuk tidak mengindeksnya. Itu bukan pengganti login.
 
@@ -89,7 +95,7 @@ Website ini meminta mesin pencari untuk tidak mengindeksnya. Itu bukan pengganti
 | `services` | Komunikasi dengan API |
 | `lib` | Konfigurasi aplikasi |
 | `lib/server` | Database, login, dan aturan absen serta cuti |
-| `lib/server/admin` | Sesi HR serta pengelolaan kantor dan karyawan |
+| `lib/server/admin` | Sesi HR serta pengelolaan kantor, karyawan, absen, dan cuti |
 | `types` | Tipe TypeScript bersama |
 | `utils` | Fungsi bantu |
 

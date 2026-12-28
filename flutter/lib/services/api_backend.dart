@@ -139,7 +139,7 @@ class ApiBackend implements HrisBackend {
         'end': _date(draft.end),
         'reason': draft.reason,
       },
-      files: {'attachment': ?draft.attachment?.bytes},
+      files: {'attachment': ?draft.photo},
     ),
   );
 

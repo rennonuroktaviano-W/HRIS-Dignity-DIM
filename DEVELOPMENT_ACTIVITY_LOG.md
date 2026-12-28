@@ -367,3 +367,38 @@
 
 **Commit terkait:**
 - Memperjelas pesan login dan menerima isian hasil salinan
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Absen dan cuti di web admin, lampiran di aplikasi karyawan
+
+**Ringkasan:** Menambahkan halaman absen dan cuti untuk HR, lengkap dengan foto, lokasi, dan keputusan. Lampiran pengajuan sekarang hanya bisa berupa foto.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Daftar absen per tanggal dengan foto, jam, lokasi, status, pencarian, dan penyaringan.
+- [x] Detail absen dengan selfie, waktu, koordinat, akurasi GPS, jarak ke kantor, dan peta.
+- [x] Daftar dan detail cuti, izin, dan sakit beserta foto lampirannya.
+- [x] Tombol setujui dan tolak untuk absen luar serta pengajuan cuti.
+
+#### UI Update
+- [x] Menampilkan jumlah yang menunggu keputusan di menu admin.
+- [x] Menampilkan pilihan kamera atau galeri dan pratinjau foto di formulir cuti.
+
+#### Logic Update
+- [x] Mengecilkan foto lampiran sebelum dikirim.
+- [x] Mewajibkan alasan saat HR menolak.
+
+#### Backend Update
+- [x] Menolak lampiran selain foto JPG, PNG, atau WebP.
+- [x] Membatasi foto karyawan hanya untuk HR di perusahaan yang sama.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji pengajuan dengan foto dari aplikasi Flutter web sampai keputusan HR di database percobaan.
+
+**Commit terkait:**
+- Menambahkan halaman absen dan cuti di web admin

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { EmployeeTable } from "@/components/employees/employee-table";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
+import { Pagination } from "@/components/ui/pagination";
+import { SearchField } from "@/components/ui/search-field";
 import { buttons, panel } from "@/components/ui/styles";
 import { listEmployees } from "@/lib/server/admin/employees";
 import { listOffices } from "@/lib/server/admin/offices";
@@ -53,18 +55,7 @@ export default async function EmployeesPage({
       )}
       <section className={panel}>
         <Form action="/karyawan" className="mb-3 flex gap-2">
-          <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-2xl bg-field px-4 text-muted focus-within:ring-2 focus-within:ring-brand sm:max-w-sm">
-            <Icon name="search" size={20} />
-            <input
-              key={search}
-              type="search"
-              name="cari"
-              defaultValue={search}
-              aria-label="Cari nama atau NIK"
-              placeholder="Cari nama atau NIK"
-              className="min-w-0 flex-1 bg-transparent text-base text-brand-navy outline-none placeholder:text-muted"
-            />
-          </label>
+          <SearchField label="Cari nama atau NIK" value={search} />
           <button type="submit" className={buttons.soft}>
             Cari
           </button>
@@ -76,32 +67,12 @@ export default async function EmployeesPage({
             Tidak ada karyawan yang cocok.
           </p>
         )}
-        {result.pages > 1 && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-            <span>
-              {result.first} sampai{" "}
-              {result.first + result.employees.length - 1} dari {result.total}
-            </span>
-            <span className="flex gap-2">
-              {result.page > 1 && (
-                <Link
-                  href={pageLink(result.page - 1)}
-                  className={buttons.soft}
-                >
-                  Sebelumnya
-                </Link>
-              )}
-              {result.page < result.pages && (
-                <Link
-                  href={pageLink(result.page + 1)}
-                  className={buttons.soft}
-                >
-                  Berikutnya
-                </Link>
-              )}
-            </span>
-          </div>
-        )}
+        <Pagination
+          page={result.page}
+          pages={result.pages}
+          summary={`${result.first} sampai ${result.first + result.employees.length - 1} dari ${result.total}`}
+          href={pageLink}
+        />
       </section>
     </>
   );

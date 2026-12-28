@@ -4,6 +4,7 @@ import { AdminNav } from "@/components/layout/admin-nav";
 import { LogoutButton } from "@/components/layout/logout-button";
 import { BrandArc } from "@/components/ui/brand-arc";
 import { findEmployee } from "@/lib/server/admin/employees";
+import { pendingCounts } from "@/lib/server/admin/review";
 import { requireHr } from "@/lib/server/admin/session";
 
 export default function AdminLayout({ children }: LayoutProps<"/">) {
@@ -26,8 +27,8 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
             <LogoutButton />
           </div>
         </div>
-        <Suspense fallback={<div className="h-12" />}>
-          <AdminNav />
+        <Suspense fallback={<div className="h-14 lg:h-51" />}>
+          <Menu />
         </Suspense>
         <div className="relative mt-auto hidden items-center justify-between gap-2 rounded-[18px] bg-brand-navy p-3 pl-4 text-white lg:flex">
           <Suspense fallback={<div className="h-10" />}>
@@ -41,6 +42,10 @@ export default function AdminLayout({ children }: LayoutProps<"/">) {
       </main>
     </div>
   );
+}
+
+async function Menu() {
+  return <AdminNav pending={await pendingCounts(await requireHr())} />;
 }
 
 async function Account() {

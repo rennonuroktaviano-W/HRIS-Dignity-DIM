@@ -39,3 +39,36 @@ export type EmployeeDetail = {
   isActive: boolean;
   companyCode: string;
 };
+
+export type ReviewStatus = "pending" | "approved" | "rejected";
+
+export type Decision = Exclude<ReviewStatus, "pending">;
+
+export type LeaveType = "annual" | "permit" | "sick";
+
+/** Bukti absen masuk atau pulang. Waktu mengikuti zona perusahaan. */
+export type AttendanceProof = {
+  id: number;
+  type: "in" | "out";
+  takenAt: string;
+  receivedAt: string;
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  office: {
+    name: string;
+    latitude: number;
+    longitude: number;
+    radius: number;
+  } | null;
+  distance: number | null;
+  outside: {
+    type: "field" | "home";
+    place: string | null;
+    note: string;
+    review: ReviewStatus;
+    reviewer: string | null;
+    reviewedAt: string | null;
+    reviewNote: string | null;
+  } | null;
+};

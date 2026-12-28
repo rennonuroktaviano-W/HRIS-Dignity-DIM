@@ -102,11 +102,7 @@ export async function submitAttendance(
   const takenAt = new Date(receivedAt.getTime() - input.photoAge * 1000);
   const local = toLocal(takenAt, user.timezone);
   const workDate = local.slice(0, 10);
-  const photoPath = await saveUpload(input.photo, "selfie", [
-    "jpg",
-    "png",
-    "webp",
-  ]);
+  const photoPath = await saveUpload(input.photo, "selfie");
   try {
     await transaction(async (db) => {
       let attendanceId: number;

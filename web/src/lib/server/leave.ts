@@ -121,7 +121,7 @@ export async function submitLeave(
   if (days === 0) throw invalid("Tanggal yang dipilih bukan hari kerja");
 
   const attachment = input.attachment
-    ? await saveUpload(input.attachment, "lampiran", ["pdf", "jpg", "png"])
+    ? await saveUpload(input.attachment, "lampiran")
     : null;
   try {
     await transaction(async (db) => {

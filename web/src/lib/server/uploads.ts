@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { invalid } from "./api";
 
@@ -12,10 +12,17 @@ const signatures = {
   webp: (b: Buffer) =>
     b.toString("latin1", 0, 4) === "RIFF" &&
     b.toString("latin1", 8, 12) === "WEBP",
-  pdf: (b: Buffer) => b.toString("latin1", 0, 5) === "%PDF-",
 };
 
 type Kind = keyof typeof signatures;
+
+const KINDS = Object.keys(signatures) as Kind[];
+
+const CONTENT_TYPES: Record<Kind, string> = {
+  jpg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
 
 // Folder ini berada di luar `public`, jadi file tidak bisa dibuka lewat URL.
 const root = () =>
@@ -23,19 +30,20 @@ const root = () =>
     /* turbopackIgnore: true */ process.env.UPLOAD_DIR || "storage/uploads",
   );
 
-/** Menyimpan file dan mengembalikan lokasi relatifnya untuk database. */
+/** Menyimpan foto dan mengembalikan lokasi relatifnya untuk database. */
 export async function saveUpload(
   file: File,
   folder: "selfie" | "lampiran",
-  kinds: readonly Kind[],
 ): Promise<string> {
   if (file.size === 0 || file.size > MAX_BYTES) {
-    throw invalid("Ukuran file paling besar 5 MB.", "file_size");
+    throw invalid("Ukuran foto paling besar 5 MB.", "file_size");
   }
   const bytes = Buffer.from(await file.arrayBuffer());
   // Jenis file dilihat dari isinya, bukan dari namanya.
-  const kind = kinds.find((candidate) => signatures[candidate](bytes));
-  if (!kind) throw invalid("Jenis file tidak didukung.", "file_type");
+  const kind = KINDS.find((candidate) => signatures[candidate](bytes));
+  if (!kind) {
+    throw invalid("File harus berupa foto JPG, PNG, atau WebP.", "file_type");
+  };
 
   const month = new Date().toISOString().slice(0, 7);
   const relative = `${folder}/${month}/${randomUUID()}.${kind}`;
@@ -44,6 +52,28 @@ export async function saveUpload(
   await writeFile(target, bytes);
   return relative;
 }
+
+/** Mengirim foto yang tersimpan. Hak aksesnya diperiksa oleh pemanggil. */
+export async function uploadResponse(relative: string): Promise<Response> {
+  const kind = KINDS.find((candidate) => relative.endsWith(`.${candidate}`));
+  const target = path.resolve(root(), relative);
+  if (!kind || !target.startsWith(root() + path.sep)) return missing();
+  try {
+    return new Response(new Uint8Array(await readFile(target)), {
+      headers: {
+        "Content-Type": CONTENT_TYPES[kind],
+        // Foto karyawan tidak boleh tertinggal di komputer bersama.
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return missing();
+    throw error;
+  }
+}
+
+const missing = () => new Response("Foto tidak ditemukan", { status: 404 });
 
 export async function removeUpload(relative: string) {
   await rm(path.join(root(), relative), { force: true });
