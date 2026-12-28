@@ -273,3 +273,37 @@
 
 **Commit terkait:**
 - Mengizinkan impor karyawan tanpa titik kantor
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Web admin: login HR, kantor, dan karyawan
+
+**Ringkasan:** Membuat web admin tahap pertama untuk HR perusahaan, tersambung ke database tanpa mengubah tabel.
+
+#### Fixed
+- [x] Mencegah isian formulir lama muncul lagi saat halaman dibuka ulang.
+
+#### Add
+- [x] Menambahkan login HR dengan sesi 12 jam.
+- [x] Menambahkan halaman kantor untuk mengisi titik dan jarak absen.
+- [x] Menambahkan daftar, pencarian, detail, tambah, dan ubah karyawan.
+- [x] Menambahkan reset password yang hanya tampil sekali.
+- [x] Menambahkan pembuatan akun untuk karyawan yang belum punya akun.
+
+#### UI Update
+- [x] Menerapkan desain web admin untuk layar komputer dan HP.
+
+#### Logic Update
+- [x] Mengeluarkan karyawan dari semua perangkat saat password di-reset atau akun dinonaktifkan.
+- [x] Mencegah HR menonaktifkan akun atau mencabut akses HR miliknya sendiri.
+
+#### Backend Update
+- [x] Membatasi semua data dan perubahan pada perusahaan HR yang login.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji titik kantor, izin absen luar, dan password baru sampai terbaca oleh API aplikasi karyawan.
+
+**Commit terkait:**
+- Menambahkan web admin untuk kantor dan karyawan

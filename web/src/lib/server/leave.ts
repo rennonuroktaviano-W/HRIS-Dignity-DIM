@@ -15,10 +15,14 @@ const DEFAULT_QUOTA = 12;
 const BACKDATE_DAYS = 14;
 const MAX_CALENDAR_DAYS = 180;
 
-async function balance(user: CurrentUser, year: number, db?: PoolConnection) {
+export async function leaveBalance(
+  employeeId: number,
+  year: number,
+  db?: PoolConnection,
+) {
   const [quota] = await query<{ days: number }>(
     "SELECT days FROM leave_quotas WHERE employee_id = ? AND year = ?",
-    [user.employeeId, year],
+    [employeeId, year],
     db,
   );
   const [total] = await query<{ used: number; pending: number }>(
@@ -26,7 +30,7 @@ async function balance(user: CurrentUser, year: number, db?: PoolConnection) {
             COALESCE(SUM(IF(status = 'pending', days, 0)), 0) AS pending
      FROM leave_requests
      WHERE employee_id = ? AND type = 'annual' AND YEAR(start_on) = ?`,
-    [user.employeeId, year],
+    [employeeId, year],
     db,
   );
   return {
@@ -41,7 +45,10 @@ export async function leaveOverview(user: CurrentUser) {
   const today = localDate(new Date(), user.timezone);
   const year = Number(today.slice(0, 4));
   const [balances, holidays, requests] = await Promise.all([
-    Promise.all([balance(user, year), balance(user, year + 1)]),
+    Promise.all([
+      leaveBalance(user.employeeId, year),
+      leaveBalance(user.employeeId, year + 1),
+    ]),
     listHolidays(user.companyId, `${year - 1}-12-01`, `${year + 1}-12-31`),
     query<{
       id: number;
@@ -139,7 +146,11 @@ export async function submitLeave(
         );
       }
       if (isAnnual) {
-        const left = await balance(user, Number(start.slice(0, 4)), db);
+        const left = await leaveBalance(
+          user.employeeId,
+          Number(start.slice(0, 4)),
+          db,
+        );
         const available = Math.max(0, left.quota - left.used - left.pending);
         if (days > available) {
           throw invalid(

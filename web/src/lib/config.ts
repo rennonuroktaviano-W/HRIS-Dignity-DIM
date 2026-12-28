@@ -1,7 +1,10 @@
 export const siteConfig = {
-  name: "Admin HRIS Dignity DIM",
-  description: "Website admin dan HR untuk mengelola HRIS Dignity DIM.",
+  name: "Admin Dignity HRIS",
+  description: "Website admin dan HR untuk mengelola Dignity HRIS.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 };
+
+/** Nama cookie sesi HR di web admin. */
+export const adminCookie = "dignity_admin";
 
 export const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";

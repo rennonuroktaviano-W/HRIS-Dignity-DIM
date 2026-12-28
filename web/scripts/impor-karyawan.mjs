@@ -4,13 +4,12 @@
 //
 // Password lama tidak dibaca karena tersimpan sebagai teks biasa. Setiap
 // karyawan mendapat password baru yang ditulis ke folder storage/akun.
-import { randomInt } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import mysql from "mysql2/promise";
 import { connectionOptions } from "../src/lib/server/db-options.mjs";
-import { hashPassword } from "../src/lib/server/password.mjs";
+import { hashPassword, newPassword } from "../src/lib/server/password.mjs";
 import { ask, askCompany, parseYesNo, run, acceptDefaults } from "./tanya.mjs";
 
 const NONE = "tidak ada";
@@ -97,11 +96,6 @@ const parseIds = (people) => (value) => {
   }
   return new Set(ids);
 };
-
-// Tanpa huruf dan angka yang mirip, supaya mudah dibaca.
-const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
-const newPassword = () =>
-  Array.from({ length: 10 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
 
 async function main() {
   const { values: options, positionals } = parseArgs({

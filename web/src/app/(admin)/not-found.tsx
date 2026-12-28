@@ -1,0 +1,13 @@
+import Link from "next/link";
+import { buttons, panel } from "@/components/ui/styles";
+
+export default function AdminNotFound() {
+  return (
+    <section className={`${panel} grid justify-items-start gap-4`}>
+      <h1 className="text-2xl font-bold">Data tidak ditemukan</h1>
+      <Link href="/karyawan" className={buttons.primary}>
+        Lihat karyawan
+      </Link>
+    </section>
+  );
+}

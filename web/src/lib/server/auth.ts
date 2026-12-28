@@ -5,12 +5,17 @@ import { execute, query } from "./db";
 import { hashPassword, verifyPassword } from "./password.mjs";
 import { toLocal } from "./time";
 
-const SESSION_DAYS = 30;
+const APP_SESSION_HOURS = 30 * 24;
+/** Komputer kantor sering dipakai bersama, jadi sesi admin lebih pendek. */
+export const ADMIN_SESSION_HOURS = 12;
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
 
+export type Role = "employee" | "hr" | "admin";
+
 export type CurrentUser = {
   userId: number;
+  role: Role;
   employeeId: number;
   companyId: number;
   officeId: number | null;
@@ -30,14 +35,16 @@ export async function login(
   companyCode: string,
   name: string,
   password: string,
+  { forAdmin = false } = {},
 ): Promise<string> {
   const now = new Date();
   const [user] = await query<{
     id: number;
+    role: Role;
     password_hash: string;
     locked_until: Date | null;
   }>(
-    `SELECT u.id, u.password_hash, u.locked_until
+    `SELECT u.id, u.role, u.password_hash, u.locked_until
      FROM users u
      JOIN companies c ON c.id = u.company_id AND c.is_active
      JOIN employees e ON e.id = u.employee_id AND e.is_active
@@ -60,6 +67,13 @@ export async function login(
     if (user) await recordFailure(user.id, now);
     throw new ApiError(401, "wrong_login", "Data login tidak cocok");
   }
+  if (forAdmin && user.role === "employee") {
+    throw new ApiError(
+      403,
+      "not_hr",
+      "Akun ini bukan akun HR. Pakai aplikasi karyawan, ya.",
+    );
+  }
 
   await execute(
     "UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?",
@@ -75,7 +89,10 @@ export async function login(
     [
       hashToken(token),
       user.id,
-      new Date(now.getTime() + SESSION_DAYS * 86_400_000),
+      new Date(
+        now.getTime() +
+          (forAdmin ? ADMIN_SESSION_HOURS : APP_SESSION_HOURS) * 3_600_000,
+      ),
     ],
   );
   return token;
@@ -101,10 +118,17 @@ export async function authenticate(request: Request): Promise<CurrentUser> {
   const token = request.headers
     .get("authorization")
     ?.match(/^Bearer ([\w-]{43})$/)?.[1];
-  if (!token) throw sessionEnded();
+  const user = token ? await findUser(token) : null;
+  if (!user) throw sessionEnded();
+  return user;
+}
+
+/** Pemilik token yang sesinya masih berlaku. */
+export async function findUser(token: string): Promise<CurrentUser | null> {
   const tokenHash = hashToken(token);
   const [row] = await query<{
     user_id: number;
+    role: Role;
     employee_id: number;
     company_id: number;
     office_id: number | null;
@@ -113,7 +137,7 @@ export async function authenticate(request: Request): Promise<CurrentUser> {
     work_start: string;
     work_end: string;
   }>(
-    `SELECT u.id AS user_id, e.id AS employee_id, e.company_id, e.office_id,
+    `SELECT u.id AS user_id, u.role, e.id AS employee_id, e.company_id, e.office_id,
             e.can_work_outside, c.timezone, c.work_start, c.work_end
      FROM sessions s
      JOIN users u ON u.id = s.user_id AND u.is_active
@@ -122,9 +146,10 @@ export async function authenticate(request: Request): Promise<CurrentUser> {
      WHERE s.token_hash = ? AND s.expires_at > ?`,
     [tokenHash, new Date()],
   );
-  if (!row) throw sessionEnded();
+  if (!row) return null;
   return {
     userId: row.user_id,
+    role: row.role,
     employeeId: row.employee_id,
     companyId: row.company_id,
     officeId: row.office_id,

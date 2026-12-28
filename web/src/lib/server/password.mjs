@@ -1,4 +1,4 @@
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 const derive = /** @type {(password: string, salt: Buffer, length: number, options: import("node:crypto").ScryptOptions) => Promise<Buffer>} */ (
@@ -9,6 +9,13 @@ const LENGTH = 32;
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 200;
+
+// Tanpa huruf dan angka yang mirip, supaya mudah dibaca.
+const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
+
+/** Password acak untuk akun baru atau yang di-reset. */
+export const newPassword = () =>
+  Array.from({ length: 10 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
 
 /** @param {string} password */
 export async function hashPassword(password) {

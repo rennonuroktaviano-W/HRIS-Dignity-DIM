@@ -2,11 +2,11 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section>
+    <main className="grid flex-1 place-content-center gap-4 p-6">
       <h1 className="text-3xl font-semibold">Halaman tidak ditemukan</h1>
-      <Link href="/" className="mt-4 inline-block underline">
+      <Link href="/" className="font-medium text-brand underline">
         Kembali ke beranda
       </Link>
-    </section>
+    </main>
   );
 }
