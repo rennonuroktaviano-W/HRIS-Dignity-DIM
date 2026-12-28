@@ -1,0 +1,203 @@
+import "server-only";
+import { createHash, randomBytes } from "node:crypto";
+import { ApiError } from "./api";
+import { execute, query } from "./db";
+import { hashPassword, verifyPassword } from "./password.mjs";
+import { toLocal } from "./time";
+
+const SESSION_DAYS = 30;
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
+
+export type CurrentUser = {
+  userId: number;
+  employeeId: number;
+  companyId: number;
+  officeId: number | null;
+  timezone: string;
+  workStart: string;
+  workEnd: string;
+  canWorkOutside: boolean;
+  tokenHash: Buffer;
+};
+
+const hashToken = (token: string) => createHash("sha256").update(token).digest();
+
+// Dipakai saat akun tidak ada, supaya lama jawabannya sama.
+let dummyHash: Promise<string> | undefined;
+
+export async function login(
+  companyCode: string,
+  name: string,
+  password: string,
+): Promise<string> {
+  const now = new Date();
+  const [user] = await query<{
+    id: number;
+    password_hash: string;
+    locked_until: Date | null;
+  }>(
+    `SELECT u.id, u.password_hash, u.locked_until
+     FROM users u
+     JOIN companies c ON c.id = u.company_id AND c.is_active
+     JOIN employees e ON e.id = u.employee_id AND e.is_active
+     WHERE c.code = ? AND u.login_name = ? AND u.is_active`,
+    [companyCode, name],
+  );
+  if (user?.locked_until && user.locked_until > now) {
+    throw new ApiError(
+      429,
+      "locked",
+      `Terlalu banyak percobaan. Coba lagi dalam ${LOCK_MINUTES} menit.`,
+    );
+  }
+  dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
+  const matches = await verifyPassword(
+    password,
+    user?.password_hash ?? (await dummyHash),
+  );
+  if (!user || !matches) {
+    if (user) await recordFailure(user.id, now);
+    throw new ApiError(401, "wrong_login", "Data login tidak cocok");
+  }
+
+  await execute(
+    "UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = ? WHERE id = ?",
+    [now, user.id],
+  );
+  await execute("DELETE FROM sessions WHERE user_id = ? AND expires_at < ?", [
+    user.id,
+    now,
+  ]);
+  const token = randomBytes(32).toString("base64url");
+  await execute(
+    "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
+    [
+      hashToken(token),
+      user.id,
+      new Date(now.getTime() + SESSION_DAYS * 86_400_000),
+    ],
+  );
+  return token;
+}
+
+async function recordFailure(userId: number, now: Date) {
+  // MariaDB menjalankan SET berurutan, jadi locked_until dihitung lebih dulu.
+  await execute(
+    `UPDATE users SET
+       locked_until = IF(failed_attempts + 1 >= ?, ?, locked_until),
+       failed_attempts = IF(failed_attempts + 1 >= ?, 0, failed_attempts + 1)
+     WHERE id = ?`,
+    [
+      MAX_ATTEMPTS,
+      new Date(now.getTime() + LOCK_MINUTES * 60_000),
+      MAX_ATTEMPTS,
+      userId,
+    ],
+  );
+}
+
+export async function authenticate(request: Request): Promise<CurrentUser> {
+  const token = request.headers
+    .get("authorization")
+    ?.match(/^Bearer ([\w-]{43})$/)?.[1];
+  if (!token) throw sessionEnded();
+  const tokenHash = hashToken(token);
+  const [row] = await query<{
+    user_id: number;
+    employee_id: number;
+    company_id: number;
+    office_id: number | null;
+    can_work_outside: number;
+    timezone: string;
+    work_start: string;
+    work_end: string;
+  }>(
+    `SELECT u.id AS user_id, e.id AS employee_id, e.company_id, e.office_id,
+            e.can_work_outside, c.timezone, c.work_start, c.work_end
+     FROM sessions s
+     JOIN users u ON u.id = s.user_id AND u.is_active
+     JOIN employees e ON e.id = u.employee_id AND e.is_active
+     JOIN companies c ON c.id = e.company_id AND c.is_active
+     WHERE s.token_hash = ? AND s.expires_at > ?`,
+    [tokenHash, new Date()],
+  );
+  if (!row) throw sessionEnded();
+  return {
+    userId: row.user_id,
+    employeeId: row.employee_id,
+    companyId: row.company_id,
+    officeId: row.office_id,
+    timezone: row.timezone,
+    workStart: row.work_start,
+    workEnd: row.work_end,
+    canWorkOutside: Boolean(row.can_work_outside),
+    tokenHash,
+  };
+}
+
+const sessionEnded = () =>
+  new ApiError(401, "session_ended", "Sesi berakhir. Silakan masuk lagi.");
+
+export async function logout(user: CurrentUser) {
+  await execute("DELETE FROM sessions WHERE token_hash = ?", [user.tokenHash]);
+}
+
+export async function changePassword(
+  user: CurrentUser,
+  current: string,
+  next: string,
+) {
+  const [row] = await query<{ password_hash: string }>(
+    "SELECT password_hash FROM users WHERE id = ?",
+    [user.userId],
+  );
+  if (!(await verifyPassword(current, row.password_hash))) {
+    throw new ApiError(422, "wrong_password", "Password sekarang tidak cocok");
+  }
+  await execute(
+    "UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?",
+    [await hashPassword(next), new Date(), user.userId],
+  );
+  // Perangkat lain harus masuk lagi dengan password baru.
+  await execute("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", [
+    user.userId,
+    user.tokenHash,
+  ]);
+}
+
+export async function profile(user: CurrentUser) {
+  const [row] = await query<{
+    name: string;
+    employee_number: string;
+    position: string;
+    division: string;
+    joined_on: string;
+    code: string;
+    manager: string | null;
+  }>(
+    `SELECT e.name, e.employee_number, e.position, e.division, e.joined_on,
+            c.code, m.name AS manager
+     FROM employees e
+     JOIN companies c ON c.id = e.company_id
+     LEFT JOIN employees m ON m.id = e.manager_id
+     WHERE e.id = ?`,
+    [user.employeeId],
+  );
+  return {
+    // Dipakai aplikasi agar jamnya mengikuti server, bukan jam HP.
+    now: toLocal(new Date(), user.timezone),
+    workStart: user.workStart.slice(0, 5),
+    workEnd: user.workEnd.slice(0, 5),
+    employee: {
+      name: row.name,
+      companyCode: row.code,
+      employeeNumber: row.employee_number,
+      position: row.position,
+      division: row.division,
+      manager: row.manager,
+      joinedOn: row.joined_on,
+      canWorkOutside: user.canWorkOutside,
+    },
+  };
+}

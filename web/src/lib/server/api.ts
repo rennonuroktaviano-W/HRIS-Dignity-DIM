@@ -1,0 +1,104 @@
+import "server-only";
+import { connection } from "next/server";
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Kesalahan pada data yang dikirim pengguna. */
+export const invalid = (message: string, code = "invalid") =>
+  new ApiError(422, code, message);
+
+type Handler<C> = (request: Request, context: C) => Promise<unknown>;
+
+/** Mengubah hasil handler menjadi JSON dan kesalahan menjadi pesan yang aman. */
+export function handle<C = unknown>(handler: Handler<C>) {
+  return async (request: Request, context: C): Promise<Response> => {
+    // Jawaban API selalu dibuat saat diminta, tidak saat build.
+    await connection();
+    const headers = { "Cache-Control": "no-store" };
+    try {
+      const result = await handler(request, context);
+      return result === undefined
+        ? new Response(null, { status: 204, headers })
+        : Response.json(result, { headers });
+    } catch (error) {
+      if (error instanceof ApiError) {
+        return Response.json(
+          { error: { code: error.code, message: error.message } },
+          { status: error.status, headers },
+        );
+      }
+      console.error("Kesalahan API", request.method, error);
+      return Response.json(
+        { error: { code: "server", message: "Server sedang bermasalah." } },
+        { status: 500, headers },
+      );
+    }
+  };
+}
+
+export async function readJson(
+  request: Request,
+): Promise<Record<string, unknown>> {
+  try {
+    const body: unknown = await request.json();
+    if (body && typeof body === "object" && !Array.isArray(body)) {
+      return body as Record<string, unknown>;
+    }
+  } catch {}
+  throw new ApiError(400, "bad_request", "Data yang dikirim tidak terbaca.");
+}
+
+const MAX_FORM_BYTES = 6 * 1024 * 1024;
+
+export async function readForm(request: Request): Promise<FormData> {
+  if (Number(request.headers.get("content-length")) > MAX_FORM_BYTES) {
+    throw new ApiError(413, "too_large", "File terlalu besar.");
+  }
+  try {
+    return await request.formData();
+  } catch {
+    throw new ApiError(400, "bad_request", "Data yang dikirim tidak terbaca.");
+  }
+}
+
+export function text(value: unknown, message: string, max: number): string {
+  const clean = typeof value === "string" ? value.trim() : "";
+  if (!clean) throw invalid(message);
+  if (clean.length > max) throw invalid(`Isian paling panjang ${max} huruf.`);
+  return clean;
+}
+
+export function number(
+  value: unknown,
+  message: string,
+  min: number,
+  max: number,
+): number {
+  const result =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim()
+        ? Number(value)
+        : NaN;
+  if (!Number.isFinite(result) || result < min || result > max) {
+    throw invalid(message);
+  }
+  return result;
+}
+
+export function choice<T extends string>(
+  value: unknown,
+  options: readonly T[],
+  message: string,
+): T {
+  if (!options.includes(value as T)) throw invalid(message);
+  return value as T;
+}

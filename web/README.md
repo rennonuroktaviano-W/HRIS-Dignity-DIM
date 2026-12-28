@@ -1,6 +1,6 @@
 # Website Admin HRIS Dignity DIM
 
-Website khusus admin dan HR. Karyawan memakai aplikasi di `../flutter`. Dibuat dengan Next.js, TypeScript, App Router, dan Tailwind CSS.
+Website khusus admin dan HR, sekaligus API untuk aplikasi karyawan di `../flutter`. Dibuat dengan Next.js, TypeScript, App Router, dan Tailwind CSS.
 
 ## Menjalankan
 
@@ -19,8 +19,39 @@ Salin `.env.example` menjadi `.env.local`.
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Alamat web untuk metadata |
 | `NEXT_PUBLIC_API_BASE_URL` | Alamat dasar API |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Koneksi MariaDB |
+| `DB_SSL` | `true` untuk koneksi terenkripsi, `verify` agar sertifikat ikut diperiksa |
+| `APP_ORIGINS` | Alamat aplikasi karyawan versi web yang boleh memakai API |
+| `UPLOAD_DIR` | Folder selfie dan lampiran, bawaannya `storage/uploads` |
 
-Kedua nilai ini terlihat di browser dan dibaca saat build. Jangan isi dengan rahasia.
+Nilai `NEXT_PUBLIC_` terlihat di browser dan dibaca saat build. Jangan isi dengan rahasia.
+
+Tanpa `DB_SSL`, password dan data karyawan lewat jaringan tanpa enkripsi. Pakai hanya kalau API dan database berada di server yang sama atau di jaringan tertutup.
+
+## Database
+
+1. Jalankan `database/001_tabel_awal.sql` sekali di database kosong.
+2. Jalankan `npm run db:akun` untuk membuat perusahaan, titik kantor, dan akun. Ulangi untuk menambah karyawan.
+
+Hari libur, jatah cuti, pengumuman, dan persetujuan belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
+
+## API
+
+Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `Authorization: Bearer <token>`.
+
+| Metode | Alamat | Fungsi |
+| --- | --- | --- |
+| POST | `/auth/login` | Masuk dan mendapat token 30 hari |
+| POST | `/auth/logout` | Keluar |
+| POST | `/auth/password` | Ubah password, perangkat lain ikut keluar |
+| GET | `/me` | Data karyawan, jadwal, dan jam server |
+| POST | `/attendance/location` | Cek jarak ke kantor |
+| GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |
+| GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan |
+| GET | `/announcements` | Pengumuman yang sudah terbit |
+| POST | `/announcements/{id}/read` | Tandai sudah dibaca |
+
+Akun terkunci 15 menit setelah 5 kali salah password. Jarak, izin absen luar, jumlah hari cuti, dan sisa cuti selalu dihitung ulang di server.
 
 Website ini meminta mesin pencari untuk tidak mengindeksnya. Itu bukan pengganti login.
 
@@ -33,6 +64,7 @@ Website ini meminta mesin pencari untuk tidak mengindeksnya. Itu bukan pengganti
 | `hooks` | React hooks |
 | `services` | Komunikasi dengan API |
 | `lib` | Konfigurasi aplikasi |
+| `lib/server` | Database, login, dan aturan absen serta cuti |
 | `types` | Tipe TypeScript bersama |
 | `utils` | Fungsi bantu |
 
