@@ -33,6 +33,14 @@ export function dateRange(start: string, end: string): string {
     : `${longDate(start)} sampai ${longDate(end)}`;
 }
 
+export const rupiah = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
+
+export function fileSize(bytes: number): string {
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB`;
+}
+
 export function meters(value: number): string {
   return value < 1000
     ? `${Math.round(value)} meter`

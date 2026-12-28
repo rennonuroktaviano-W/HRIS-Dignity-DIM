@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 
@@ -90,6 +91,8 @@ class AppField extends StatelessWidget {
     this.autofillHint,
     this.capitalization = TextCapitalization.none,
     this.autocorrect = false,
+    this.keyboardType,
+    this.inputFormatters,
     super.key,
   });
 
@@ -104,6 +107,8 @@ class AppField extends StatelessWidget {
   final String? autofillHint;
   final TextCapitalization capitalization;
   final bool autocorrect;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) => TextFormField(
@@ -112,6 +117,8 @@ class AppField extends StatelessWidget {
     onChanged: onChanged,
     maxLines: maxLines,
     autocorrect: autocorrect,
+    keyboardType: keyboardType,
+    inputFormatters: inputFormatters,
     textCapitalization: capitalization,
     autofillHints: autofillHint == null ? null : [autofillHint!],
     textInputAction: maxLines > 1

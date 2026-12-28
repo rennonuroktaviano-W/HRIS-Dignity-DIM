@@ -818,3 +818,40 @@
 
 **Commit terkait:**
 - Menambahkan resign, profil perusahaan, peraturan, dan navbar baru
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tiket HR, Medical, Pay slip, Route plan, dan Kinerja
+
+**Ringkasan:**
+Lima layanan untuk perusahaan asuransi tersedia di web admin dan aplikasi karyawan.
+
+#### Fixed
+- [x] Kolom cari di halaman dengan pilihan bulan tidak lagi terjepit di layar HP.
+
+#### Add
+- [x] Tiket HR: karyawan mengirim pertanyaan atau keluhan, HR menjawab dan menandai selesai.
+- [x] Medical: klaim biaya berobat dengan foto kuitansi, HR menyetujui sebagian atau seluruh biaya, atau menolak.
+- [x] Pay slip: HR mengunggah PDF per karyawan setiap bulan, karyawan hanya bisa membuka miliknya.
+- [x] Route plan: karyawan merencanakan kunjungan ke nasabah lalu melaporkan hasilnya.
+- [x] Kinerja: HR mengatur target dan pencapaian bulanan, bisa menyalin target bulan sebelumnya.
+
+#### UI Update
+- [x] Menu Layanan HR di web admin dengan jumlah tiket dan klaim yang menunggu.
+- [x] Lima menu baru di menu lainnya pada aplikasi karyawan.
+
+#### Logic Update
+- [x] Daftar pengajuan, pemuatan halaman, isian foto, dan pengiriman formulir memakai bagian bersama.
+
+#### Backend Update
+- [x] API tiket, klaim medical, slip gaji, kunjungan, dan kinerja.
+- [x] Hapus perusahaan ikut menghapus data dan file layanan.
+
+#### Database Update
+- [x] Migrasi `011_layanan_karyawan.sql` menambah enam tabel dan sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Aplikasi karyawan memakai API layanan yang baru.
+
+**Commit terkait:**
+- Menambahkan tiket HR, medical, pay slip, route plan, dan kinerja

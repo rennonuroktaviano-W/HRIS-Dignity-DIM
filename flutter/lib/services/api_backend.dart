@@ -10,11 +10,12 @@ import '../features/resign/domain/resign_request.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
+import 'api_services.dart';
+import 'employee_services.dart';
 import 'hris_backend.dart';
+import 'json.dart';
 import 'location_service.dart';
 import 'token_store.dart';
-
-typedef _Json = Map<String, Object?>;
 
 /// Data dari API di folder `web`.
 class ApiBackend implements HrisBackend {
@@ -25,12 +26,15 @@ class ApiBackend implements HrisBackend {
   final TokenStore tokenStore;
 
   @override
+  late final EmployeeServices services = ApiServices(_api);
+
+  @override
   Future<Session?> restore() async {
     final token = await tokenStore.read();
     if (token == null) return null;
     _api.token = token;
     try {
-      return _session(await _api.request('GET', 'me') as _Json);
+      return _session(await _api.request('GET', 'me') as Json);
     } on ApiException catch (error) {
       if (!error.isSessionEnded) rethrow;
       await forget();
@@ -49,7 +53,7 @@ class ApiBackend implements HrisBackend {
       'POST',
       'auth/login',
       body: {'companyCode': companyCode, 'name': name, 'password': password},
-    ) as _Json;
+    ) as Json;
     final token = json['token']! as String;
     _api.token = token;
     await tokenStore.write(token);
@@ -74,7 +78,7 @@ class ApiBackend implements HrisBackend {
 
   @override
   Future<Company> company() async {
-    final json = await _api.request('GET', 'company') as _Json;
+    final json = await _api.request('GET', 'company') as Json;
     return Company(
       name: json['name']! as String,
       phone: json['phone'] as String?,
@@ -90,14 +94,14 @@ class ApiBackend implements HrisBackend {
 
   @override
   Future<List<Regulation>> regulations() async => [
-    for (final json in _list(
+    for (final json in jsonList(
       await _api.request('GET', 'regulations'),
       'regulations',
     ))
       Regulation(
         title: json['title']! as String,
         size: json['size']! as int,
-        addedAt: _time(json['addedAt']),
+        addedAt: jsonTime(json['addedAt']),
         file: _api.resolve(json['file']! as String),
       ),
   ];
@@ -118,7 +122,7 @@ class ApiBackend implements HrisBackend {
       'POST',
       'attendance/location',
       body: {'latitude': fix.latitude, 'longitude': fix.longitude},
-    ) as _Json;
+    ) as Json;
     return LocationCheck(
       fix: fix,
       officeName: json['office']! as String,
@@ -171,8 +175,8 @@ class ApiBackend implements HrisBackend {
       'leave',
       fields: {
         'type': draft.type.name,
-        'start': _date(draft.start),
-        'end': _date(draft.end),
+        'start': jsonDate(draft.start),
+        'end': jsonDate(draft.end),
         'reason': draft.reason,
       },
       files: {'attachment': ?draft.photo},
@@ -191,7 +195,7 @@ class ApiBackend implements HrisBackend {
     await _api.request(
       'POST',
       'resign',
-      body: {'lastDay': _date(lastDay), 'reason': reason},
+      body: {'lastDay': jsonDate(lastDay), 'reason': reason},
     ),
   );
 
@@ -200,11 +204,11 @@ class ApiBackend implements HrisBackend {
       _resigns(await _api.request('DELETE', 'resign'));
 
   List<ResignRequest> _resigns(Object? response) => [
-    for (final json in _list(response, 'requests'))
+    for (final json in jsonList(response, 'requests'))
       ResignRequest(
-        lastDay: _time(json['lastDay']),
+        lastDay: jsonTime(json['lastDay']),
         reason: json['reason']! as String,
-        submittedAt: _time(json['submittedAt']),
+        submittedAt: jsonTime(json['submittedAt']),
         status: LeaveStatus.values.byName(json['status']! as String),
         reviewNote: json['reviewNote'] as String?,
       ),
@@ -212,7 +216,7 @@ class ApiBackend implements HrisBackend {
 
   @override
   Future<List<Announcement>> announcements() async => [
-    for (final json in _list(
+    for (final json in jsonList(
       await _api.request('GET', 'announcements'),
       'announcements',
     ))
@@ -225,7 +229,7 @@ class ApiBackend implements HrisBackend {
             .where((paragraph) => paragraph.isNotEmpty)
             .toList(),
         sender: json['sender']! as String,
-        date: _time(json['publishedAt']),
+        date: jsonTime(json['publishedAt']),
         isRead: json['isRead']! as bool,
         allowLikes: json['allowLikes']! as bool,
         allowComments: json['allowComments']! as bool,
@@ -245,7 +249,7 @@ class ApiBackend implements HrisBackend {
       'POST',
       'announcements/${announcement.id}/like',
       body: {'liked': liked},
-    ) as _Json;
+    ) as Json;
     return json['likes']! as int;
   }
 
@@ -281,12 +285,12 @@ class ApiBackend implements HrisBackend {
       'announcements/${announcement.id}/comments';
 
   CommentPage _comments(Object? response) {
-    final page = response! as _Json;
+    final page = response! as Json;
     return CommentPage(
       total: page['total']! as int,
       hasMore: page['hasMore']! as bool,
       comments: [
-        for (final json in _list(response, 'comments'))
+        for (final json in jsonList(response, 'comments'))
           AnnouncementComment(
             id: json['id']! as int,
             name: json['name']! as String,
@@ -294,16 +298,16 @@ class ApiBackend implements HrisBackend {
             isHr: json['isHr']! as bool,
             isMine: json['isMine']! as bool,
             body: json['body']! as String,
-            sentAt: _time(json['sentAt']),
+            sentAt: jsonTime(json['sentAt']),
           ),
       ],
     );
   }
 
-  Session _session(_Json json) {
-    final employee = json['employee']! as _Json;
+  Session _session(Json json) {
+    final employee = json['employee']! as Json;
     return Session(
-      now: _time(json['now']),
+      now: jsonTime(json['now']),
       schedule: WorkSchedule(
         start: _duration(json['workStart']! as String),
         end: _duration(json['workEnd']! as String),
@@ -315,25 +319,25 @@ class ApiBackend implements HrisBackend {
         position: employee['position']! as String,
         division: employee['division']! as String,
         manager: employee['manager'] as String?,
-        joinedAt: _optionalTime(employee['joinedOn']),
+        joinedAt: jsonOptionalTime(employee['joinedOn']),
         canWorkOutside: employee['canWorkOutside']! as bool,
       ),
     );
   }
 
   List<AttendanceRecord> _records(Object? response) => [
-    for (final json in _list(response, 'records'))
+    for (final json in jsonList(response, 'records'))
       AttendanceRecord(
-        date: _time(json['date']),
+        date: jsonTime(json['date']),
         status: AttendanceStatus.values.byName(json['status']! as String),
-        checkIn: _optionalTime(json['checkIn']),
-        checkOut: _optionalTime(json['checkOut']),
+        checkIn: jsonOptionalTime(json['checkIn']),
+        checkOut: jsonOptionalTime(json['checkOut']),
         note: switch (json['leaveType']) {
           final String type => LeaveType.values.byName(type).label,
           _ => json['note'] as String?,
         },
         outside: switch (json['outside']) {
-          final _Json outside => OutsideWork(
+          final Json outside => OutsideWork(
             type: OutsideWorkType.values.byName(outside['type']! as String),
             note: outside['note']! as String,
             place: outside['place'] as String?,
@@ -346,7 +350,7 @@ class ApiBackend implements HrisBackend {
 
   LeaveOverview _leave(Object? response) => LeaveOverview(
     balances: {
-      for (final json in _list(response, 'balances'))
+      for (final json in jsonList(response, 'balances'))
         json['year']! as int: LeaveBalance(
           quota: json['quota']! as int,
           used: json['used']! as int,
@@ -354,33 +358,23 @@ class ApiBackend implements HrisBackend {
         ),
     },
     holidays: {
-      for (final date in (response! as _Json)['holidays']! as List) _time(date),
+      for (final date in (response! as Json)['holidays']! as List)
+        jsonTime(date),
     },
     requests: [
-      for (final json in _list(response, 'requests'))
+      for (final json in jsonList(response, 'requests'))
         LeaveRequest(
           type: LeaveType.values.byName(json['type']! as String),
-          start: _time(json['start']),
-          end: _time(json['end']),
+          start: jsonTime(json['start']),
+          end: jsonTime(json['end']),
           days: json['days']! as int,
           reason: json['reason']! as String,
-          submittedAt: _time(json['submittedAt']),
+          submittedAt: jsonTime(json['submittedAt']),
           status: LeaveStatus.values.byName(json['status']! as String),
           reviewNote: json['reviewNote'] as String?,
         ),
     ],
   );
-
-  static List<_Json> _list(Object? response, String key) =>
-      ((response! as _Json)[key]! as List).cast<_Json>();
-
-  // Server mengirim jam perusahaan tanpa zona waktu, jadi jam yang tampil
-  // sama walaupun zona waktu HP berbeda.
-  static DateTime _time(Object? value) => DateTime.parse(value! as String);
-  static DateTime? _optionalTime(Object? value) =>
-      value == null ? null : _time(value);
-
-  static String _date(DateTime date) => date.toIso8601String().substring(0, 10);
 
   static Duration _duration(String time) {
     final [hours, minutes] = time.split(':').map(int.parse).toList();

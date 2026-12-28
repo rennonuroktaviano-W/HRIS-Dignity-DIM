@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/field";
 import { buttons } from "@/components/ui/styles";
@@ -11,6 +11,7 @@ export function ReviewButtons({
   id,
   subject,
   action,
+  approvalField,
 }: {
   id: number;
   /** Misalnya "cuti Budi Santoso". */
@@ -19,7 +20,10 @@ export function ReviewButtons({
     id: number,
     decision: Decision,
     note: string,
+    form: FormData,
   ) => Promise<ActionResult<object>>;
+  /** Isian tambahan saat menyetujui. */
+  approvalField?: ReactNode;
 }) {
   const [decision, setDecision] = useState<Decision | null>(null);
   const { run, isPending, error } = useServerAction(action, () =>
@@ -54,10 +58,11 @@ export function ReviewButtons({
             className="grid gap-5"
             onSubmit={(event) => {
               event.preventDefault();
-              const note = new FormData(event.currentTarget).get("note");
-              run(id, decision, String(note));
+              const form = new FormData(event.currentTarget);
+              run(id, decision, String(form.get("note")), form);
             }}
           >
+            {isApproval && approvalField}
             <TextField
               label={isApproval ? "Catatan (opsional)" : "Alasan penolakan"}
               name="note"

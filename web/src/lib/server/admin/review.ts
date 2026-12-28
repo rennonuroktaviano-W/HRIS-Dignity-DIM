@@ -27,6 +27,8 @@ export async function pendingCounts(user: CurrentUser) {
     attendance: number;
     leave: number;
     resign: number;
+    ticket: number;
+    medical: number;
   }>(
     `SELECT
        (SELECT COUNT(DISTINCT l.attendance_id) FROM attendance_logs l
@@ -38,8 +40,14 @@ export async function pendingCounts(user: CurrentUser) {
         WHERE r.status = 'pending' AND e.company_id = ?) AS \`leave\`,
        (SELECT COUNT(*) FROM resignations r
         JOIN employees e ON e.id = r.employee_id
-        WHERE r.status = 'pending' AND e.company_id = ?) AS resign`,
-    [user.companyId, user.companyId, user.companyId],
+        WHERE r.status = 'pending' AND e.company_id = ?) AS resign,
+       (SELECT COUNT(*) FROM tickets t
+        JOIN employees e ON e.id = t.employee_id
+        WHERE t.status = 'open' AND e.company_id = ?) AS ticket,
+       (SELECT COUNT(*) FROM medical_claims m
+        JOIN employees e ON e.id = m.employee_id
+        WHERE m.status = 'pending' AND e.company_id = ?) AS medical`,
+    Array.from({ length: 5 }, () => user.companyId),
   );
   return counts;
 }

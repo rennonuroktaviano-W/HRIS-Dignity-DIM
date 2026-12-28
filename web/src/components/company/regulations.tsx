@@ -11,16 +11,10 @@ import { Icon } from "@/components/ui/icon";
 import { SaveBar } from "@/components/ui/save-bar";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
-import { longDate } from "@/utils/format";
-
-const MAX_BYTES = 8 * 1024 * 1024;
+import { fileSize, longDate } from "@/utils/format";
+import { pdfProblem } from "@/utils/pdf";
 
 type Regulation = { id: number; title: string; size: number; addedAt: string };
-
-const fileSize = (bytes: number) =>
-  bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 1 })} MB`;
 
 export function RegulationForm() {
   const input = useRef<HTMLInputElement>(null);
@@ -36,16 +30,12 @@ export function RegulationForm() {
 
   function choose(next: File) {
     setNote("");
-    if (next.type !== "application/pdf") {
-      setFileError("File harus berupa PDF.");
-    } else if (next.size > MAX_BYTES) {
-      setFileError("Ukuran PDF paling besar 8 MB.");
-    } else {
-      setFileError("");
-      setFile(next);
-      // Nama file jadi usulan nama dokumen.
-      if (!title) setTitle(next.name.replace(/\.pdf$/i, "").slice(0, 150));
-    }
+    const problem = pdfProblem(next);
+    setFileError(problem);
+    if (problem) return;
+    setFile(next);
+    // Nama file jadi usulan nama dokumen.
+    if (!title) setTitle(next.name.replace(/\.pdf$/i, "").slice(0, 150));
   }
 
   return (

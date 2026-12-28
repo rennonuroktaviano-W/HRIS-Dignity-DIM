@@ -14,6 +14,7 @@ import '../features/resign/domain/resign_request.dart';
 import '../services/api_backend.dart';
 import '../services/api_client.dart';
 import '../services/demo_backend.dart';
+import '../services/employee_services.dart';
 import '../services/hris_backend.dart';
 import '../services/location_service.dart';
 import '../services/selfie_camera.dart';
@@ -159,6 +160,10 @@ class AppState extends ChangeNotifier {
 
   /// Selalu diambil baru karena tautan filenya hanya berlaku sebentar.
   Future<List<Regulation>> regulations() => _guard(_backend.regulations);
+
+  /// Permintaan ke layanan HR, misalnya tiket atau slip gaji.
+  Future<T> ask<T>(Future<T> Function(EmployeeServices services) action) =>
+      _guard(() => action(_backend.services));
 
   Object _firstError(Object? errors) {
     final (a, b, c, d) =

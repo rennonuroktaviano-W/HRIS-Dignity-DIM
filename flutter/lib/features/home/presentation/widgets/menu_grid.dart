@@ -7,7 +7,12 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../company/presentation/company_page.dart';
 import '../../../company/presentation/regulation_page.dart';
+import '../../../medical/presentation/medical_page.dart';
+import '../../../payslip/presentation/payslip_page.dart';
+import '../../../performance/presentation/performance_page.dart';
 import '../../../resign/presentation/resign_page.dart';
+import '../../../ticket/presentation/ticket_page.dart';
+import '../../../visit/presentation/visit_page.dart';
 
 typedef _Menu = ({
   String label,
@@ -25,25 +30,60 @@ class MenuGrid extends StatelessWidget {
 
   static const List<_Menu> _menus = [
     (
-      label: 'Profil perusahaan',
-      icon: Icons.apartment_rounded,
+      label: 'Tiket HR',
+      icon: Icons.support_agent_rounded,
       color: AppColors.brand,
       foreground: Colors.white,
+      page: TicketPage(),
+    ),
+    (
+      label: 'Route plan',
+      icon: Icons.route_rounded,
+      color: AppColors.sky,
+      foreground: AppColors.navy,
+      page: VisitPage(),
+    ),
+    (
+      label: 'Medical',
+      icon: Icons.medical_services_rounded,
+      color: AppColors.orange,
+      foreground: AppColors.navy,
+      page: MedicalPage(),
+    ),
+    (
+      label: 'Pay slip',
+      icon: Icons.receipt_long_rounded,
+      color: AppColors.sky,
+      foreground: AppColors.navy,
+      page: PayslipPage(),
+    ),
+    (
+      label: 'Kinerja',
+      icon: Icons.insights_rounded,
+      color: AppColors.orange,
+      foreground: AppColors.navy,
+      page: PerformancePage(),
+    ),
+    (
+      label: 'Resign',
+      icon: Icons.waving_hand_rounded,
+      color: AppColors.brand,
+      foreground: Colors.white,
+      page: ResignPage(),
+    ),
+    (
+      label: 'Profil perusahaan',
+      icon: Icons.apartment_rounded,
+      color: AppColors.orange,
+      foreground: AppColors.navy,
       page: CompanyPage(),
     ),
     (
       label: 'Peraturan',
       icon: Icons.gavel_rounded,
-      color: AppColors.sky,
-      foreground: AppColors.navy,
+      color: AppColors.brand,
+      foreground: Colors.white,
       page: RegulationPage(),
-    ),
-    (
-      label: 'Resign',
-      icon: Icons.waving_hand_rounded,
-      color: AppColors.orange,
-      foreground: AppColors.navy,
-      page: ResignPage(),
     ),
   ];
 

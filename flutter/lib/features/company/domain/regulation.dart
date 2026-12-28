@@ -15,11 +15,4 @@ class Regulation {
 
   /// Tautan sementara untuk membuka filenya.
   final Uri file;
-
-  String get sizeLabel {
-    const megabyte = 1024 * 1024;
-    return size < megabyte
-        ? '${(size / 1024).ceil()} KB'
-        : '${(size / megabyte).toStringAsFixed(1).replaceAll('.', ',')} MB';
-  }
 }

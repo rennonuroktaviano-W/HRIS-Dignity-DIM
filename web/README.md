@@ -54,6 +54,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/010_peraturan_perusahaan.sql` membuat tabel `company_regulations` untuk dokumen peraturan.
 
+`database/011_layanan_karyawan.sql` membuat tabel tiket HR, klaim medical, slip gaji, rencana kunjungan, dan target kinerja.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -80,6 +82,11 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/cuti` | Pengajuan cuti, izin, dan sakit |
 | `/cuti/jatah` | Jatah cuti tiap karyawan atau semua sekaligus |
 | `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
+| `/layanan/tiket` | Jawab dan selesaikan tiket dari karyawan |
+| `/layanan/medical` | Klaim biaya berobat, foto kuitansi, dan keputusannya |
+| `/layanan/slip-gaji` | Unggah slip gaji per karyawan setiap bulan (PDF, paling besar 8 MB) |
+| `/layanan/kunjungan` | Rencana dan hasil kunjungan ke nasabah |
+| `/layanan/kinerja` | Target dan pencapaian karyawan setiap bulan |
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
 | `/kantor` | Logo dan profil perusahaan |
 | `/kantor/peraturan` | Unggah dan hapus dokumen peraturan (PDF, paling besar 8 MB) |
@@ -125,6 +132,15 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan |
 | GET, POST, DELETE | `/resign` | Riwayat, kirim, dan batalkan pengajuan resign |
 | GET | `/regulations` | Dokumen peraturan dan tautan filenya yang berlaku satu jam |
+| GET, POST | `/tickets` | Daftar tiket sendiri, buat tiket |
+| GET | `/tickets/{id}` | Isi percakapan tiket |
+| POST | `/tickets/{id}/messages` | Balas tiket |
+| GET, POST | `/medical` | Klaim sendiri, kirim klaim dan foto kuitansi |
+| DELETE | `/medical/{id}` | Batalkan klaim yang belum diputuskan |
+| GET | `/payslips` | Slip gaji sendiri dan tautan filenya yang berlaku satu jam |
+| GET, POST | `/visits` | Rencana kunjungan sendiri, tambah rencana |
+| POST | `/visits/{id}` | Laporkan hasil atau batalkan kunjungan |
+| GET | `/performance` | Target dan pencapaian sendiri per bulan |
 | GET | `/announcements` | Pengumuman yang sudah terbit |
 | POST | `/announcements/{id}/read` | Tandai sudah dibaca |
 | POST | `/announcements/{id}/like` | Beri atau batalkan like |

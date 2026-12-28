@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 const _days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 const _months = [
   'Januari',
@@ -75,4 +77,38 @@ int countWorkdays(
     if (day.weekday <= DateTime.friday && !holidays.contains(day)) total++;
   }
   return total;
+}
+
+/// Angka dengan titik ribuan, misalnya 1.250.000.
+String formatNumber(int value) =>
+    '$value'.replaceAll(RegExp(r'\B(?=(\d{3})+$)'), '.');
+
+String formatRupiah(int value) => 'Rp${formatNumber(value)}';
+
+String formatFileSize(int bytes) {
+  const megabyte = 1024 * 1024;
+  return bytes < megabyte
+      ? '${(bytes / 1024).ceil()} KB'
+      : '${(bytes / megabyte).toStringAsFixed(1).replaceAll('.', ',')} MB';
+}
+
+/// Memberi titik ribuan selama angka diketik.
+class ThousandsFormatter extends TextInputFormatter {
+  const ThousandsFormatter();
+
+  static const _maxDigits = 12;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > _maxDigits) return oldValue;
+    final text = digits.isEmpty ? '' : formatNumber(int.parse(digits));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
 }

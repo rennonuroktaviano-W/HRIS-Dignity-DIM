@@ -59,6 +59,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> back(WidgetTester tester) async {
+    final button = find.byTooltip('Kembali');
+    await tester.ensureVisible(button);
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> fillLogin(
     WidgetTester tester, {
     String password = 'rahasia',
@@ -356,6 +364,69 @@ void main() {
     expect(find.text('Ajukan resign'), findsOneWidget);
   });
 
+  testWidgets('layanan HR bisa dipakai dari menu lainnya', (tester) async {
+    await open(tester);
+    await signIn(tester);
+
+    await tapText(tester, 'Tiket HR');
+    await tapText(tester, 'Buat tiket');
+    await tapText(tester, 'Kirim ke HR');
+    expect(find.text('Isi judul'), findsOneWidget);
+    await tapText(tester, 'Keluhan');
+    await tester.enterText(find.byType(TextFormField).at(0), 'AC rusak');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Sejak Senin');
+    await tapText(tester, 'Kirim ke HR');
+    expect(find.text('Sejak Senin'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Tolong ya');
+    await tester.tap(find.byTooltip('Kirim balasan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tolong ya'), findsOneWidget);
+    await back(tester);
+    expect(find.text('AC rusak'), findsOneWidget);
+    await back(tester);
+
+    await tapText(tester, 'Medical');
+    expect(find.text('Gigi, Rp450.000'), findsOneWidget);
+    await tapText(tester, 'Ajukan klaim');
+    await tester.enterText(find.byType(TextFormField).at(0), '1250000');
+    expect(find.text('1.250.000'), findsOneWidget);
+    await tapText(tester, 'Kirim klaim');
+    expect(find.text('Pilih tanggal berobat'), findsOneWidget);
+    expect(find.text('Isi keterangan'), findsOneWidget);
+    expect(find.text('Tambahkan foto kuitansi'), findsOneWidget);
+    await back(tester);
+    await back(tester);
+
+    await tapText(tester, 'Route plan');
+    await tapText(tester, 'Tambah kunjungan');
+    await tapText(tester, 'Tanggal kunjungan');
+    await tester.tap(find.text('30'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'OKE');
+    for (final (index, text) in ['Ibu Rina', 'Bogor', 'Survei'].indexed) {
+      await tester.enterText(find.byType(TextFormField).at(index), text);
+    }
+    await tapText(tester, 'Simpan rencana');
+    await tapText(tester, 'Ibu Rina');
+    // Kunjungan yang belum tiba tanggalnya hanya bisa dibatalkan.
+    expect(find.text('Kunjungan selesai'), findsNothing);
+    await back(tester);
+    await tapText(tester, 'PT Contoh Makmur');
+    await tester.enterText(find.byType(TextFormField), 'Setuju');
+    await tapText(tester, 'Kunjungan selesai');
+    expect(find.text('Riwayat kunjungan'), findsOneWidget);
+    await back(tester);
+
+    await tapText(tester, 'Kinerja');
+    expect(find.text('72%'), findsOneWidget);
+    await tapText(tester, 'November 2026');
+    expect(find.text('18 polis dari 20 polis'), findsOneWidget);
+    await back(tester);
+
+    await tapText(tester, 'Pay slip');
+    expect(find.text('November 2026'), findsOneWidget);
+  });
+
   testWidgets('ubah password diperiksa dan keluar kembali ke login', (
     tester,
   ) async {
@@ -401,6 +472,20 @@ void main() {
       await tapText(tester, 'Riwayat');
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
+      for (final (menu, form) in [
+        ('Tiket HR', 'Buat tiket'),
+        ('Tiket HR', 'Surat keterangan kerja'),
+        ('Route plan', 'Tambah kunjungan'),
+        ('Route plan', 'PT Contoh Makmur'),
+        ('Medical', 'Ajukan klaim'),
+        ('Kinerja', 'November 2026'),
+        ('Pay slip', null),
+      ]) {
+        await tapText(tester, menu);
+        if (form != null) await tapText(tester, form);
+        if (form != null && menu != 'Kinerja') await back(tester);
+        await back(tester);
+      }
       await tapText(tester, 'Profil perusahaan');
       expect(find.text('021 5550100'), findsOneWidget);
       await tester.tap(find.byTooltip('Kembali'));

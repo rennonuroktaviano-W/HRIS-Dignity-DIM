@@ -16,7 +16,7 @@ export type NavItem = {
 export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Menu utama" className="relative flex gap-1 lg:flex-col">
+    <nav aria-label="Menu utama" className="relative -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
       {items.map(({ href, label, short, icon, waiting = 0 }) => {
         const isActive = pathname === href || pathname.startsWith(`${href}/`);
         return (
@@ -24,7 +24,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             key={href}
             href={href}
             aria-current={isActive ? "page" : undefined}
-            className={`relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs transition lg:h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-[15px] ${
+            className={`relative flex h-14 min-w-17 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs transition lg:h-12 lg:min-w-0 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-[15px] ${
               isActive
                 ? "bg-brand-orange font-bold text-brand-navy"
                 : "font-medium text-[#c6d4ef] hover:bg-white/10"

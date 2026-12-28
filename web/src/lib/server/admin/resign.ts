@@ -4,9 +4,8 @@ import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { toLocal } from "../time";
+import { type ListInput, listRequests } from "./requests";
 import { readDecision } from "./review";
-
-const PAGE_SIZE = 20;
 
 /** `left` berisi karyawan yang resign dan akunnya sudah ditutup. */
 const FILTERS = {
@@ -20,47 +19,28 @@ export type ResignFilter = keyof typeof FILTERS;
 
 export async function listResign(
   user: CurrentUser,
-  input: { search: string; filter: unknown; page: number },
+  input: ListInput,
 ) {
-  const pattern = `%${input.search.replace(/[\\%_]/g, "\\$&")}%`;
-  const [totals] = await query<Record<ResignFilter | "all", number>>(
-    `SELECT COUNT(*) AS \`all\`, ${Object.entries(FILTERS)
-      .map(([name, rule]) => `COUNT(IF(${rule}, 1, NULL)) AS \`${name}\``)
-      .join(", ")}
-     FROM resignations r JOIN employees e ON e.id = r.employee_id
-     WHERE e.company_id = ? AND e.name LIKE ?`,
-    [user.companyId, pattern],
-  );
-  const filter =
-    (Object.keys(FILTERS) as ResignFilter[]).find(
-      (name) => name === input.filter,
-    ) ?? null;
-  const pages = Math.max(1, Math.ceil(totals[filter ?? "all"] / PAGE_SIZE));
-  const page = Math.min(Math.max(1, Math.trunc(input.page) || 1), pages);
-  const rows = await query<{
-    id: number;
-    name: string;
-    position: string;
-    lastDay: string;
-    status: ReviewStatus | "cancelled";
-    is_active: number;
-    created_at: Date;
-  }>(
-    `SELECT r.id, e.name, e.position, r.last_day AS lastDay, r.status,
-            e.is_active, r.created_at
-     FROM resignations r JOIN employees e ON e.id = r.employee_id
-     WHERE e.company_id = ? AND e.name LIKE ?
-       ${filter ? `AND ${FILTERS[filter]}` : ""}
-     ORDER BY r.status = 'pending' DESC, r.created_at DESC, r.id DESC
-     LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`,
-    [user.companyId, pattern],
-  );
+  const result = await listRequests<
+    ResignFilter,
+    {
+      id: number;
+      name: string;
+      position: string;
+      lastDay: string;
+      status: ReviewStatus | "cancelled";
+      is_active: number;
+      created_at: Date;
+    }
+  >(user, input, {
+    table: "resignations",
+    filters: FILTERS,
+    columns: `r.last_day AS lastDay, r.status, e.is_active, r.created_at`,
+    order: "r.status = 'pending' DESC, r.created_at DESC, r.id DESC",
+  });
   return {
-    filter,
-    totals,
-    page,
-    pages,
-    rows: rows.map(({ is_active, created_at, ...row }) => ({
+    ...result,
+    rows: result.rows.map(({ is_active, created_at, ...row }) => ({
       ...row,
       hasLeft: row.status === "approved" && !is_active,
       submittedAt: toLocal(created_at, user.timezone),

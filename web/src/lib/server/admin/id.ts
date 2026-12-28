@@ -15,3 +15,6 @@ export function readId(value: unknown): number {
   if (id === null) throw new ApiError(404, "not_found", "Data tidak ditemukan.");
   return id;
 }
+
+/** ID dari alamat API. */
+export const readPathId = (value: string) => readId(Number(value));

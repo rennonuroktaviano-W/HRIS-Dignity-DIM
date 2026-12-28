@@ -7,6 +7,7 @@ import '../features/leave/domain/leave_request.dart';
 import '../features/resign/domain/resign_request.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
+import 'employee_services.dart';
 import 'location_service.dart';
 
 /// Data karyawan dan jadwal kerjanya setelah login.
@@ -28,6 +29,9 @@ class Session {
 ///
 /// Semua fungsi melempar `ApiException` kalau gagal.
 abstract interface class HrisBackend {
+  /// Tiket, klaim, slip gaji, kunjungan, dan kinerja.
+  EmployeeServices get services;
+
   /// Melanjutkan login sebelumnya. Kosong kalau perlu login lagi.
   Future<Session?> restore();
 

@@ -7,7 +7,7 @@ import { execute, query, transaction } from "../db";
 import { registerNames } from "../org-names.mjs";
 import { hashPassword, newPassword } from "../password.mjs";
 import { toLocal } from "../time";
-import { paginate, searchPattern } from "./list";
+import { paginate, searchPattern } from "../list";
 import { OWNER_TIMEZONE } from "./timezone";
 
 const FROM = `FROM admins a

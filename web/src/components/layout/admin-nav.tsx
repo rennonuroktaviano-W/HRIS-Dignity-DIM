@@ -1,9 +1,10 @@
+import type { pendingCounts } from "@/lib/server/admin/review";
 import { NavLinks } from "./nav-links";
 
 export function AdminNav({
   pending,
 }: {
-  pending: { attendance: number; leave: number; resign: number };
+  pending: Awaited<ReturnType<typeof pendingCounts>>;
 }) {
   return (
     <NavLinks
@@ -34,6 +35,13 @@ export function AdminNav({
           short: "Cuti/izin",
           icon: "calendar",
           waiting: pending.leave,
+        },
+        {
+          href: "/layanan",
+          label: "Layanan HR",
+          short: "Layanan",
+          icon: "grid",
+          waiting: pending.ticket + pending.medical,
         },
         {
           href: "/pengumuman",

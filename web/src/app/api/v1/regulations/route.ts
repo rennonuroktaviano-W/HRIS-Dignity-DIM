@@ -1,6 +1,7 @@
 import { handle } from "@/lib/server/api";
 import { authenticate } from "@/lib/server/auth";
-import { listRegulations, regulationLink } from "@/lib/server/regulations";
+import { listRegulations } from "@/lib/server/regulations";
+import { fileLink } from "@/lib/server/signed-link";
 
 export const GET = handle(async (request) => {
   const user = await authenticate(request);
@@ -8,7 +9,7 @@ export const GET = handle(async (request) => {
   return {
     regulations: regulations.map((regulation) => ({
       ...regulation,
-      file: regulationLink(user, regulation.id),
+      file: fileLink(user, "regulations", regulation.id),
     })),
   };
 });

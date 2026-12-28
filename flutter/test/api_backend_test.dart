@@ -7,6 +7,10 @@ import 'package:hris_dignity_dim/app/app.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dart';
+import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
+import 'package:hris_dignity_dim/features/medical/domain/medical_claim.dart';
+import 'package:hris_dignity_dim/features/ticket/domain/ticket.dart';
+import 'package:hris_dignity_dim/features/visit/domain/visit.dart';
 import 'package:hris_dignity_dim/services/api_backend.dart';
 import 'package:hris_dignity_dim/services/api_client.dart';
 import 'package:hris_dignity_dim/services/token_store.dart';
@@ -154,6 +158,66 @@ void main() {
                   },
               ],
             },
+            '/tickets' || '/tickets/4' || '/tickets/4/messages' => {
+              'id': 4,
+              'category': 'payroll',
+              'subject': 'Slip gaji',
+              'status': 'open',
+              'updatedAt': '2026-12-28T07:52:00',
+              'messages': [_comment(9)],
+            },
+            '/medical' || '/medical/6' => {
+              'claims': [
+                {
+                  'id': 6,
+                  'type': 'dental',
+                  'treatedOn': '2026-12-20',
+                  'amount': 450000,
+                  'description': 'Tambal',
+                  'status': isPost ? 'pending' : 'cancelled',
+                  'approvedAmount': null,
+                  'reviewNote': null,
+                },
+              ],
+            },
+            '/payslips' => {
+              'payslips': [
+                {
+                  'period': '2026-11',
+                  'size': 2048,
+                  'file': 'payslips/2/file?s=x',
+                },
+              ],
+            },
+            '/visits' || '/visits/8' => {
+              'visits': [
+                {
+                  'id': 8,
+                  'date': '2026-12-28',
+                  'client': 'PT Uji',
+                  'address': 'Jalan Uji',
+                  'purpose': 'Polis',
+                  'status': 'done',
+                  'result': 'Setuju',
+                },
+              ],
+            },
+            '/performance' => {
+              'months': [
+                {
+                  'period': '2026-12',
+                  'score': 50,
+                  'targets': [
+                    {
+                      'name': 'Premi',
+                      'unit': 'rupiah',
+                      'target': 2000000,
+                      'actual': 1000000,
+                    },
+                  ],
+                },
+              ],
+            },
             '/regulations' => {
               'regulations': [
                 {
@@ -207,11 +271,66 @@ void main() {
     final state = buildState();
     await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'p');
     final regulation = (await state.regulations()).single;
-    expect(regulation.sizeLabel, '1,5 MB');
     expect(
       '${regulation.file}',
       'https://api.test/regulations/3/file?u=1&s=abc',
     );
+  });
+
+  test('layanan HR mengirim dan membaca data server', () async {
+    final state = buildState();
+    await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'p');
+    final ticket = await state.ask(
+      (services) => services.createTicket(
+        category: TicketCategory.payroll,
+        subject: 'Slip gaji',
+        body: 'Belum muncul',
+      ),
+    );
+    expect(jsonDecode(requests.last.body), {
+      'category': 'payroll',
+      'subject': 'Slip gaji',
+      'body': 'Belum muncul',
+    });
+    expect(ticket.messages.single.isHr, isTrue);
+    await state.ask((services) => services.replyTicket(4, 'Halo'));
+    expect(requests.last.url.path, '/tickets/4/messages');
+
+    final claims = await state.ask(
+      (services) => services.submitClaim(
+        MedicalDraft(
+          type: MedicalType.dental,
+          treatedOn: DateTime(2026, 12, 20),
+          amount: 450000,
+          description: 'Tambal',
+          receipt: base64Decode(_pixel),
+        ),
+      ),
+    );
+    final body = latin1.decode(requests.last.bodyBytes);
+    expect(body, contains('name="treatedOn"\r\n\r\n2026-12-20'));
+    expect(body, contains('name="receipt"; filename='));
+    expect(claims.single.status, LeaveStatus.pending);
+    await state.ask((services) => services.cancelClaim(6));
+    expect(requests.last.method, 'DELETE');
+
+    final payslip = (await state.ask((services) => services.payslips())).single;
+    expect(payslip.period, DateTime(2026, 11));
+    expect('${payslip.file}', 'https://api.test/payslips/2/file?s=x');
+
+    final visits = await state.ask(
+      (services) => services.reportVisit(8, isDone: true, result: 'Setuju'),
+    );
+    expect(jsonDecode(requests.last.body), {
+      'status': 'done',
+      'result': 'Setuju',
+    });
+    expect(visits.single.status, VisitStatus.done);
+
+    final month = (await state.ask((services) => services.performance()))
+        .single;
+    expect(month.targets.single.percent, 50);
+    expect(month.targets.single.progressLabel, 'Rp1.000.000 dari Rp2.000.000');
   });
 
   test('resign dikirim lalu dibatalkan', () async {

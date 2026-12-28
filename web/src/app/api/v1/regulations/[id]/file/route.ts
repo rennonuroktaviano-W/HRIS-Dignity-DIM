@@ -1,5 +1,6 @@
 import { parseId } from "@/lib/server/admin/id";
-import { findRegulation, userFromLink } from "@/lib/server/regulations";
+import { findRegulation } from "@/lib/server/regulations";
+import { expiredLink, userFromLink } from "@/lib/server/signed-link";
 import { uploadResponse } from "@/lib/server/uploads";
 
 export async function GET(
@@ -7,13 +8,9 @@ export async function GET(
   { params }: RouteContext<"/api/v1/regulations/[id]/file">,
 ) {
   const id = parseId((await params).id);
-  const user = id && (await userFromLink(id, new URL(request.url).searchParams));
-  if (!user) {
-    return new Response("Tautan sudah tidak berlaku. Buka lagi dari aplikasi.", {
-      status: 403,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
-    });
-  }
+  const { searchParams } = new URL(request.url);
+  const user = id && (await userFromLink("regulations", id, searchParams));
+  if (!user) return expiredLink();
   const regulation = await findRegulation(user, id);
   return regulation
     ? uploadResponse(regulation.path, regulation.title)

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../shared/models/company.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/company_logo.dart';
-import '../../../shared/widgets/logo_arc.dart';
+import '../../../shared/widgets/navy_card.dart';
 import '../../../shared/widgets/open_link.dart';
 import '../../../shared/widgets/refresh.dart';
 
@@ -57,15 +56,7 @@ class CompanyPage extends StatelessWidget {
         (String text) =>
             Uri.tryParse(text.contains('://') ? text : 'https://$text'),
       ),
-      (
-        Icons.location_on_outlined,
-        'Alamat',
-        company.address,
-        (String text) => Uri.https('www.google.com', '/maps/search/', {
-          'api': '1',
-          'query': text,
-        }),
-      ),
+      (Icons.location_on_outlined, 'Alamat', company.address, mapLink),
     ])
       if (value != null)
         AppTile(
@@ -87,41 +78,14 @@ class _Header extends StatelessWidget {
   final Company company;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(28),
-    child: ColoredBox(
-      color: AppColors.navy,
-      child: Stack(
-        children: [
-          const Positioned(right: -80, top: -70, child: LogoArc(width: 230)),
-          Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (company.logo case final logo?)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: CompanyLogo(bytes: logo, size: 92),
-                  )
-                else
-                  const SizedBox(height: 70),
-                const SizedBox(height: 26),
-                Text(
-                  company.name,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    height: 1.25,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.6,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => NavyCard(
+    spacing: 26,
+    children: [
+      if (company.logo case final logo?)
+        CompanyLogo(bytes: logo, size: 92)
+      else
+        const SizedBox(height: 70),
+      Text(company.name, style: NavyCard.heading),
+    ],
   );
 }

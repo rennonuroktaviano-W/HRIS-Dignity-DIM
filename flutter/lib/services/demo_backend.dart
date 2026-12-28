@@ -11,6 +11,7 @@ import '../features/resign/domain/resign_request.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
+import 'demo_services.dart';
 import 'hris_backend.dart';
 import 'location_service.dart';
 
@@ -25,6 +26,9 @@ class DemoBackend implements HrisBackend {
   static const _schedule = WorkSchedule();
 
   final DateTime Function() _clock;
+
+  @override
+  late DemoServices services = DemoServices(_clock);
 
   String _companyCode = '';
   OfficeLocation? _office;
@@ -57,6 +61,7 @@ class DemoBackend implements HrisBackend {
     _today = null;
     _name = name;
     _resigns = [];
+    services = DemoServices(_clock);
     _announcements = sampleAnnouncements;
     _comments = {
       for (final MapEntry(:key, :value) in sampleComments.entries)

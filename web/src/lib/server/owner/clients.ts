@@ -6,7 +6,7 @@ import { execute, isDuplicate, query, transaction } from "../db";
 import { readTimezone, readWorkHours } from "../schedule";
 import { toLocal } from "../time";
 import { removeUpload } from "../uploads";
-import { paginate, searchPattern } from "./list";
+import { paginate, searchPattern } from "../list";
 import { OWNER_TIMEZONE } from "./timezone";
 
 const notFound = () => new ApiError(404, "not_found", "Perusahaan tidak ditemukan.");
@@ -209,6 +209,19 @@ const DELETE_STEPS = [
    JOIN employees e ON e.id = r.employee_id WHERE e.company_id = ?`,
   `DELETE r FROM resignations r
    JOIN employees e ON e.id = r.employee_id WHERE e.company_id = ?`,
+  `DELETE m FROM ticket_messages m JOIN tickets t ON t.id = m.ticket_id
+   JOIN employees e ON e.id = t.employee_id WHERE e.company_id = ?`,
+  ...[
+    "tickets",
+    "medical_claims",
+    "payslips",
+    "visits",
+    "performance_targets",
+  ].map(
+    (table) =>
+      `DELETE x FROM ${table} x
+       JOIN employees e ON e.id = x.employee_id WHERE e.company_id = ?`,
+  ),
   `DELETE q FROM leave_quotas q
    JOIN employees e ON e.id = q.employee_id WHERE e.company_id = ?`,
   "DELETE FROM announcements WHERE company_id = ?",
@@ -251,8 +264,14 @@ export async function deleteClient(id: number, typedCode: unknown) {
        SELECT logo_path FROM companies
        WHERE id = ? AND logo_path IS NOT NULL
        UNION ALL
-       SELECT file_path FROM company_regulations WHERE company_id = ?`,
-      [id, id, id, id],
+       SELECT file_path FROM company_regulations WHERE company_id = ?
+       UNION ALL
+       SELECT m.receipt_path FROM medical_claims m
+       JOIN employees e ON e.id = m.employee_id WHERE e.company_id = ?
+       UNION ALL
+       SELECT p.file_path FROM payslips p
+       JOIN employees e ON e.id = p.employee_id WHERE e.company_id = ?`,
+      [id, id, id, id, id, id],
       db,
     );
     for (const sql of DELETE_STEPS) await execute(sql, [id], db);

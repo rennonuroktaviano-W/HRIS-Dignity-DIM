@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
@@ -12,6 +11,7 @@ import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/date_field.dart';
 import '../../../shared/widgets/message.dart';
+import '../../../shared/widgets/photo_field.dart';
 import '../domain/leave_request.dart';
 import 'leave_sent_page.dart';
 
@@ -23,8 +23,6 @@ class LeaveFormPage extends StatefulWidget {
 }
 
 class _LeaveFormPageState extends State<LeaveFormPage> {
-  static const _maxPhotoBytes = 5 * 1024 * 1024;
-
   final _formKey = GlobalKey<FormState>();
   final _buttonKey = GlobalKey();
   final _reason = TextEditingController();
@@ -100,48 +98,6 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
     return available != null && days > available
         ? 'Sisa cuti yang bisa dipakai $available hari'
         : null;
-  }
-
-  Future<void> _pickPhoto() async {
-    FocusScope.of(context).unfocus();
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => const _PhotoSourceSheet(),
-    );
-    if (source == null) return;
-
-    final Uint8List bytes;
-    try {
-      // Foto kamera bisa lebih dari 5 MB, jadi dikecilkan dulu.
-      final file = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 1600,
-        maxHeight: 1600,
-        imageQuality: 80,
-      );
-      if (file == null) return;
-      bytes = await file.readAsBytes();
-    } on PlatformException catch (error) {
-      if (!mounted) return;
-      showMessage(
-        context,
-        error.code.contains('access_denied')
-            ? 'Izinkan kamera atau galeri di pengaturan HP.'
-            : 'Foto tidak bisa dibuka. Coba foto lain.',
-      );
-      return;
-    }
-    if (!mounted) return;
-    if (!isPhoto(bytes)) {
-      showMessage(context, 'Lampiran harus berupa foto JPG, PNG, atau WebP.');
-      return;
-    }
-    if (bytes.length > _maxPhotoBytes) {
-      showMessage(context, 'Ukuran foto paling besar 5 MB.');
-      return;
-    }
-    setState(() => _photo = bytes);
   }
 
   Future<void> _submit() async {
@@ -238,10 +194,10 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
             validator: (value) =>
                 value == null || value.trim().isEmpty ? 'Isi alasan' : null,
           ),
-          _PhotoButton(
+          PhotoField(
+            label: 'Tambah foto (opsional)',
             photo: _photo,
-            onTap: _pickPhoto,
-            onRemove: () => setState(() => _photo = null),
+            onChanged: (photo) => setState(() => _photo = photo),
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 320),
@@ -332,91 +288,6 @@ class _TypeSelector extends StatelessWidget {
       ),
     );
   }
-}
-
-class _PhotoSourceSheet extends StatelessWidget {
-  const _PhotoSourceSheet();
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera_rounded),
-            title: const Text('Ambil foto'),
-            onTap: () => Navigator.pop(context, ImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_rounded),
-            title: const Text('Pilih dari galeri'),
-            onTap: () => Navigator.pop(context, ImageSource.gallery),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _PhotoButton extends StatelessWidget {
-  const _PhotoButton({
-    required this.photo,
-    required this.onTap,
-    required this.onRemove,
-  });
-
-  final Uint8List? photo;
-  final VoidCallback onTap;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 8,
-    children: [
-      if (photo case final photo?)
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Image.memory(
-            photo,
-            width: 60,
-            height: 60,
-            cacheWidth: 180,
-            fit: BoxFit.cover,
-            semanticLabel: 'Foto lampiran',
-          ),
-        ),
-      Expanded(child: _picker()),
-      if (photo != null)
-        IconButton(
-          tooltip: 'Hapus foto',
-          onPressed: onRemove,
-          icon: const Icon(Icons.close_rounded),
-        ),
-    ],
-  );
-
-  Widget _picker() => PressScale(
-    child: OutlinedButton.icon(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        alignment: Alignment.centerLeft,
-        foregroundColor: AppColors.navy,
-        minimumSize: const Size.fromHeight(60),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        side: const BorderSide(color: Color(0xFF9AAACB), width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: const TextStyle(
-          fontFamily: 'Plus Jakarta Sans',
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      icon: const Icon(Icons.add_a_photo_rounded, size: 22),
-      label: Text(photo == null ? 'Tambah foto (opsional)' : 'Ganti foto'),
-    ),
-  );
 }
 
 class _Summary extends StatelessWidget {

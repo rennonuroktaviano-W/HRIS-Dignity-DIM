@@ -9,8 +9,8 @@ import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
-import '../../../shared/widgets/logo_arc.dart';
 import '../../../shared/widgets/message.dart';
+import '../../../shared/widgets/navy_card.dart';
 import '../../../shared/widgets/refresh.dart';
 import '../../leave/domain/leave_request.dart';
 import '../domain/resign_request.dart';
@@ -119,57 +119,25 @@ class _StatusCard extends StatelessWidget {
   final ResignRequest? request;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(28),
-    child: ColoredBox(
-      color: AppColors.navy,
-      child: Stack(
-        children: [
-          const Positioned(right: -80, top: -70, child: LogoArc(width: 230)),
-          Padding(
-            padding: const EdgeInsets.all(22),
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                height: 1.45,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 6,
-                children: switch (request) {
-                  final request? => [
-                    _tag(request.status),
-                    const SizedBox(height: 14),
-                    const Text('Hari kerja terakhir'),
-                    Text(formatDate(request.lastDay), style: _heading),
-                    const SizedBox(height: 6),
-                    Text('Alasan: ${request.reason}'),
-                    if (request.reviewNote case final note?)
-                      Text('Catatan HR: $note'),
-                  ],
-                  null => const [
-                    SizedBox(height: 44),
-                    Text('Mau mengundurkan diri?', style: _heading),
-                    Text(
-                      'Isi hari kerja terakhir dan alasanmu. '
-                      'HR akan memeriksa dan memberi keputusan di sini.',
-                    ),
-                  ],
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  static const _heading = TextStyle(
-    fontSize: 26,
-    height: 1.25,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.6,
-    color: Colors.white,
+  Widget build(BuildContext context) => NavyCard(
+    children: switch (request) {
+      final request? => [
+        _tag(request.status),
+        const SizedBox(height: 14),
+        const Text('Hari kerja terakhir'),
+        Text(formatDate(request.lastDay), style: NavyCard.heading),
+        const SizedBox(height: 6),
+        Text('Alasan: ${request.reason}'),
+        if (request.reviewNote case final note?) Text('Catatan HR: $note'),
+      ],
+      null => const [
+        SizedBox(height: 44),
+        Text('Mau mengundurkan diri?', style: NavyCard.heading),
+        Text(
+          'Isi hari kerja terakhir dan alasanmu. '
+          'HR akan memeriksa dan memberi keputusan di sini.',
+        ),
+      ],
+    },
   );
 }
