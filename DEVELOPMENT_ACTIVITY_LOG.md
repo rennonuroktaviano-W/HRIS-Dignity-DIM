@@ -149,3 +149,33 @@
 
 **Commit terkait:**
 - Menambahkan absen dengan lokasi dan selfie
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Rancangan database HRIS v2
+
+**Ringkasan:** Merancang tabel awal dari kebutuhan aplikasi karyawan dan membuatnya di database `hris_v2`. Aplikasi belum tersambung ke database.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan rancangan tabel di `web/database/001_tabel_awal.sql`.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Membuat 12 tabel kosong untuk perusahaan, karyawan, login, absen, cuti, dan pengumuman.
+- [x] Menguji penolakan data absen ganda, nama login ganda, dan tanggal cuti terbalik.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan rancangan tabel HRIS v2
