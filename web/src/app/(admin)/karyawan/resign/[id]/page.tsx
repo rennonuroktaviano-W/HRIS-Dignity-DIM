@@ -4,6 +4,7 @@ import { reviewResignAction } from "@/app/(admin)/karyawan/resign/actions";
 import { ActiveButton } from "@/components/employees/employee-actions";
 import { REVIEW } from "@/components/reviews/labels";
 import { ReviewButtons } from "@/components/reviews/review-buttons";
+import { Attachments } from "@/components/services/attachments";
 import { Facts } from "@/components/ui/facts";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import Link from "@/components/ui/link";
@@ -55,6 +56,14 @@ export default async function ResignDetailPage({
               ["Catatan HR", resign.reviewNote],
             ]}
           />
+          {resign.files.length > 0 ? (
+            <div className="grid gap-2">
+              <h3 className="text-[15px] font-bold">Lampiran</h3>
+              <Attachments files={resign.files} />
+            </div>
+          ) : (
+            <p className="text-[15px] text-muted">Tidak ada lampiran.</p>
+          )}
           {resign.status === "pending" && (
             <FreshOnReturn>
               <ReviewButtons

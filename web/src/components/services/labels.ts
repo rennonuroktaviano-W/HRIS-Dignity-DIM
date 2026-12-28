@@ -1,5 +1,5 @@
 import type { Tone } from "@/components/ui/tag";
-import type { TicketStatus, VisitStatus } from "@/types/services";
+import type { PlanStatus, TicketStatus } from "@/types/services";
 
 type Label = { label: string; tone: Tone };
 
@@ -9,16 +9,7 @@ export const TICKET: Record<TicketStatus, Label> = {
   closed: { label: "Selesai", tone: "neutral" },
 };
 
-const VISIT: Record<VisitStatus, Label> = {
+export const PLAN: Record<PlanStatus, Label> = {
   planned: { label: "Direncanakan", tone: "brand" },
   done: { label: "Selesai", tone: "success" },
-  cancelled: { label: "Batal", tone: "neutral" },
 };
-
-export const visitLabel = (visit: {
-  status: VisitStatus;
-  isLate: boolean;
-}): Label =>
-  visit.isLate
-    ? { label: "Belum dilaporkan", tone: "warning" }
-    : VISIT[visit.status];

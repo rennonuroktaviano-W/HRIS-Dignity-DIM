@@ -13,6 +13,7 @@ import { SaveBar } from "@/components/ui/save-bar";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { PerformanceTarget } from "@/types/services";
+import { measured } from "@/utils/format";
 import { ProgressBar } from "./progress-bar";
 
 const MAX_VALUE = 1_000_000_000_000;
@@ -26,11 +27,6 @@ const NAMES = [
   "Klaim diproses",
 ];
 const UNITS = ["polis", "rupiah", "kunjungan", "klaim", "nasabah"];
-
-const readable = (value: number, unit: string) =>
-  unit.toLowerCase() === "rupiah"
-    ? `Rp${value.toLocaleString("id-ID")}`
-    : `${value.toLocaleString("id-ID")} ${unit}`;
 
 export function TargetForm({
   employeeId,
@@ -100,7 +96,7 @@ export function TargetRow({ target }: { target: PerformanceTarget }) {
         <b className="block wrap-break-word">{target.name}</b>
         <ProgressBar
           percent={Math.round((target.actual / target.target) * 100)}
-          label={`${readable(target.actual, target.unit)} dari ${readable(target.target, target.unit)}`}
+          label={`${measured(target.actual, target.unit)} dari ${measured(target.target, target.unit)}`}
         />
       </div>
       <form

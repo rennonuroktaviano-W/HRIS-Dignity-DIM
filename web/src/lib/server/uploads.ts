@@ -60,12 +60,15 @@ export async function saveDocument(
   return store(file, folder, ["pdf"], "File harus berupa PDF.");
 }
 
-/** Dokumen pribadi karyawan, berupa foto atau PDF. */
-export async function savePersonalFile(file: File): Promise<string> {
+/** File dari karyawan atau HR, berupa foto atau PDF. */
+export async function savePersonalFile(
+  file: File,
+  folder: "dokumen" | "lampiran",
+): Promise<string> {
   if (file.size === 0 || file.size > MAX_DOCUMENT_MB * 1024 * 1024) {
     throw invalid(`Ukuran file paling besar ${MAX_DOCUMENT_MB} MB.`, "file_size");
   }
-  return store(file, "dokumen", KINDS, "File harus berupa foto atau PDF.");
+  return store(file, folder, KINDS, "File harus berupa foto atau PDF.");
 }
 
 async function store(

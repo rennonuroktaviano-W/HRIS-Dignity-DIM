@@ -35,6 +35,26 @@ export function dateRange(start: string, end: string): string {
 
 export const rupiah = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
 
+/** Angka dengan satuannya, misalnya 12 polis. */
+export const measured = (value: number, unit: string) =>
+  unit.toLowerCase() === "rupiah"
+    ? rupiah(value)
+    : `${value.toLocaleString("id-ID")} ${unit}`.trim();
+
+/** Angka Romawi untuk nomor bab. */
+export function roman(value: number): string {
+  const digits: [number, string][] = [
+    [40, "XL"],
+    [10, "X"],
+    [9, "IX"],
+    [5, "V"],
+    [4, "IV"],
+    [1, "I"],
+  ];
+  const [size, letter] = digits.find(([size]) => value >= size) ?? [0, ""];
+  return letter && letter + roman(value - size);
+}
+
 export function fileSize(bytes: number): string {
   return bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`

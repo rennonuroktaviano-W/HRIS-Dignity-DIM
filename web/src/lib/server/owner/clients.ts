@@ -226,6 +226,8 @@ const DELETE_STEPS = [
    JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?`,
   `DELETE a FROM attendances a
    JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?`,
+  `DELETE a FROM attachments a
+   JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?`,
   `DELETE r FROM leave_requests r
    JOIN employees e ON e.id = r.employee_id WHERE e.company_id = ?`,
   `DELETE r FROM resignations r
@@ -237,7 +239,8 @@ const DELETE_STEPS = [
     "medical_claims",
     "payslips",
     "employee_documents",
-    "visits",
+    "plans",
+    "performance_reports",
     "performance_targets",
   ].map(
     (table) =>
@@ -286,7 +289,8 @@ export async function deleteClient(id: number, typedCode: unknown) {
        SELECT logo_path FROM companies
        WHERE id = ? AND logo_path IS NOT NULL
        UNION ALL
-       SELECT file_path FROM company_regulations WHERE company_id = ?
+       SELECT file_path FROM company_regulations
+       WHERE company_id = ? AND file_path IS NOT NULL
        UNION ALL
        SELECT m.receipt_path FROM medical_claims m
        JOIN employees e ON e.id = m.employee_id WHERE e.company_id = ?
@@ -297,9 +301,12 @@ export async function deleteClient(id: number, typedCode: unknown) {
        SELECT d.file_path FROM employee_documents d
        JOIN employees e ON e.id = d.employee_id WHERE e.company_id = ?
        UNION ALL
+       SELECT a.file_path FROM attachments a
+       JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?
+       UNION ALL
        SELECT picture FROM employees
        WHERE company_id = ? AND picture NOT LIKE 'avatar/%'`,
-      [id, id, id, id, id, id, id, id],
+      Array.from({ length: 9 }, () => id),
       db,
     );
     for (const sql of DELETE_STEPS) await execute(sql, [id], db);

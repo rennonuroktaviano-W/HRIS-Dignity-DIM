@@ -9,7 +9,10 @@ export const GET = handle(async (request) => {
   return {
     regulations: regulations.map((regulation) => ({
       ...regulation,
-      file: fileLink(user, "regulations", regulation.id),
+      file:
+        regulation.size === null
+          ? null
+          : fileLink(user, "regulations", regulation.id),
     })),
   };
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PeriodSearch } from "@/components/services/period-search";
+import { ReportList } from "@/components/services/report-list";
 import { TargetForm, TargetRow } from "@/components/services/targets";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import { PageHeader } from "@/components/ui/page-header";
@@ -23,7 +24,7 @@ export default async function EmployeePerformancePage({
   const employee = id && (await findEmployee(user, id));
   if (!employee) notFound();
   const period = pickPeriod(user, (await searchParams).bulan);
-  const { targets, score } = await employeeTargets(user, employee.id, period);
+  const { targets, score, reports } = await employeeTargets(user, employee.id, period);
   return (
     <>
       <PageHeader
@@ -37,23 +38,26 @@ export default async function EmployeePerformancePage({
         person={employee}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <section className={panel}>
-          <PeriodSearch
-            path={`/layanan/kinerja/${employee.id}`}
-            period={period}
-            periods={periodOptions(user)}
-          />
-          {targets.length === 0 && (
-            <p className="py-8 text-center text-muted">
-              Tambahkan target pertama untuk bulan ini.
-            </p>
-          )}
-          <ul className="grid gap-3">
-            {targets.map((target) => (
-              <TargetRow key={target.id} target={target} />
-            ))}
-          </ul>
-        </section>
+        <div className="grid gap-5">
+          <section className={panel}>
+            <PeriodSearch
+              path={`/layanan/kinerja/${employee.id}`}
+              period={period}
+              periods={periodOptions(user)}
+            />
+            {targets.length === 0 && (
+              <p className="py-8 text-center text-muted">
+                Tambahkan target pertama untuk bulan ini.
+              </p>
+            )}
+            <ul className="grid gap-3">
+              {targets.map((target) => (
+                <TargetRow key={target.id} target={target} />
+              ))}
+            </ul>
+          </section>
+          <ReportList reports={reports} name={employee.name} />
+        </div>
         <FreshOnReturn>
           <TargetForm key={period} employeeId={employee.id} period={period} />
         </FreshOnReturn>

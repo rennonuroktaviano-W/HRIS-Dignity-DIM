@@ -1,6 +1,11 @@
 import { choice, handle, readForm, text } from "@/lib/server/api";
 import { authenticate } from "@/lib/server/auth";
-import { LEAVE_TYPES, leaveOverview, submitLeave } from "@/lib/server/leave";
+import {
+  LEAVE_APPROVERS,
+  LEAVE_TYPES,
+  leaveOverview,
+  submitLeave,
+} from "@/lib/server/leave";
 
 export const GET = handle(async (request) =>
   leaveOverview(await authenticate(request)),
@@ -16,5 +21,10 @@ export const POST = handle(async (request) => {
     end: form.get("end"),
     reason: text(form.get("reason"), "Isi alasan", 500),
     attachment: attachment instanceof File ? attachment : null,
+    sendTo: choice(
+      form.get("sendTo") ?? "hr",
+      LEAVE_APPROVERS,
+      "Tujuan pengajuan tidak dikenal",
+    ),
   });
 });

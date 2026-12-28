@@ -42,7 +42,7 @@ export function AdminNav({
           label: "Layanan",
           short: "Layanan",
           icon: "ticket",
-          waiting: pending.ticket + pending.medical,
+          waiting: pending.ticket + pending.medical + pending.performance,
         },
         {
           href: "/pengumuman",

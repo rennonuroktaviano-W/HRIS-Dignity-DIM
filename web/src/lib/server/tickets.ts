@@ -4,7 +4,14 @@ import type {
   TicketMessage,
   TicketStatus,
 } from "@/types/services";
-import { ApiError } from "./api";
+import { ApiError, text } from "./api";
+import {
+  attach,
+  attachmentsOf,
+  readFiles,
+  withFiles,
+  withLinks,
+} from "./attachments";
 import type { CurrentUser } from "./auth";
 import { execute, query, transaction } from "./db";
 import { toLocal } from "./time";
@@ -50,6 +57,10 @@ export async function ticketMessages(
      WHERE m.ticket_id = ? ORDER BY m.id`,
     [ticketId],
   );
+  const filesOf = await attachmentsOf(
+    "ticket_message_id",
+    rows.map(({ id }) => id),
+  );
   return rows.map((row) => ({
     id: row.id,
     name: row.name,
@@ -58,6 +69,7 @@ export async function ticketMessages(
     isMine: !row.is_hr,
     body: row.body,
     sentAt: toLocal(row.created_at, user.timezone),
+    files: filesOf(row.id),
   }));
 }
 
@@ -75,65 +87,107 @@ export async function findOwnTicket(user: CurrentUser, id: number) {
   );
   if (!ticket) throw notFound();
   const { updated_at, ...rest } = ticket;
+  const messages = await ticketMessages(user, id);
   return {
     ...rest,
     updatedAt: toLocal(updated_at, user.timezone),
-    messages: await ticketMessages(user, id),
+    messages: messages.map((message) => ({
+      ...message,
+      files: withLinks(user, message.files),
+    })),
   };
 }
 
 export async function createTicket(
   user: CurrentUser,
-  input: { category: TicketCategory; subject: string; body: string },
+  input: {
+    category: TicketCategory;
+    subject: string;
+    body: string;
+    files: File[];
+  },
 ) {
   const now = new Date();
-  const id = await transaction(async (db) => {
-    const { insertId } = await execute(
-      `INSERT INTO tickets (employee_id, category, subject, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?)`,
-      [user.employeeId, input.category, input.subject, now, now],
-      db,
-    );
-    await execute(
-      `INSERT INTO ticket_messages (ticket_id, user_id, is_hr, body, created_at)
-       VALUES (?, ?, 0, ?, ?)`,
-      [insertId, user.userId, input.body, now],
-      db,
-    );
-    return insertId;
-  });
+  const id = await withFiles(input.files, (files) =>
+    transaction(async (db) => {
+      const ticket = await execute(
+        `INSERT INTO tickets (employee_id, category, subject, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?)`,
+        [user.employeeId, input.category, input.subject, now, now],
+        db,
+      );
+      const message = await execute(
+        `INSERT INTO ticket_messages (ticket_id, user_id, is_hr, body, created_at)
+         VALUES (?, ?, 0, ?, ?)`,
+        [ticket.insertId, user.userId, input.body, now],
+        db,
+      );
+      await attach(
+        db,
+        "ticket_message_id",
+        message.insertId,
+        user.employeeId,
+        files,
+      );
+      return ticket.insertId;
+    }),
+  );
   return findOwnTicket(user, id);
+}
+
+/** Isi balasan. Pesannya boleh kosong kalau ada lampiran. */
+export function readReply(form: FormData, message: string) {
+  const files = readFiles(form);
+  const body = form.get("body");
+  const isEmpty = typeof body !== "string" || !body.trim();
+  return {
+    files,
+    body: isEmpty && files.length > 0 ? "" : text(body, message, 2000),
+  };
 }
 
 /** Balasan karyawan di tiketnya sendiri, atau balasan HR di perusahaannya. */
 export async function replyTicket(
   user: CurrentUser,
   id: number,
-  body: string,
+  reply: ReturnType<typeof readReply>,
   asHr: boolean,
 ) {
   const now = new Date();
-  await transaction(async (db) => {
-    const [ticket] = await query<{ status: TicketStatus }>(
-      `SELECT t.status FROM tickets t JOIN employees e ON e.id = t.employee_id
-       WHERE t.id = ? AND ${asHr ? "e.company_id" : "e.id"} = ? FOR UPDATE`,
-      [id, asHr ? user.companyId : user.employeeId],
-      db,
-    );
-    if (!ticket) throw notFound();
-    if (ticket.status === "closed") {
-      throw new ApiError(409, "closed", "Tiket ini sudah selesai.");
-    }
-    await execute(
-      `INSERT INTO ticket_messages (ticket_id, user_id, is_hr, body, created_at)
-       VALUES (?, ?, ?, ?, ?)`,
-      [id, user.userId, asHr, body, now],
-      db,
-    );
-    await execute(
-      "UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?",
-      [asHr ? "answered" : "open", now, id],
-      db,
-    );
-  });
+  await withFiles(reply.files, (files) =>
+    transaction(async (db) => {
+      const [ticket] = await query<{
+        status: TicketStatus;
+        employee_id: number;
+      }>(
+        `SELECT t.status, t.employee_id
+         FROM tickets t JOIN employees e ON e.id = t.employee_id
+         WHERE t.id = ? AND ${asHr ? "e.company_id" : "e.id"} = ? FOR UPDATE`,
+        [id, asHr ? user.companyId : user.employeeId],
+        db,
+      );
+      if (!ticket) throw notFound();
+      if (ticket.status === "closed") {
+        throw new ApiError(409, "closed", "Tiket ini sudah selesai.");
+      }
+      const message = await execute(
+        `INSERT INTO ticket_messages (ticket_id, user_id, is_hr, body, created_at)
+         VALUES (?, ?, ?, ?, ?)`,
+        [id, user.userId, asHr, reply.body, now],
+        db,
+      );
+      await attach(
+        db,
+        "ticket_message_id",
+        message.insertId,
+        ticket.employee_id,
+        files,
+      );
+      await execute(
+        "UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?",
+        [asHr ? "answered" : "open", now, id],
+        db,
+      );
+    }),
+  );
 }

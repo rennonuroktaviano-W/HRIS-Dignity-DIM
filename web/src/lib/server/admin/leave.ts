@@ -3,6 +3,7 @@ import type { LeaveType, ReviewStatus } from "@/types/admin";
 import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
+import { HEAD_OF_EMPLOYEE } from "../division-head";
 import { leaveBalance } from "../leave";
 import { PICTURE } from "../pictures";
 import { toLocal } from "../time";
@@ -43,11 +44,15 @@ export async function listLeave(
     days: number;
     status: LeaveStatus;
     has_photo: number;
+    /** Head divisi yang ditunggu keputusannya. */
+    head: string | null;
   }>(
     `SELECT r.id, e.name, ${PICTURE}, e.position, r.type, r.start_on AS start,
             r.end_on AS end, r.days, r.status,
-            r.attachment_path IS NOT NULL AS has_photo
+            r.attachment_path IS NOT NULL AS has_photo,
+            IF(r.status = 'pending' AND r.send_to = 'head', h.name, NULL) AS head
      FROM leave_requests r JOIN employees e ON e.id = r.employee_id
+     ${HEAD_OF_EMPLOYEE}
      WHERE e.company_id = ? AND e.name LIKE ? AND (? IS NULL OR r.status = ?)
      ORDER BY r.status = 'pending' DESC, r.created_at DESC, r.id DESC
      LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`,
@@ -89,13 +94,17 @@ export async function findLeave(user: CurrentUser, id: number) {
     reviewer: string | null;
     reviewed_at: Date | null;
     review_note: string | null;
+    send_to: "hr" | "head";
+    head: string | null;
   }>(
     `SELECT r.id, r.employee_id, e.name, ${PICTURE}, e.employee_number AS number,
             e.position, r.type, r.start_on AS start, r.end_on AS end, r.days,
             r.reason, r.status, r.attachment_path, r.created_at,
-            u.login_name AS reviewer, r.reviewed_at, r.review_note
+            u.login_name AS reviewer, r.reviewed_at, r.review_note, r.send_to,
+            h.name AS head
      FROM leave_requests r
      JOIN employees e ON e.id = r.employee_id
+     ${HEAD_OF_EMPLOYEE}
      LEFT JOIN users u ON u.id = r.reviewed_by
      WHERE r.id = ? AND e.company_id = ?`,
     [id, user.companyId],
@@ -131,6 +140,8 @@ export async function findLeave(user: CurrentUser, id: number) {
     reviewer: row.reviewer,
     reviewedAt: row.reviewed_at && toLocal(row.reviewed_at, user.timezone),
     reviewNote: row.review_note,
+    sendTo: row.send_to,
+    head: row.head,
     leaveLeft: Math.max(0, balance.quota - balance.used),
     colleagues: colleagues.map((colleague) => colleague.name),
   };

@@ -1,6 +1,7 @@
 import "server-only";
 import type { ReviewStatus } from "@/types/admin";
 import { ApiError } from "../api";
+import { attachmentsOf } from "../attachments";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { PICTURE } from "../pictures";
@@ -80,6 +81,7 @@ export async function findResign(user: CurrentUser, id: number) {
     [id, user.companyId],
   );
   if (!row) return null;
+  const filesOf = await attachmentsOf("resignation_id", [id]);
   return {
     id: row.id,
     employee: {
@@ -99,6 +101,7 @@ export async function findResign(user: CurrentUser, id: number) {
     reviewer: row.reviewer,
     reviewedAt: row.reviewed_at && toLocal(row.reviewed_at, user.timezone),
     reviewNote: row.reviewNote,
+    files: filesOf(id),
   };
 }
 

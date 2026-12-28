@@ -62,6 +62,16 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/014_foto_profil.sql` menambah kolom `picture` di `employees` untuk avatar atau foto profil.
 
+`database/015_lampiran.sql` membuat tabel `attachments` untuk lampiran tiket HR dan resign.
+
+`database/016_plan_route.sql` mengubah tabel rencana kunjungan menjadi `plans` untuk catatan rencana karyawan.
+
+`database/017_laporan_kinerja.sql` membuat tabel `performance_reports` untuk hasil kerja yang dikirim karyawan.
+
+`database/018_isi_peraturan.sql` membuat tabel `regulation_articles` untuk bab dan pasal, dan PDF menjadi opsional.
+
+`database/019_persetujuan_head_divisi.sql` menambah kolom `send_to` di `leave_requests` untuk pengajuan ke HR atau head divisi.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -93,11 +103,11 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/layanan/medical` | Klaim biaya berobat, foto kuitansi, dan keputusannya |
 | `/layanan/slip-gaji` | Unggah slip gaji per karyawan setiap bulan (PDF, paling besar 8 MB) |
 | `/layanan/dokumen` | Kelengkapan dokumen setiap karyawan. Filenya dibuka dari detail karyawan |
-| `/layanan/kunjungan` | Rencana dan hasil kunjungan ke nasabah |
-| `/layanan/kinerja` | Target dan pencapaian karyawan setiap bulan |
+| `/layanan/plan-route` | Catatan rencana karyawan, hanya bisa dilihat |
+| `/layanan/kinerja` | Target, pencapaian, dan hasil kerja yang dikirim karyawan |
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
 | `/kantor` | Warna aplikasi, logo, dan profil perusahaan |
-| `/kantor/peraturan` | Unggah dan hapus dokumen peraturan (PDF, paling besar 8 MB) |
+| `/kantor/peraturan` | Tulis peraturan per bab dan pasal, atau unggah PDF paling besar 8 MB |
 | `/kantor/titik` | Titik kantor dan jarak absen |
 | `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
 
@@ -140,9 +150,10 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET | `/company` | Profil dan logo perusahaan |
 | POST | `/attendance/location` | Cek jarak ke kantor |
 | GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |
-| GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan |
+| GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan ke HR atau head divisi |
+| POST | `/leave/team/{id}` | Keputusan head divisi untuk pengajuan anggotanya |
 | GET, POST, DELETE | `/resign` | Riwayat, kirim, dan batalkan pengajuan resign |
-| GET | `/regulations` | Dokumen peraturan dan tautan filenya yang berlaku satu jam |
+| GET | `/regulations` | Bab dan pasal peraturan, serta tautan PDF yang berlaku satu jam |
 | GET, POST | `/tickets` | Daftar tiket sendiri, buat tiket |
 | GET | `/tickets/{id}` | Isi percakapan tiket |
 | POST | `/tickets/{id}/messages` | Balas tiket |
@@ -151,16 +162,19 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET | `/payslips` | Slip gaji sendiri dan tautan filenya yang berlaku satu jam |
 | GET, POST | `/documents` | Dokumen pribadi sendiri, unggah atau ganti (foto atau PDF, paling besar 8 MB) |
 | DELETE | `/documents/{id}` | Hapus dokumen sendiri |
-| GET, POST | `/visits` | Rencana kunjungan sendiri, tambah rencana |
-| POST | `/visits/{id}` | Laporkan hasil atau batalkan kunjungan |
-| GET | `/performance` | Target dan pencapaian sendiri per bulan |
+| GET, POST | `/plans` | Plan sendiri, tambah plan |
+| POST, DELETE | `/plans/{id}` | Ubah atau hapus plan |
+| POST | `/plans/{id}/status` | Tandai plan selesai atau belum |
+| GET | `/performance` | Target, pencapaian, dan hasil kerja sendiri |
+| POST | `/performance/reports` | Kirim hasil kerja untuk diperiksa HR |
+| DELETE | `/performance/reports/{id}` | Tarik hasil kerja yang belum diperiksa |
 | GET | `/announcements` | Pengumuman yang sudah terbit |
 | POST | `/announcements/{id}/read` | Tandai sudah dibaca |
 | POST | `/announcements/{id}/like` | Beri atau batalkan like |
 | GET, POST | `/announcements/{id}/comments` | Baca dan kirim komentar |
 | DELETE | `/announcements/{id}/comments/{id}` | Hapus komentar sendiri |
 
-Akun terkunci 15 menit setelah 5 kali salah password. Selfie dan lampiran harus berupa foto JPG, PNG, atau WebP, paling besar 5 MB. Jarak, izin absen luar, jumlah hari cuti, dan sisa cuti selalu dihitung ulang di server.
+Akun terkunci 15 menit setelah 5 kali salah password. Selfie dan lampiran cuti harus berupa foto JPG, PNG, atau WebP, paling besar 5 MB. Tiket, resign, plan, dan hasil kerja menerima paling banyak 3 lampiran, foto sampai 5 MB atau PDF sampai 8 MB. Jarak, izin absen luar, jumlah hari cuti, dan sisa cuti selalu dihitung ulang di server.
 
 Website ini meminta mesin pencari untuk tidak mengindeksnya. Itu bukan pengganti login.
 

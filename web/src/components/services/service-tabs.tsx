@@ -8,7 +8,7 @@ export const ServiceTabs = () => (
       { href: "/layanan/medical", label: "Medical" },
       { href: "/layanan/slip-gaji", label: "Slip gaji" },
       { href: "/layanan/dokumen", label: "Dokumen" },
-      { href: "/layanan/kunjungan", label: "Route plan" },
+      { href: "/layanan/plan-route", label: "Plan route" },
       { href: "/layanan/kinerja", label: "Kinerja" },
     ]}
   />

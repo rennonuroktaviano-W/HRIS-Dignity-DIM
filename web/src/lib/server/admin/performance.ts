@@ -2,13 +2,13 @@ import "server-only";
 import type { PerformanceTarget } from "@/types/services";
 import { ApiError, invalid, number, text } from "../api";
 import type { CurrentUser } from "../auth";
-import { execute, isDuplicate, query } from "../db";
+import { execute, isDuplicate, query, transaction } from "../db";
 import { paginate, searchPattern } from "../list";
-import { performanceScore } from "../performance";
+import { MAX_VALUE, performanceScore, reportsOf } from "../performance";
 import { addPeriods, readPeriod } from "../periods";
 import { PICTURE } from "../pictures";
+import { readDecision } from "./review";
 
-const MAX_VALUE = 1_000_000_000_000;
 const MAX_TARGETS = 20;
 
 /** Karyawan aktif dengan nilai pencapaiannya di satu bulan. */
@@ -56,7 +56,66 @@ export async function employeeTargets(
      ORDER BY t.id`,
     [employeeId, period, user.companyId],
   );
-  return { targets, score: performanceScore(targets) };
+  return {
+    targets,
+    score: performanceScore(targets),
+    reports: await reportsOf(user, employeeId, period),
+  };
+}
+
+/** Hasil kerja yang belum diperiksa, dari yang paling lama menunggu. */
+export const pendingReports = (user: CurrentUser) =>
+  query<{
+    id: number;
+    employeeId: number;
+    name: string;
+    picture: string | null;
+    period: string;
+    title: string;
+    unit: string | null;
+    amount: number | null;
+  }>(
+    `SELECT r.id, r.employee_id AS employeeId, e.name, ${PICTURE}, r.period,
+            r.title, r.unit, r.amount
+     FROM performance_reports r JOIN employees e ON e.id = r.employee_id
+     WHERE r.status = 'pending' AND e.company_id = ?
+     ORDER BY r.created_at, r.id LIMIT 30`,
+    [user.companyId],
+  );
+
+/** Jumlah yang disetujui langsung ditambahkan ke pencapaian targetnya. */
+export async function reviewReport(
+  user: CurrentUser,
+  id: number,
+  value: unknown,
+  noteInput: unknown,
+) {
+  const { decision, note } = readDecision(value, noteInput);
+  await transaction(async (db) => {
+    const { affectedRows } = await execute(
+      `UPDATE performance_reports r JOIN employees e ON e.id = r.employee_id
+       SET r.status = ?, r.reviewed_by = ?, r.reviewed_at = ?, r.review_note = ?
+       WHERE r.id = ? AND e.company_id = ? AND r.status = 'pending'`,
+      [decision, user.userId, new Date(), note, id, user.companyId],
+      db,
+    );
+    if (affectedRows === 0) {
+      throw new ApiError(
+        409,
+        "reviewed",
+        "Hasil kerja ini sudah diperiksa atau ditarik.",
+      );
+    }
+    if (decision === "approved") {
+      await execute(
+        `UPDATE performance_targets t
+         JOIN performance_reports r ON r.target_id = t.id
+         SET t.actual = t.actual + r.amount WHERE r.id = ?`,
+        [id],
+        db,
+      );
+    }
+  });
 }
 
 const readValue = (value: unknown, message: string, min: number) => {

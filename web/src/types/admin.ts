@@ -50,6 +50,23 @@ export type Decision = Exclude<ReviewStatus, "pending">;
 
 export type LeaveType = "annual" | "permit" | "sick";
 
+export type RegulationChapter = {
+  title: string;
+  /** Nomor pasal berlanjut dari bab sebelumnya. */
+  articles: { number: number; title: string; body: string }[];
+};
+
+export type Regulation = {
+  id: number;
+  title: string;
+  number: string | null;
+  effectiveOn: string | null;
+  /** Ukuran PDF, kosong kalau tidak ada filenya. */
+  size: number | null;
+  addedAt: string;
+  chapters: RegulationChapter[];
+};
+
 /** Bukti absen masuk atau pulang. Waktu mengikuti zona perusahaan. */
 export type AttendanceProof = {
   id: number;

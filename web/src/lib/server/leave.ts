@@ -3,11 +3,16 @@ import type { PoolConnection } from "mysql2/promise";
 import { ApiError, invalid } from "./api";
 import type { CurrentUser } from "./auth";
 import { execute, query, transaction } from "./db";
+import { divisionHead } from "./division-head";
 import { listHolidays } from "./holidays";
+import { teamLeave } from "./team-leave";
 import { addDays, isDate, localDate, toLocal, workdays } from "./time";
 import { removeUpload, saveUpload } from "./uploads";
 
 export const LEAVE_TYPES = ["annual", "permit", "sick"] as const;
+export const LEAVE_APPROVERS = ["hr", "head"] as const;
+
+type LeaveApprover = (typeof LEAVE_APPROVERS)[number];
 
 /** Jatah yang berlaku kalau HR belum mengisi tahun itu. */
 export const DEFAULT_QUOTA = 12;
@@ -44,7 +49,7 @@ export async function leaveBalance(
 export async function leaveOverview(user: CurrentUser) {
   const today = localDate(new Date(), user.timezone);
   const year = Number(today.slice(0, 4));
-  const [balances, holidays, requests] = await Promise.all([
+  const [balances, holidays, requests, head, team] = await Promise.all([
     Promise.all([
       leaveBalance(user.employeeId, year),
       leaveBalance(user.employeeId, year + 1),
@@ -58,19 +63,30 @@ export async function leaveOverview(user: CurrentUser) {
       days: number;
       reason: string;
       status: string;
+      send_to: LeaveApprover;
+      reviewer: string | null;
       review_note: string | null;
       created_at: Date;
     }>(
-      `SELECT id, type, start_on, end_on, days, reason, status, review_note,
-              created_at
-       FROM leave_requests WHERE employee_id = ?
-       ORDER BY created_at DESC, id DESC LIMIT 50`,
+      `SELECT r.id, r.type, r.start_on, r.end_on, r.days, r.reason, r.status,
+              r.send_to, e.name AS reviewer, r.review_note, r.created_at
+       FROM leave_requests r
+       LEFT JOIN users u ON u.id = r.reviewed_by
+       LEFT JOIN employees e ON e.id = u.employee_id
+       WHERE r.employee_id = ?
+       ORDER BY r.created_at DESC, r.id DESC LIMIT 50`,
       [user.employeeId],
     ),
+    divisionHead(user.employeeId),
+    teamLeave(user),
   ]);
   return {
     balances,
     holidays: holidays.map((holiday) => holiday.date),
+    // Kosong kalau divisinya belum punya head, atau ia sendiri head-nya.
+    head,
+    // Kosong kalau ia bukan head divisi.
+    team,
     requests: requests.map((request) => ({
       id: request.id,
       type: request.type,
@@ -79,6 +95,8 @@ export async function leaveOverview(user: CurrentUser) {
       days: request.days,
       reason: request.reason,
       status: request.status,
+      sendTo: request.send_to,
+      reviewer: request.reviewer,
       reviewNote: request.review_note,
       submittedAt: toLocal(request.created_at, user.timezone),
     })),
@@ -93,9 +111,10 @@ export async function submitLeave(
     end: unknown;
     reason: string;
     attachment: File | null;
+    sendTo: LeaveApprover;
   },
 ) {
-  const { type, start, end } = input;
+  const { type, start, end, sendTo } = input;
   if (!isDate(start) || !isDate(end) || end < start) {
     throw invalid("Pilih tanggal mulai dan selesai");
   }
@@ -119,6 +138,9 @@ export async function submitLeave(
     new Set(holidays.map((holiday) => holiday.date)),
   ).length;
   if (days === 0) throw invalid("Tanggal yang dipilih bukan hari kerja");
+  if (sendTo === "head" && !(await divisionHead(user.employeeId))) {
+    throw invalid("Divisimu belum punya head. Kirim ke HR dulu, ya.");
+  }
 
   const attachment = input.attachment
     ? await saveUpload(input.attachment, "lampiran")
@@ -162,8 +184,8 @@ export async function submitLeave(
       await execute(
         `INSERT INTO leave_requests
            (employee_id, type, start_on, end_on, days, reason,
-            attachment_path, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            attachment_path, send_to, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           user.employeeId,
           type,
@@ -172,6 +194,7 @@ export async function submitLeave(
           days,
           input.reason,
           attachment,
+          sendTo,
           now,
         ],
         db,

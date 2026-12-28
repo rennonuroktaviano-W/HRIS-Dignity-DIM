@@ -12,8 +12,8 @@ import {
 import { readId } from "@/lib/server/admin/id";
 import { saveOffice } from "@/lib/server/admin/offices";
 import {
-  addRegulation,
   deleteRegulation,
+  saveRegulation,
 } from "@/lib/server/admin/regulations";
 
 export async function saveOfficeAction(id: number | null, form: FormData) {
@@ -52,8 +52,14 @@ export async function removeHolidayAction(date: string) {
   return runHrAction((user) => removeHoliday(user, date));
 }
 
-export async function addRegulationAction(form: FormData) {
-  return runHrAction((user) => addRegulation(user, form));
+export async function saveRegulationAction(id: number | null, form: FormData) {
+  return runHrAction(async (user) => ({
+    regulationId: await saveRegulation(
+      user,
+      id === null ? null : readId(id),
+      form,
+    ),
+  }));
 }
 
 export async function deleteRegulationAction(id: number) {

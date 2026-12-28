@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { CopyTargetsButton } from "@/components/services/copy-targets-button";
 import { PeriodSearch } from "@/components/services/period-search";
+import { PendingReports } from "@/components/services/pending-reports";
 import { ProgressBar } from "@/components/services/progress-bar";
 import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { list } from "@/components/ui/styles";
-import { listPerformance } from "@/lib/server/admin/performance";
+import { listPerformance, pendingReports } from "@/lib/server/admin/performance";
 import { readListInput } from "@/lib/server/admin/requests";
 import { requireHr } from "@/lib/server/admin/session";
 import { addPeriods, periodOptions, pickPeriod } from "@/lib/server/periods";
@@ -25,7 +26,10 @@ export default async function PerformancePage({
   const params = await searchParams;
   const { search, page } = readListInput(params);
   const period = pickPeriod(user, params.bulan);
-  const result = await listPerformance(user, { period, search, page });
+  const [result, reports] = await Promise.all([
+    listPerformance(user, { period, search, page }),
+    pendingReports(user),
+  ]);
   return (
     <>
       <PageHeader
@@ -39,6 +43,7 @@ export default async function PerformancePage({
         />
       </PageHeader>
       <ServiceTabs />
+      <PendingReports reports={reports} />
       <section>
         <PeriodSearch
           path={PATH}

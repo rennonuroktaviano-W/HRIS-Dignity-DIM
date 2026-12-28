@@ -47,6 +47,11 @@ export function LeaveList({ rows }: { rows: Row[] }) {
                 <Tag tone={REVIEW[row.status].tone}>
                   {REVIEW[row.status].label}
                 </Tag>
+                {row.head && (
+                  <span className="text-[13px] text-muted">
+                    Head divisi: {row.head}
+                  </span>
+                )}
                 {row.hasPhoto && <Tag tone="brand">Ada foto</Tag>}
               </span>
             </Link>

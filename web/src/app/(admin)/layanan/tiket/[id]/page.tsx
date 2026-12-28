@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Attachments } from "@/components/services/attachments";
 import { TICKET } from "@/components/services/labels";
 import { TicketAnswer } from "@/components/services/ticket-answer";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
@@ -44,15 +45,21 @@ export default async function TicketPage({
                 <b className="text-content">{message.name}</b>
                 {message.isHr && " (HR)"}, {dateTime(message.sentAt)}
               </p>
-              <p
-                className={`w-fit max-w-full rounded-[20px] px-4 py-3 text-[15px] leading-6 wrap-break-word whitespace-pre-line ${
-                  message.isHr
-                    ? "ml-auto rounded-br-md bg-deep text-white"
-                    : "rounded-bl-md bg-field"
-                }`}
-              >
-                {message.body}
-              </p>
+              {message.body && (
+                <p
+                  className={`w-fit max-w-full rounded-[20px] px-4 py-3 text-[15px] leading-6 wrap-break-word whitespace-pre-line ${
+                    message.isHr
+                      ? "ml-auto rounded-br-md bg-deep text-white"
+                      : "rounded-bl-md bg-field"
+                  }`}
+                >
+                  {message.body}
+                </p>
+              )}
+              <Attachments
+                files={message.files}
+                className={`${message.isHr ? "justify-end" : ""} ${message.body ? "mt-2" : ""}`}
+              />
             </li>
           ))}
         </ul>

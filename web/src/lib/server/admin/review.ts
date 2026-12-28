@@ -3,10 +3,11 @@ import type { Decision } from "@/types/admin";
 import { choice, invalid } from "../api";
 import type { CurrentUser } from "../auth";
 import { query } from "../db";
+import { HEAD_OF_EMPLOYEE, WAITS_FOR_HR } from "../division-head";
 
 const MAX_NOTE = 500;
 
-/** Keputusan HR. Penolakan wajib disertai alasan. */
+/** Keputusan HR atau head divisi. Penolakan wajib disertai alasan. */
 export function readDecision(value: unknown, note: unknown) {
   const decision = choice<Decision>(
     value,
@@ -29,6 +30,7 @@ export async function pendingCounts(user: CurrentUser) {
     resign: number;
     ticket: number;
     medical: number;
+    performance: number;
   }>(
     `SELECT
        (SELECT COUNT(DISTINCT l.attendance_id) FROM attendance_logs l
@@ -37,7 +39,9 @@ export async function pendingCounts(user: CurrentUser) {
         WHERE l.review_status = 'pending' AND e.company_id = ?) AS attendance,
        (SELECT COUNT(*) FROM leave_requests r
         JOIN employees e ON e.id = r.employee_id
-        WHERE r.status = 'pending' AND e.company_id = ?) AS \`leave\`,
+        ${HEAD_OF_EMPLOYEE}
+        WHERE r.status = 'pending' AND ${WAITS_FOR_HR}
+          AND e.company_id = ?) AS \`leave\`,
        (SELECT COUNT(*) FROM resignations r
         JOIN employees e ON e.id = r.employee_id
         WHERE r.status = 'pending' AND e.company_id = ?) AS resign,
@@ -46,8 +50,11 @@ export async function pendingCounts(user: CurrentUser) {
         WHERE t.status = 'open' AND e.company_id = ?) AS ticket,
        (SELECT COUNT(*) FROM medical_claims m
         JOIN employees e ON e.id = m.employee_id
-        WHERE m.status = 'pending' AND e.company_id = ?) AS medical`,
-    Array.from({ length: 5 }, () => user.companyId),
+        WHERE m.status = 'pending' AND e.company_id = ?) AS medical,
+       (SELECT COUNT(*) FROM performance_reports p
+        JOIN employees e ON e.id = p.employee_id
+        WHERE p.status = 'pending' AND e.company_id = ?) AS performance`,
+    Array.from({ length: 6 }, () => user.companyId),
   );
   return counts;
 }

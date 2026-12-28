@@ -62,7 +62,7 @@ export async function saveOwnDocument(
 ) {
   const title =
     input.type === "other" ? text(input.title, "Isi nama dokumen", 100) : null;
-  const path = await savePersonalFile(input.file);
+  const path = await savePersonalFile(input.file, "dokumen");
   try {
     const old = await transaction(async (db) => {
       // Mengunci karyawannya, supaya dua unggahan serentak tidak dobel.

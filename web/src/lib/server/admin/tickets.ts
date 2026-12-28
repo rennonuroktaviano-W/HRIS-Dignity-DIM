@@ -1,10 +1,10 @@
 import "server-only";
 import type { TicketCategory, TicketStatus } from "@/types/services";
-import { ApiError, text } from "../api";
+import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { PICTURE } from "../pictures";
-import { replyTicket, ticketMessages } from "../tickets";
+import { readReply, replyTicket, ticketMessages } from "../tickets";
 import { toLocal } from "../time";
 import { type ListInput, listRequests } from "./requests";
 
@@ -59,8 +59,8 @@ export async function findTicket(user: CurrentUser, id: number) {
   return row ? { ...row, messages: await ticketMessages(user, id) } : null;
 }
 
-export const answerTicket = (user: CurrentUser, id: number, body: unknown) =>
-  replyTicket(user, id, text(body, "Tulis jawaban", 2000), true);
+export const answerTicket = (user: CurrentUser, id: number, form: FormData) =>
+  replyTicket(user, id, readReply(form, "Tulis jawaban"), true);
 
 /** Setelah selesai, karyawan membuat tiket baru untuk urusan lain. */
 export async function closeTicket(user: CurrentUser, id: number) {

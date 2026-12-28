@@ -8,13 +8,14 @@ import {
   addTarget,
   copyTargets,
   deleteTarget,
+  reviewReport,
   saveTarget,
 } from "@/lib/server/admin/performance";
 import { answerTicket, closeTicket } from "@/lib/server/admin/tickets";
 import type { Decision } from "@/types/admin";
 
-export async function answerTicketAction(id: number, body: string) {
-  return runHrAction((user) => answerTicket(user, readId(id), body));
+export async function answerTicketAction(id: number, form: FormData) {
+  return runHrAction((user) => answerTicket(user, readId(id), form));
 }
 
 export async function closeTicketAction(id: number) {
@@ -62,6 +63,14 @@ export async function saveTargetAction(
 
 export async function deleteTargetAction(id: number) {
   return runHrAction((user) => deleteTarget(user, readId(id)));
+}
+
+export async function reviewReportAction(
+  id: number,
+  decision: Decision,
+  note: string,
+) {
+  return runHrAction((user) => reviewReport(user, readId(id), decision, note));
 }
 
 export async function copyTargetsAction(period: string) {

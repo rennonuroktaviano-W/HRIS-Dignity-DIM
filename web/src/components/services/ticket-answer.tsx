@@ -7,16 +7,19 @@ import {
 } from "@/app/(admin)/layanan/actions";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TextAreaField } from "@/components/ui/field";
+import { FilesField } from "@/components/ui/files-field";
 import { SaveBar } from "@/components/ui/save-bar";
 import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 
 export function TicketAnswer({ id }: { id: number }) {
   const [body, setBody] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [note, setNote] = useState("");
   const [isClosing, setIsClosing] = useState(false);
   const answer = useServerAction(answerTicketAction, () => {
     setBody("");
+    setFiles([]);
     setNote("Jawaban terkirim");
   });
   const close = useServerAction(closeTicketAction, () => setIsClosing(false));
@@ -26,7 +29,10 @@ export function TicketAnswer({ id }: { id: number }) {
       onSubmit={(event) => {
         event.preventDefault();
         setNote("");
-        answer.run(id, body);
+        const form = new FormData();
+        form.set("body", body);
+        for (const file of files) form.append("files", file);
+        answer.run(id, form);
       }}
     >
       <TextAreaField
@@ -36,8 +42,9 @@ export function TicketAnswer({ id }: { id: number }) {
         maxLength={2000}
         value={body}
         onChange={(event) => setBody(event.target.value)}
-        required
+        required={files.length === 0}
       />
+      <FilesField files={files} onChange={setFiles} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SaveBar
           label="Kirim jawaban"
