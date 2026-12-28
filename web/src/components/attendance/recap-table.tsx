@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { Recap } from "@/lib/server/admin/recap";
 
 const COLUMNS = [

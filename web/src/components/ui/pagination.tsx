@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { buttons } from "./styles";
 
 export function Pagination({
@@ -18,12 +18,12 @@ export function Pagination({
       <span>{summary}</span>
       <span className="flex gap-2">
         {page > 1 && (
-          <Link href={href(page - 1)} className={buttons.soft}>
+          <Link motion="none" href={href(page - 1)} className={buttons.soft}>
             Sebelumnya
           </Link>
         )}
         {page < pages && (
-          <Link href={href(page + 1)} className={buttons.soft}>
+          <Link motion="none" href={href(page + 1)} className={buttons.soft}>
             Berikutnya
           </Link>
         )}

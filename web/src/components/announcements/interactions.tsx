@@ -117,7 +117,7 @@ function CommentRow({
   return (
     <li className="rounded-[20px] bg-field py-3 pr-2 pl-4">
       <div className="flex items-start gap-3">
-        <PersonAvatar name={comment.name} />
+        <PersonAvatar name={comment.name} picture={comment.picture} />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-[15px]">
             <b className="wrap-break-word">{comment.name}</b>

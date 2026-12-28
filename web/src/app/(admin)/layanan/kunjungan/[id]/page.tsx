@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { visitLabel } from "@/components/services/labels";
 import { Facts } from "@/components/ui/facts";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
 import { Tag } from "@/components/ui/tag";
@@ -27,6 +27,7 @@ export default async function VisitPage({
         title={visit.client}
         description={`Kunjungan ${visit.name}, ${longDate(visit.date, true)}`}
         backHref="/layanan/kunjungan"
+        person={visit}
       >
         <Tag tone={tone}>{label}</Tag>
       </PageHeader>

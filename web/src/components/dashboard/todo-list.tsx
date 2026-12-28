@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { heading, panel } from "@/components/ui/styles";
 import type { pendingCounts } from "@/lib/server/admin/review";
 

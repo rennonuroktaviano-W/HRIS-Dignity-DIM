@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LatestAnnouncement } from "@/components/dashboard/latest-announcement";
 import { TodayCard } from "@/components/dashboard/today-card";
 import { TodoList } from "@/components/dashboard/todo-list";
 import { WeekChart } from "@/components/dashboard/week-chart";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons } from "@/components/ui/styles";
 import { dashboard } from "@/lib/server/admin/dashboard";

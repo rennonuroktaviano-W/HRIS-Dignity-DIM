@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Tag, type Tone } from "@/components/ui/tag";
 import type { Announcement, AnnouncementStatus } from "@/types/admin";
 import { dateTime } from "@/utils/format";

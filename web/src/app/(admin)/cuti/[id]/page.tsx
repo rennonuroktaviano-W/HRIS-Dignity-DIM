@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { reviewLeaveAction } from "@/app/(admin)/cuti/actions";
 import { LEAVE, REVIEW } from "@/components/reviews/labels";
 import { ReviewButtons } from "@/components/reviews/review-buttons";
 import { Facts } from "@/components/ui/facts";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Photo } from "@/components/ui/photo";
 import { buttons, panel } from "@/components/ui/styles";
@@ -33,6 +33,7 @@ export default async function LeaveDetailPage({
         title={employee.name}
         description={`${type}, ${leave.days} hari kerja`}
         backHref="/cuti"
+        person={employee}
       >
         <Tag tone={REVIEW[leave.status].tone}>
           {REVIEW[leave.status].label}

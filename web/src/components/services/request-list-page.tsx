@@ -1,6 +1,6 @@
 import Form from "next/form";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import Link from "@/components/ui/link";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { ServiceTabs } from "./service-tabs";
 import { FilterTabs } from "@/components/ui/filter-tabs";
@@ -41,6 +41,7 @@ export function RequestListPage<F extends string>({
   rows: {
     id: number;
     name: string;
+    picture: string | null;
     position: string;
     cells: [ReactNode, ReactNode, ReactNode];
   }[];
@@ -96,7 +97,7 @@ export function RequestListPage<F extends string>({
                     className={`grid gap-1 ${list.row} ${columns}`}
                   >
                     <span className="flex min-w-0 items-center gap-3">
-                      <PersonAvatar name={row.name} />
+                      <PersonAvatar name={row.name} picture={row.picture} />
                       <span className="min-w-0">
                         <b className="block font-bold wrap-break-word">{row.name}</b>
                         <span className="block text-[13px] text-muted">

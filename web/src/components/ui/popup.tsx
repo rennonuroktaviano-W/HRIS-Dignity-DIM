@@ -30,6 +30,7 @@ export function placePopup(
     top: isAbove ? "auto" : `${rect.bottom + GAP}px`,
     bottom: isAbove ? `${window.innerHeight - rect.top + GAP}px` : "auto",
     maxHeight: `${isAbove ? above : below}px`,
+    transformOrigin: isAbove ? "bottom" : "top",
   });
 }
 

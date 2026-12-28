@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HrForm } from "@/components/clients/hr-form";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
 import { listActiveClients } from "@/lib/server/owner/hr";

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 import { AttendanceList } from "@/components/attendance/attendance-list";
 import { Icon } from "@/components/ui/icon";
 import { DateField } from "@/components/ui/date-field";
 import { FilterTabs } from "@/components/ui/filter-tabs";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";

@@ -1,5 +1,5 @@
 const button =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-bold whitespace-nowrap transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-bold whitespace-nowrap transition active:scale-[0.94] disabled:pointer-events-none disabled:opacity-60";
 
 export const buttons = {
   primary: `${button} bg-deep text-white hover:bg-deep-light`,
@@ -17,8 +17,8 @@ export const heading = "font-display text-[21px] leading-7 font-bold";
 export const list = {
   frame: "overflow-hidden rounded-[24px] border border-line",
   head: "hidden h-12 items-center border-b border-line px-5 text-[13px] text-muted lg:grid",
-  body: "divide-y divide-line",
-  row: "min-h-17 px-5 py-3 text-[15px] leading-[21px] transition hover:bg-canvas",
+  body: "stagger divide-y divide-line",
+  row: "min-h-17 px-5 py-3 text-[15px] leading-[21px] transition hover:bg-canvas active:scale-[0.985]",
   empty:
     "rounded-[24px] border border-line px-4 py-10 text-center text-muted",
 };

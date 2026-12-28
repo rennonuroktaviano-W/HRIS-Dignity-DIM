@@ -34,6 +34,7 @@ export default async function EmployeePerformancePage({
             : `Belum ada target ${longMonth(period)}`
         }
         backHref={`/layanan/kinerja?bulan=${period}`}
+        person={employee}
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section className={panel}>

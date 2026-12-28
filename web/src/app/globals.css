@@ -24,8 +24,15 @@
   --color-danger-soft: #ffdfda;
   --color-info: #1d4488;
   --color-info-soft: #dde9ff;
-  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-drop: drop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --ease-spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+  --default-transition-duration: 220ms;
+  --animate-rise: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-drop: drop 0.3s var(--ease-spring) backwards;
+  --animate-pop: pop 0.42s var(--ease-spring) backwards;
+  --animate-pill: pill 0.45s var(--ease-spring) backwards;
+  --animate-fill: fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-appear: appear 0.3s ease-out backwards;
+  --animate-pending: pending 4s 0.15s cubic-bezier(0, 0.8, 0.2, 1) both;
   --animate-shake: shake 0.4s ease-in-out;
   --font-sans: var(--font-jakarta);
   --font-display: var(--font-bricolage), var(--font-jakarta);
@@ -167,7 +174,205 @@ body {
 @keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: scale(0.92, 0.8);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes pill {
+  from {
+    transform: scale(0.86);
+  }
+}
+
+@keyframes fill {
+  from {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+}
+
+@keyframes pending {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Goyangan kecil pada ikon yang disorot atau dipilih. */
+@keyframes wiggle {
+  30% {
+    transform: rotate(-14deg) scale(1.18);
+  }
+  60% {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes count {
+  from {
+    --count: 0;
+  }
+}
+
+@utility count-up {
+  --count: var(--to);
+  counter-reset: number var(--count);
+  animation: count 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  &::before {
+    content: counter(number);
+  }
+}
+
+/* Isi daftar muncul berurutan. Sisanya bersamaan, supaya tidak menunggu. */
+@utility stagger {
+  & > * {
+    animation: var(--animate-rise);
+    animation-delay: 0.4s;
+  }
+
+  & > :nth-child(1) {
+    animation-delay: 0.00s;
+  }
+
+  & > :nth-child(2) {
+    animation-delay: 0.04s;
+  }
+
+  & > :nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  & > :nth-child(4) {
+    animation-delay: 0.12s;
+  }
+
+  & > :nth-child(5) {
+    animation-delay: 0.16s;
+  }
+
+  & > :nth-child(6) {
+    animation-delay: 0.20s;
+  }
+
+  & > :nth-child(7) {
+    animation-delay: 0.24s;
+  }
+
+  & > :nth-child(8) {
+    animation-delay: 0.28s;
+  }
+
+  & > :nth-child(9) {
+    animation-delay: 0.32s;
+  }
+
+  & > :nth-child(10) {
+    animation-delay: 0.36s;
+  }
+}
+
+/* Titik ketukan terakhir, dihitung dari kotak yang berada di tengah layar. */
+@utility origin-tap {
+  transform-origin: calc(var(--tap-x, 50vw) - 50vw + 50%)
+    calc(var(--tap-y, 50vh) - 50vh + 50%);
+}
+
+/*
+ * Perpindahan halaman. Lembar baru terbuka dari tautan yang diklik, lalu
+ * tertutup ke tempat yang sama. Letaknya ditulis oleh utils/page-origin.
+ */
+.opened-picture {
+  view-transition-name: opened-picture;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.page-open),
+::view-transition-group(.page-close) {
+  animation: none;
+}
+
+::view-transition-old(.page-open),
+::view-transition-new(.page-open),
+::view-transition-old(.page-close),
+::view-transition-new(.page-close) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(.page-open) {
+  translate: 0 var(--old-scroll, 0);
+  animation: page-under 0.5s ease-out both;
+}
+
+::view-transition-new(.page-open) {
+  animation: page-open 0.52s cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+
+::view-transition-old(.page-close) {
+  z-index: 1;
+  translate: 0 var(--old-scroll, 0);
+  animation: page-close 0.44s cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+
+::view-transition-new(.page-close) {
+  animation: none;
+}
+
+::view-transition-group(opened-picture) {
+  z-index: 2;
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+@keyframes page-under {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@keyframes page-open {
+  from {
+    clip-path: rect(
+      var(--from-top) var(--from-right) var(--from-bottom) var(--from-left)
+        round 24px
+    );
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    clip-path: rect(0 100% 100% 0 round 32px);
+  }
+}
+
+@keyframes page-close {
+  from {
+    clip-path: rect(0 100% 100% 0 round 32px);
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    clip-path: rect(
+      var(--from-top) var(--from-right) var(--from-bottom) var(--from-left)
+        round 24px
+    );
+    opacity: 0;
   }
 }
 
@@ -183,6 +388,20 @@ body {
   :focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 2px;
+  }
+
+  /* Semua yang bisa diklik mengecil saat ditekan dan ikonnya bergoyang. */
+  :is(a, button, summary) {
+    transition: scale 0.22s var(--ease-spring);
+  }
+
+  :is(a, button, summary):active {
+    scale: 0.96;
+  }
+
+  :is(a, button):hover [data-icon],
+  a[aria-current] [data-icon] {
+    animation: wiggle 0.5s ease-in-out;
   }
 
   /* Centang dan pilihan bulat. Ukurannya bisa diganti dari komponen. */
@@ -296,7 +515,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after {
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
     transition: none !important;
   }

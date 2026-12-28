@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, ViewTransition, type ReactNode } from "react";
+import { Loading } from "@/components/ui/loading";
 
 /** Kerangka panel: menu di samping, isi di lembar putih. */
 export function AppShell({
@@ -42,11 +43,21 @@ export function AppShell({
         )}
       </aside>
       <main className="flex min-w-0 flex-1 flex-col p-2 sm:p-3 lg:pl-0">
-        <div className="flex-1 rounded-[28px] bg-surface px-4 py-6 text-content sm:px-7 sm:py-7 lg:rounded-[32px] lg:px-8">
-          <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6">
-            {children}
+        <ViewTransition
+          default="none"
+          update={{ open: "page-open", close: "page-close", default: "none" }}
+        >
+          <div
+            data-stage
+            className="flex-1 rounded-[28px] bg-surface px-4 py-6 text-content sm:px-7 sm:py-7 lg:rounded-[32px] lg:px-8"
+          >
+            <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6">
+              {/* Di sini, bukan loading.tsx: halaman lama tetap tampil sampai
+                  yang baru siap, jadi perpindahannya satu gerakan utuh. */}
+              <Suspense fallback={<Loading />}>{children}</Suspense>
+            </div>
           </div>
-        </div>
+        </ViewTransition>
       </main>
     </div>
   );

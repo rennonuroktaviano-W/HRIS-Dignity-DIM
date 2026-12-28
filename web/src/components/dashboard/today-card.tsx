@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { CountUp } from "@/components/ui/count-up";
 import { Icon, type IconName } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import type { attendanceOn, DayStatus } from "@/lib/server/admin/attendance";
 
 /** Lebih dari ini, kotaknya tidak lagi mudah dibaca. */
@@ -43,7 +44,7 @@ export function TodayCard({
             Sudah absen hari ini{dayOff && `, ${dayOff.toLowerCase()}`}
           </h2>
           <p className="font-display text-[44px] leading-tight font-bold tracking-tight sm:text-[60px]">
-            {counts.present + counts.late} dari {everyone.length}
+            <CountUp value={counts.present + counts.late} /> dari {everyone.length}
           </p>
         </div>
         <Link
@@ -55,11 +56,12 @@ export function TodayCard({
         </Link>
       </div>
       <ul aria-hidden="true" className="flex flex-wrap gap-2">
-        {everyone.slice(0, MAX_BOXES).map(({ employeeId, name, status }) => (
+        {everyone.slice(0, MAX_BOXES).map(({ employeeId, name, status }, index) => (
           <li
             key={employeeId}
             title={`${name}, ${LOOK[status].label}`}
-            className={`grid size-9 place-items-center rounded-xl sm:size-10 ${LOOK[status].box}`}
+            style={{ animationDelay: `${index * 12}ms` }}
+            className={`grid size-9 animate-pop place-items-center rounded-xl sm:size-10 ${LOOK[status].box}`}
           >
             {LOOK[status].icon && <Icon name={LOOK[status].icon} size={18} />}
           </li>

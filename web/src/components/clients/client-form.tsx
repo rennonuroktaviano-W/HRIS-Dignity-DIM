@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   createClientAction,
@@ -9,6 +8,7 @@ import {
 import { ThemeField } from "@/components/company/theme-field";
 import { BrandPattern } from "@/components/ui/brand-pattern";
 import { TextField } from "@/components/ui/field";
+import Link from "@/components/ui/link";
 import { SelectField } from "@/components/ui/select-field";
 import { buttons, panel } from "@/components/ui/styles";
 import { TimeField } from "@/components/ui/time-field";

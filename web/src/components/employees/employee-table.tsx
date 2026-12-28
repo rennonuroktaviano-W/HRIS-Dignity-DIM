@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Tag } from "@/components/ui/tag";
 import { list } from "@/components/ui/styles";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -6,6 +6,7 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 type Row = {
   id: number;
   name: string;
+  picture: string | null;
   number: string;
   position: string;
   office: string | null;
@@ -45,7 +46,7 @@ export function EmployeeTable({
               className={`grid gap-1 ${list.row} ${columns}`}
             >
               <span className="flex min-w-0 items-center gap-3">
-                <PersonAvatar name={employee.name} />
+                <PersonAvatar name={employee.name} picture={employee.picture} />
                 <span className="min-w-0">
                   <b className="block font-bold wrap-break-word">{employee.name}</b>
                   <span className="block text-[13px] text-muted">

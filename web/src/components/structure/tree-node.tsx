@@ -257,7 +257,7 @@ function Seat({
       onClick={() => onOpen(person)}
       className={`flex items-center gap-2.5 bg-surface px-3 text-left text-content hover:bg-highlight-soft ${className} ${isSelected ? "ring-4 ring-primary" : ""}`}
     >
-      <PersonAvatar name={person.name} />
+      <PersonAvatar name={person.name} picture={person.picture} />
       <span className="min-w-0">
         <b className="line-clamp-2 text-sm leading-[17px]">{person.name}</b>
         <span className="block truncate text-xs text-muted">

@@ -6,11 +6,20 @@ import { PersonAvatar } from "./person-avatar";
 export function IdCard({
   name,
   text,
-  picture = <PersonAvatar name={name} className="size-24 rounded-[32px]" />,
+  photo,
+  picture = (
+    <PersonAvatar
+      name={name}
+      picture={photo}
+      className="opened-picture size-24 rounded-[32px]"
+    />
+  ),
   children,
 }: {
   name: string;
   text: string;
+  /** Foto profil karyawan. */
+  photo?: string | null;
   /** Gambar di atas nama. Bawaannya wajah. */
   picture?: ReactNode;
   /** Label di sudut kanan atas. */

@@ -8,14 +8,30 @@ const PALETTE = [
   ["#ddf3e2", "#3f9d68"],
 ];
 
-/** Gambar wajah sederhana. Orang yang sama selalu mendapat gambar yang sama. */
+/** Foto atau avatar pilihan karyawan. Kalau belum memilih, wajahnya digambar dari
+ * namanya, jadi orang yang sama selalu mendapat gambar yang sama. */
 export function PersonAvatar({
   name,
+  picture,
   className = "size-11 rounded-[15px]",
 }: {
   name: string;
+  /** Pilihan karyawan: `avatar/nama` atau `photo/id`. */
+  picture?: string | null;
   className?: string;
 }) {
+  if (picture) {
+    const [kind, value] = picture.split("/");
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        data-picture
+        src={kind === "avatar" ? `/avatars/${value}.svg` : `/karyawan/foto/${value}`}
+        alt=""
+        className={`shrink-0 bg-tint object-cover ${className}`}
+      />
+    );
+  }
   let seed = 0;
   for (const letter of name.trim().toLowerCase()) {
     seed = (seed * 31 + letter.charCodeAt(0)) % 1000003;
@@ -25,6 +41,7 @@ export function PersonAvatar({
   const [background, body] = PALETTE[seed % PALETTE.length];
   return (
     <svg
+      data-picture
       viewBox="0 0 48 48"
       aria-hidden="true"
       style={{ background }}

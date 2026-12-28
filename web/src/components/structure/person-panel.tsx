@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { savePlacementAction } from "@/app/(admin)/struktur/actions";
 import { CheckField } from "@/components/ui/field";
+import Link from "@/components/ui/link";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
@@ -47,10 +47,10 @@ export function PersonPanel({
       role="dialog"
       aria-label={person.name}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="absolute inset-x-3 bottom-3 z-10 grid max-h-[72%] cursor-default gap-4 overflow-y-auto floating rounded-[26px] p-5 sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-24px)] sm:w-86"
+      className="animate-pop absolute inset-x-3 bottom-3 z-10 grid max-h-[72%] cursor-default gap-4 overflow-y-auto floating rounded-[26px] p-5 sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-24px)] sm:w-86"
     >
       <div className="flex items-start gap-3">
-        <PersonAvatar name={person.name} />
+        <PersonAvatar name={person.name} picture={person.picture} />
         <h2 className="min-w-0 flex-1 text-lg leading-6 font-bold wrap-break-word">
           {person.name}
         </h2>

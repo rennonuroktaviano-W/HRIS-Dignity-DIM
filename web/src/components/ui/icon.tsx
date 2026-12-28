@@ -51,6 +51,7 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-icon
       className="shrink-0"
     >
       <path d={PATHS[name]} />

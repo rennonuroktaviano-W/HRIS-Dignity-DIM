@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { reviewResignAction } from "@/app/(admin)/karyawan/resign/actions";
 import { ActiveButton } from "@/components/employees/employee-actions";
@@ -7,6 +6,7 @@ import { REVIEW } from "@/components/reviews/labels";
 import { ReviewButtons } from "@/components/reviews/review-buttons";
 import { Facts } from "@/components/ui/facts";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
 import { Tag } from "@/components/ui/tag";
@@ -33,6 +33,7 @@ export default async function ResignDetailPage({
         title={employee.name}
         description={`Resign, terakhir kerja ${longDate(resign.lastDay)}`}
         backHref="/karyawan/resign"
+        person={employee}
       >
         <Tag tone={hasLeft ? "neutral" : REVIEW[resign.status].tone}>
           {hasLeft ? "Sudah keluar" : REVIEW[resign.status].label}

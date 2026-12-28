@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 export function FilterTabs({
   label,
@@ -13,10 +13,11 @@ export function FilterTabs({
         <Link
           key={item.label}
           href={item.href}
+          motion="none"
           aria-current={item.isActive ? "true" : undefined}
           className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition ${
             item.isActive
-              ? "bg-deep text-white"
+              ? "animate-pill bg-deep text-white"
               : "bg-canvas hover:bg-tint"
           }`}
         >

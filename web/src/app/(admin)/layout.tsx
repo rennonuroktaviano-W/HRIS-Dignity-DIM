@@ -65,7 +65,7 @@ async function Account() {
   const name = employee?.name ?? "HR";
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <PersonAvatar name={name} />
+      <PersonAvatar name={name} picture={employee?.picture} />
       <p className="min-w-0">
         <b className="block truncate text-sm" title={name}>
           {name}

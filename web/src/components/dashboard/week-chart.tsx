@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/ui/count-up";
 import { heading, panel } from "@/components/ui/styles";
 import type { dashboard } from "@/lib/server/admin/dashboard";
 import { longDate } from "@/utils/format";
@@ -32,8 +33,9 @@ export function WeekChart({
               <span
                 style={{
                   width: `${employees ? Math.min(100, (present / employees) * 100) : 0}%`,
+                  animationDelay: `${index * 80}ms`,
                 }}
-                className="block h-full rounded-full bg-primary"
+                className="block h-full animate-fill rounded-full bg-primary"
               />
             </span>
             <span className="w-24 shrink-0 truncate text-right">
@@ -43,7 +45,9 @@ export function WeekChart({
                 </span>
               ) : (
                 <>
-                  <b className="tabular-nums">{present}</b> orang
+                  <b className="tabular-nums">
+                    <CountUp value={present} />
+                  </b> orang
                 </>
               )}
             </span>

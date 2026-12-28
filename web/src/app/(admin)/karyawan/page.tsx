@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 import { EmployeeTable } from "@/components/employees/employee-table";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
@@ -60,7 +60,7 @@ export default async function EmployeesPage({
                 </span>
               )}
             </Link>
-            <Link href="/karyawan?pilih=ubah" className={buttons.soft}>
+            <Link motion="none" href="/karyawan?pilih=ubah" className={buttons.soft}>
               <Icon name="edit" size={20} />
               Edit karyawan
             </Link>

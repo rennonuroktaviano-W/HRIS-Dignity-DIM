@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 import { HrList } from "@/components/clients/hr-list";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";

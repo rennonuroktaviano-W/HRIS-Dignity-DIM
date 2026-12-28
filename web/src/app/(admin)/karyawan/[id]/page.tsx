@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { DocumentList } from "@/components/employees/document-list";
@@ -11,6 +10,7 @@ import {
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import { Icon } from "@/components/ui/icon";
 import { IdCard } from "@/components/ui/id-card";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
 import { Tag } from "@/components/ui/tag";
@@ -63,7 +63,11 @@ export default async function EmployeePage({
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-[334px_minmax(0,1fr)]">
         <section className="grid gap-4">
-          <IdCard name={employee.name} text={employee.position}>
+          <IdCard
+            name={employee.name}
+            text={employee.position}
+            photo={employee.picture}
+          >
             {employee.isHr && <Tag tone="info">HR</Tag>}
             <Tag tone={employee.isActive ? "brand" : "neutral"}>
               {employee.isActive ? "Aktif" : "Nonaktif"}

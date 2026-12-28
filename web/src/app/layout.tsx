@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { ClickSparks } from "@/components/layout/click-sparks";
 import { OfflineNotice } from "@/components/layout/offline-notice";
 import { siteConfig } from "@/lib/config";
 import "./globals.css";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <OfflineNotice />
         {children}
+        <ClickSparks />
       </body>
     </html>
   );

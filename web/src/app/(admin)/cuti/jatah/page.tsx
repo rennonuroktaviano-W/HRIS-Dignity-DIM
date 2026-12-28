@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 import { LeaveTabs } from "@/components/leave/leave-tabs";
 import { QuotaAllForm } from "@/components/leave/quota-all-form";
 import { quotaColumns } from "@/components/leave/quota-columns";
 import { QuotaRow } from "@/components/leave/quota-row";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";

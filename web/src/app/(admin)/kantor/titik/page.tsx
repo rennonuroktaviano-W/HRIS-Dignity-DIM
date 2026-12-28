@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { OfficeForm } from "@/components/offices/office-form";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { buttons, panel } from "@/components/ui/styles";
 import { listOffices } from "@/lib/server/admin/offices";
 import { requireHr } from "@/lib/server/admin/session";

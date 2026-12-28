@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AnnouncementList } from "@/components/announcements/announcement-list";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { buttons, list } from "@/components/ui/styles";

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { REVIEW } from "@/components/reviews/labels";
+import Link from "@/components/ui/link";
 import { Tag } from "@/components/ui/tag";
 import type { listResign } from "@/lib/server/admin/resign";
 import { longDate } from "@/utils/format";
@@ -30,7 +30,7 @@ export function ResignList({ rows }: { rows: Row[] }) {
               className={`grid gap-1 ${list.row} ${columns}`}
             >
               <span className="flex min-w-0 items-center gap-3">
-                <PersonAvatar name={row.name} />
+                <PersonAvatar name={row.name} picture={row.picture} />
                 <span className="min-w-0">
                   <b className="block font-bold wrap-break-word">{row.name}</b>
                   <span className="block text-[13px] text-muted">

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { CompanyLogo } from "@/components/company/company-logo";
 import { BrandPattern } from "@/components/ui/brand-pattern";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { Tag } from "@/components/ui/tag";
 import type { listClients } from "@/lib/server/owner/clients";
 import { clientLogoUrl } from "@/utils/logo";

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 
 export type NavItem = {
   href: string;
@@ -34,8 +34,8 @@ export function NavLinks({
             className={`relative flex h-14 min-w-17 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 text-xs transition lg:h-12 lg:min-w-0 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-[15px] ${
               isActive
                 ? isOnDeep
-                  ? "bg-highlight font-bold text-content"
-                  : "bg-deep font-bold text-white"
+                  ? "animate-pill bg-highlight font-bold text-content"
+                  : "animate-pill bg-deep font-bold text-white"
                 : isOnDeep
                   ? "font-semibold text-on-deep hover:bg-deep-light"
                   : "font-semibold text-muted hover:bg-tint"

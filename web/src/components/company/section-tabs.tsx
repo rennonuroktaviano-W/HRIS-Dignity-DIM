@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Link from "@/components/ui/link";
 
 export function SectionTabs({
   label,
@@ -20,7 +20,7 @@ export function SectionTabs({
           aria-current={pathname === item.href ? "page" : undefined}
           className={`inline-flex h-11 items-center rounded-full px-4 text-[15px] transition ${
             pathname === item.href
-              ? "bg-highlight font-bold"
+              ? "animate-pill bg-highlight font-bold"
               : "font-semibold text-muted hover:bg-canvas"
           }`}
         >

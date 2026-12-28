@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClientActiveButton } from "@/components/clients/client-active-button";
 import { DeleteClientButton } from "@/components/clients/delete-client-button";
@@ -8,6 +7,7 @@ import { HrList } from "@/components/clients/hr-list";
 import { Facts } from "@/components/ui/facts";
 import { Icon } from "@/components/ui/icon";
 import { IdCard } from "@/components/ui/id-card";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
 import { Tag } from "@/components/ui/tag";

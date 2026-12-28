@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProofCard } from "@/components/attendance/proof-card";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
 import { Tag } from "@/components/ui/tag";
@@ -28,6 +28,7 @@ export default async function AttendanceDetailPage({
         title={employee.name}
         description={longDate(day.date, true)}
         backHref={`/absen?tanggal=${day.date}`}
+        person={employee}
       >
         <Tag tone={day.status === "late" ? "warning" : "success"}>
           {day.status === "late" ? "Terlambat" : "Tepat waktu"}

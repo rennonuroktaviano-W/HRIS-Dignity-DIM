@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { LEAVE, OUTSIDE, REVIEW } from "@/components/reviews/labels";
+import Link from "@/components/ui/link";
 import { Tag } from "@/components/ui/tag";
 import type { AttendanceRow } from "@/lib/server/admin/attendance";
 import { clock, longDate } from "@/utils/format";
@@ -45,7 +45,7 @@ export function AttendanceList({
               }
               className={`grid gap-x-4 gap-y-1 ${list.row} ${columns}`}
             >
-              <Avatar photoId={row.photoId} name={row.name} />
+              <Avatar row={row} />
               <span className="min-w-0">
                 <b className="block font-bold wrap-break-word">{row.name}</b>
                 <span className="block text-[13px] text-muted">
@@ -101,16 +101,18 @@ function Time({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-function Avatar({ photoId, name }: { photoId: number | null; name: string }) {
+function Avatar({ row }: { row: AttendanceRow }) {
   const frame =
     "row-span-5 size-13 rounded-[18px] lg:row-span-1";
-  if (photoId === null) {
-    return <PersonAvatar name={name} className={frame} />;
+  if (row.photoId === null) {
+    return (
+      <PersonAvatar name={row.name} picture={row.picture} className={frame} />
+    );
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/absen/foto/${photoId}`}
+      src={`/absen/foto/${row.photoId}`}
       alt=""
       loading="lazy"
       className={`bg-tint object-cover ${frame}`}

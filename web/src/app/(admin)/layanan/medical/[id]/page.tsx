@@ -31,6 +31,7 @@ export default async function ClaimPage({
         title={claim.name}
         description={`${MEDICAL_TYPES[claim.type]}, ${rupiah(claim.amount)}`}
         backHref="/layanan/medical"
+        person={claim}
       >
         <Tag tone={REVIEW[claim.status].tone}>{REVIEW[claim.status].label}</Tag>
       </PageHeader>

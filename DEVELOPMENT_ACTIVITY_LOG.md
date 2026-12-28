@@ -1232,3 +1232,37 @@ Karyawan bisa mengganti foto profil dengan avatar yang disediakan, foto dari gal
 
 **Commit terkait:**
 - Menambahkan ganti foto profil karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Animasi web admin
+
+**Ringkasan:**
+Halaman web admin dan panel pemilik terbuka dari baris atau menu yang diklik, dan foto karyawan ikut berpindah ke halaman rincian.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Transisi buka dan tutup halaman untuk semua tautan.
+- [x] Foto karyawan berpindah dari daftar ke halaman rincian.
+- [x] Serpihan pola perusahaan saat tombol diklik, garis tunggu saat halaman disiapkan.
+
+#### UI Update
+- [x] Tombol, ikon, tab, dialog, dan daftar pilihan punya gerakan.
+- [x] Angka dan grafik di beranda bergerak naik saat muncul.
+
+#### Logic Update
+- [x] Animasi dilewati kalau pengguna meminta gerakan dikurangi.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan animasi dan foto karyawan di web admin

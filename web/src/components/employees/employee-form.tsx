@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -10,6 +9,7 @@ import {
 import { ComboField } from "@/components/ui/combo-field";
 import { DateField } from "@/components/ui/date-field";
 import { CheckField, TextField } from "@/components/ui/field";
+import Link from "@/components/ui/link";
 import { SelectField } from "@/components/ui/select-field";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";

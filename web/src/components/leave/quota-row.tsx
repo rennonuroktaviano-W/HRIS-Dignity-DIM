@@ -35,7 +35,7 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
       className={`grid gap-3 px-5 py-3 text-[15px] leading-[21px] ${quotaColumns}`}
     >
       <div className="flex min-w-0 items-center gap-3">
-        <PersonAvatar name={row.name} />
+        <PersonAvatar name={row.name} picture={row.picture} />
         <p className="min-w-0">
           <b className="block wrap-break-word">{row.name}</b>
           <span className="block text-[13px] text-muted">{row.position}</span>

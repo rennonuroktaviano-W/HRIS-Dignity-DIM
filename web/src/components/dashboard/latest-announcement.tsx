@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import type { dashboard } from "@/lib/server/admin/dashboard";
 
 type Latest = Awaited<ReturnType<typeof dashboard>>["announcement"];

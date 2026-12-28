@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
 import { ProgressBar } from "@/components/services/progress-bar";
+import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
@@ -49,7 +49,7 @@ export default async function DocumentsPage({
                 className={`grid items-center gap-x-6 gap-y-2 md:grid-cols-2 ${list.row}`}
               >
                 <span className="flex min-w-0 items-center gap-3">
-                  <PersonAvatar name={row.name} />
+                  <PersonAvatar name={row.name} picture={row.picture} />
                   <span className="min-w-0">
                     <b className="block font-bold wrap-break-word">{row.name}</b>
                     <span className="block text-[13px] text-muted">

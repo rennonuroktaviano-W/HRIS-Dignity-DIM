@@ -27,6 +27,7 @@ export default async function TicketPage({
         title={ticket.subject}
         description={`${ticket.name}, ${TICKET_CATEGORIES[ticket.category].toLowerCase()}`}
         backHref="/layanan/tiket"
+        person={ticket}
       >
         <Tag tone={TICKET[ticket.status].tone}>
           {TICKET[ticket.status].label}

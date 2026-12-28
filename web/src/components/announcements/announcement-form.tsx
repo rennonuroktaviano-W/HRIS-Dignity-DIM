@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { saveAnnouncementAction } from "@/app/(admin)/pengumuman/actions";
 import { BrandPattern } from "@/components/ui/brand-pattern";
 import { DateField } from "@/components/ui/date-field";
 import { CheckField, TextAreaField, TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
 import { PhoneFrame } from "@/components/ui/phone-frame";
 import { buttons, panel } from "@/components/ui/styles";
 import { TimeField } from "@/components/ui/time-field";
