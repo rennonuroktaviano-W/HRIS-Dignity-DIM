@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
@@ -11,6 +10,7 @@ import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/employee_card.dart';
 import '../domain/attendance.dart';
 import 'attendance_history_page.dart';
+import 'location_check_page.dart';
 import 'widgets/attendance_button.dart';
 
 class AttendancePage extends StatefulWidget {
@@ -44,9 +44,13 @@ class _AttendancePageState extends State<AttendancePage> {
         state.now.isBefore(WorkSchedule.endOf(state.now));
     if (leavingEarly && !await _confirmEarlyLeave()) return;
     if (!mounted) return;
-    state.recordAttendance();
-    unawaited(HapticFeedback.mediumImpact());
-    setState(() => _turns++);
+    final before = (state.checkIn, state.checkOut);
+    await Navigator.of(context)
+        .push(AppRoutes.slide<void>(const LocationCheckPage()));
+    // Kartu berputar hanya kalau absennya jadi dikirim.
+    if (mounted && before != (state.checkIn, state.checkOut)) {
+      setState(() => _turns++);
+    }
   }
 
   Future<bool> _confirmEarlyLeave() async {

@@ -1,27 +1,46 @@
 import 'package:flutter/widgets.dart';
 
 import '../core/utils/formatters.dart';
+import '../features/attendance/data/demo_office.dart';
 import '../features/attendance/domain/attendance.dart';
+import '../features/attendance/domain/attendance_proof.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../services/location_service.dart';
+import '../services/selfie_camera.dart';
 import '../shared/models/employee.dart';
 
 /// State aplikasi dengan data contoh sampai API tersedia.
 class AppState extends ChangeNotifier {
-  AppState({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  AppState({
+    DateTime Function()? clock,
+    this.locationService = const LocationService(),
+    this.createCamera = DeviceSelfieCamera.new,
+  }) : _clock = clock ?? DateTime.now;
 
   static const yearlyLeave = 12;
   static const _usedLeave = 4;
 
+  final LocationService locationService;
+  final SelfieCamera Function() createCamera;
   final DateTime Function() _clock;
   DateTime get now => _clock();
 
   Employee? _employee;
   Employee get employee => _employee!;
 
-  DateTime? _checkIn;
-  DateTime? _checkOut;
-  DateTime? get checkIn => _today(_checkIn);
-  DateTime? get checkOut => _checkIn == null ? null : _today(_checkOut);
+  OfficeLocation? _office;
+
+  AttendanceProof? _checkInProof;
+  AttendanceProof? _checkOutProof;
+  DateTime? get checkIn => _today(_checkInProof?.takenAt);
+  DateTime? get checkOut =>
+      checkIn == null ? null : _today(_checkOutProof?.takenAt);
+
+  /// Keterangan kerja luar kantor hari ini, kalau ada.
+  OutsideWork? get outsideWork => checkIn == null
+      ? null
+      : (checkOut == null ? null : _checkOutProof?.outside) ??
+            _checkInProof?.outside;
 
   DateTime? _today(DateTime? time) =>
       time != null && isSameDay(time, now) ? time : null;
@@ -42,27 +61,40 @@ class AppState extends ChangeNotifier {
   int get availableLeave => remainingLeave - pendingLeave;
 
   void signIn({required String companyCode, required String name}) {
+    final code = companyCode.trim().toUpperCase();
     _employee = Employee(
       name: name.trim(),
-      companyCode: companyCode.trim().toUpperCase(),
+      companyCode: code,
       employeeId: '2403017',
       position: 'Staf operasional',
       division: 'Operasional',
       manager: 'Sari Wulandari',
       joinedAt: DateTime(2024, 3, 3),
+      canWorkOutside: DemoOffice.allowsOutside(code),
     );
-    _checkIn = null;
-    _checkOut = null;
+    _office = null;
+    _checkInProof = null;
+    _checkOutProof = null;
     _leaveRequests = _sampleLeave();
     notifyListeners();
   }
 
-  void recordAttendance() {
+  /// Melempar `DeviceException` kalau lokasi tidak bisa dibaca.
+  Future<LocationCheck> checkLocation() async {
+    final fix = await locationService.current();
+    return LocationCheck(
+      fix: fix,
+      office: _office ??= DemoOffice.near(fix, employee.companyCode),
+      checkedAt: now,
+    );
+  }
+
+  void recordAttendance(AttendanceProof proof) {
     if (checkIn == null) {
-      _checkIn = now;
-      _checkOut = null;
+      _checkInProof = proof;
+      _checkOutProof = null;
     } else if (checkOut == null) {
-      _checkOut = now;
+      _checkOutProof = proof;
     } else {
       return;
     }
@@ -85,6 +117,7 @@ class AppState extends ChangeNotifier {
           status: WorkSchedule.statusFor(checkIn),
           checkIn: checkIn,
           checkOut: checkOut,
+          outside: outsideWork,
         ),
       );
     }

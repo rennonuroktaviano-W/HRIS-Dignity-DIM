@@ -34,7 +34,28 @@ Selama `API_BASE_URL` kosong, aplikasi memakai data contoh:
 - Password `salah` menampilkan keadaan login gagal.
 - Absen dan pengajuan cuti hilang saat aplikasi ditutup.
 
+- Titik kantor memakai lokasi pertama saat absen, jadi hasilnya selalu di area kantor.
+
+Kode perusahaan khusus untuk mencoba absen luar kantor:
+
+| Kode | Keadaan |
+| --- | --- |
+| `LUAR` | Di luar area, diizinkan HR |
+| `TOLAK` | Di luar area, belum diizinkan HR |
+
 Kalau `API_BASE_URL` diisi, login ditolak sampai API login disambungkan di `lib/features/auth/data/auth_service.dart`.
+
+## Absen dengan lokasi dan selfie
+
+1. Lokasi dicek. Absen kantor berlaku sampai 100 meter dari titik kantor.
+2. Karyawan yang diizinkan HR bisa absen dari luar untuk kerja lapangan atau WFH.
+3. Selfie diambil dengan kamera depan, lalu diperiksa sebelum dikirim.
+
+Hasil cek lokasi berlaku 10 menit. Jam absen memakai waktu selfie diambil. Foto dan lokasi belum dikirim ke mana pun karena server belum ada.
+
+Lokasi palsu hanya terdeteksi di Android. Server tetap perlu memeriksa jarak, waktu, dan izin absen luar.
+
+Versi web hanya bisa memakai kamera dan lokasi di alamat HTTPS atau `localhost`.
 
 ## Struktur `lib`
 
@@ -44,7 +65,7 @@ Kalau `API_BASE_URL` diisi, login ditolak sampai API login disambungkan di `lib/
 | `core` | Konfigurasi, tema, dan format tanggal |
 | `features` | Login, beranda, absen, pengumuman, cuti, dan profil |
 | `shared` | Model dan widget bersama, termasuk kartu karyawan dan animasi |
-| `services` | Komunikasi dengan API |
+| `services` | API, lokasi, dan kamera |
 
 State memakai `ChangeNotifier` bawaan Flutter. Animasi mati saat pengguna mengaktifkan pengurangan gerakan di perangkatnya.
 

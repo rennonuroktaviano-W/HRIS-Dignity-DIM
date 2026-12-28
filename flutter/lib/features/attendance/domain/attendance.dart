@@ -1,3 +1,5 @@
+import 'attendance_proof.dart';
+
 enum AttendanceStatus {
   present('Hadir'),
   late('Terlambat'),
@@ -16,6 +18,7 @@ class AttendanceRecord {
     this.checkIn,
     this.checkOut,
     this.note,
+    this.outside,
   });
 
   final DateTime date;
@@ -23,6 +26,9 @@ class AttendanceRecord {
   final DateTime? checkIn;
   final DateTime? checkOut;
   final String? note;
+
+  /// Terisi kalau absen dari luar kantor dan perlu diperiksa HR.
+  final OutsideWork? outside;
 }
 
 abstract final class WorkSchedule {

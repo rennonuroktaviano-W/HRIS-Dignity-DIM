@@ -8,17 +8,17 @@ import '../features/auth/presentation/login_page.dart';
 import 'app_state.dart';
 
 class HrisApp extends StatefulWidget {
-  const HrisApp({this.clock, super.key});
+  const HrisApp({this.buildState, super.key});
 
-  /// Pengganti jam perangkat untuk pengujian.
-  final DateTime Function()? clock;
+  /// Pengganti state bawaan untuk pengujian.
+  final AppState Function()? buildState;
 
   @override
   State<HrisApp> createState() => _HrisAppState();
 }
 
 class _HrisAppState extends State<HrisApp> {
-  late final _state = AppState(clock: widget.clock);
+  late final _state = widget.buildState?.call() ?? AppState();
 
   @override
   void dispose() {

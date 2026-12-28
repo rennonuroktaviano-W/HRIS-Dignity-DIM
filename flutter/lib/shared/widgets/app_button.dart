@@ -36,12 +36,14 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.color = AppColors.brand,
+    this.foreground = Colors.white,
     super.key,
   });
 
   final String label;
   final VoidCallback onPressed;
   final Color color;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) => PressScale(
@@ -49,7 +51,7 @@ class AppButton extends StatelessWidget {
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: color,
-        foregroundColor: Colors.white,
+        foregroundColor: foreground,
         minimumSize: const Size.fromHeight(56),
         textStyle: const TextStyle(
           fontFamily: 'Plus Jakarta Sans',

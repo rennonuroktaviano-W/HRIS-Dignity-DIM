@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app.dart';
+import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/features/announcement/data/sample_announcements.dart';
+import 'package:hris_dignity_dim/services/device_problem.dart';
+
+import 'fake_devices.dart';
 
 void main() {
   var now = DateTime(2026, 12, 28, 7, 52);
@@ -13,7 +17,14 @@ void main() {
     await font.load();
   });
 
-  setUp(() => now = DateTime(2026, 12, 28, 7, 52));
+  late FakeLocationService location;
+  late FakeSelfieCamera camera;
+
+  setUp(() {
+    now = DateTime(2026, 12, 28, 7, 52);
+    location = FakeLocationService();
+    camera = FakeSelfieCamera();
+  });
 
   Future<void> open(
     WidgetTester tester, {
@@ -28,7 +39,15 @@ void main() {
         FakeAccessibilityFeatures(disableAnimations: !animated);
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(HrisApp(clock: () => now));
+    await tester.pumpWidget(
+      HrisApp(
+        buildState: () => AppState(
+          clock: () => now,
+          locationService: location,
+          createCamera: () => camera,
+        ),
+      ),
+    );
     await tester.pump();
   }
 
@@ -43,18 +62,26 @@ void main() {
   Future<void> fillLogin(
     WidgetTester tester, {
     String password = 'rahasia',
+    String code = 'dim01',
   }) async {
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'dim01');
+    await tester.enterText(fields.at(0), code);
     await tester.enterText(fields.at(1), 'Budi Santoso');
     await tester.enterText(fields.at(2), password);
     await tester.pump();
   }
 
-  Future<void> signIn(WidgetTester tester) async {
-    await fillLogin(tester);
+  Future<void> signIn(WidgetTester tester, {String code = 'dim01'}) async {
+    await fillLogin(tester, code: code);
     await tapText(tester, 'Masuk');
     await tapText(tester, 'Buka beranda');
+  }
+
+  Future<void> takeSelfie(WidgetTester tester) async {
+    await tapText(tester, 'Ambil selfie');
+    await tester.tap(find.byTooltip('Ambil foto'));
+    await tester.pumpAndSettle();
+    expect(find.text('Periksa selfie'), findsOneWidget);
   }
 
   testWidgets('login memeriksa isian kosong', (tester) async {
@@ -88,7 +115,18 @@ void main() {
     expect(find.text('Senin, 28 Desember 2026'), findsOneWidget);
 
     await tapText(tester, 'Absen masuk');
+    expect(find.text('Kamu di area kantor'), findsOneWidget);
+    await takeSelfie(tester);
+    expect(find.text('Absen masuk, 07.52'), findsOneWidget);
+
+    // Foto bisa diulang sebelum dikirim.
+    await tapText(tester, 'Ulangi');
+    await tester.tap(find.byTooltip('Ambil foto'));
+    await tester.pumpAndSettle();
+    expect(camera.photosTaken, 2);
+    await tapText(tester, 'Kirim absen');
     expect(find.text('Absen pulang'), findsOneWidget);
+    expect(camera.isRunning, isFalse);
 
     // Pulang sebelum waktunya harus dikonfirmasi dulu.
     await tapText(tester, 'Absen pulang');
@@ -98,11 +136,101 @@ void main() {
 
     now = DateTime(2026, 12, 28, 17, 21);
     await tapText(tester, 'Absen pulang');
+    await takeSelfie(tester);
+    await tapText(tester, 'Kirim absen');
     expect(find.text('Selesai'), findsOneWidget);
 
     await tapText(tester, 'Riwayat');
     expect(find.text('07.52 sampai 17.21'), findsOneWidget);
     expect(find.text('Libur Natal'), findsOneWidget);
+  });
+
+  testWidgets('absen lapangan menunggu pemeriksaan HR', (tester) async {
+    await open(tester);
+    await signIn(tester, code: 'luar');
+    await tapText(tester, 'Absen masuk');
+    expect(find.text('Kamu di luar area kantor'), findsOneWidget);
+    expect(find.text('820 meter dari titik kantor'), findsOneWidget);
+
+    await tapText(tester, 'Absen dari luar kantor');
+    await tapText(tester, 'Ambil selfie');
+    expect(find.text('Isi nama tempat'), findsOneWidget);
+    expect(find.text('Isi keperluan'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), 'PT Maju');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Pasang mesin');
+    await takeSelfie(tester);
+    await tapText(tester, 'Kirim absen');
+    expect(find.text('Absen masuk terkirim'), findsOneWidget);
+    expect(find.text('PT Maju'), findsOneWidget);
+
+    await tapText(tester, 'Kembali ke halaman absen');
+    await tapText(tester, 'Riwayat');
+    expect(
+      find.textContaining('Kerja lapangan, menunggu pemeriksaan HR'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Kembali'));
+    await tester.pumpAndSettle();
+
+    // Isian absen pulang mengikuti absen masuk, tapi bisa diganti ke WFH.
+    now = DateTime(2026, 12, 28, 17, 21);
+    await tapText(tester, 'Absen pulang');
+    await tapText(tester, 'Absen dari luar kantor');
+    expect(find.text('PT Maju'), findsOneWidget);
+    await tapText(tester, 'Kerja dari rumah');
+    expect(find.text('Rencana kerja hari ini'), findsOneWidget);
+    expect(find.text('Nama tempat'), findsNothing);
+    await takeSelfie(tester);
+    await tapText(tester, 'Kirim absen');
+    expect(find.text('Absen pulang terkirim'), findsOneWidget);
+  });
+
+  testWidgets('tanpa izin HR tidak bisa absen dari luar', (tester) async {
+    await open(tester);
+    await signIn(tester, code: 'tolak');
+    await tapText(tester, 'Absen masuk');
+    expect(find.text('Kamu di luar area kantor'), findsOneWidget);
+    expect(find.text('Absen dari luar kantor'), findsNothing);
+    expect(find.text('Ambil selfie'), findsNothing);
+    expect(find.text('Cek lokasi lagi'), findsOneWidget);
+  });
+
+  testWidgets('izin lokasi dan kamera yang ditolak bisa dicoba lagi', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    location.problem = DeviceProblem.locationBlocked;
+    await tapText(tester, 'Absen masuk');
+    expect(find.text('Aktifkan izin lokasi'), findsOneWidget);
+    await tapText(tester, 'Buka pengaturan');
+    expect(location.settingsOpened, 1);
+    location.problem = null;
+    await tapText(tester, 'Coba lagi');
+
+    camera.problem = DeviceProblem.cameraDenied;
+    await tapText(tester, 'Ambil selfie');
+    expect(find.text('Aktifkan izin kamera'), findsOneWidget);
+    camera.problem = null;
+    await tapText(tester, 'Coba lagi');
+    expect(find.byTooltip('Ambil foto'), findsOneWidget);
+    expect(camera.isRunning, isTrue);
+  });
+
+  testWidgets('absen ditolak kalau pengecekan lokasi sudah lama', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Absen masuk');
+    await takeSelfie(tester);
+    now = now.add(const Duration(minutes: 11));
+    await tapText(tester, 'Kirim absen');
+    expect(
+      find.text('Waktu absen habis. Ulangi dari awal, ya.'),
+      findsOneWidget,
+    );
+    expect(find.text('Absen masuk'), findsOneWidget);
   });
 
   testWidgets('pengumuman bisa digeser dan dibuka', (tester) async {
@@ -175,8 +303,20 @@ void main() {
   ]) {
     testWidgets('semua halaman muat di $name', (tester) async {
       await open(tester, size: size, textScale: scale);
-      await signIn(tester);
+      await signIn(tester, code: 'luar');
       await tapText(tester, 'Absen masuk');
+      await tapText(tester, 'Absen dari luar kantor');
+      await tester.enterText(find.byType(TextFormField).at(0), 'PT Maju');
+      await tester.enterText(find.byType(TextFormField).at(1), 'Survei');
+      await takeSelfie(tester);
+      await tapText(tester, 'Kirim absen');
+      await tapText(tester, 'Kembali ke halaman absen');
+      location.problem = DeviceProblem.locationBlocked;
+      now = DateTime(2026, 12, 28, 17, 21);
+      await tapText(tester, 'Absen pulang');
+      expect(find.text('Aktifkan izin lokasi'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kembali'));
+      await tester.pumpAndSettle();
       await tapText(tester, 'Riwayat');
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
@@ -209,6 +349,12 @@ void main() {
     await tester.tap(find.text('Buka beranda'));
     await wait();
     await tester.tap(find.text('Absen masuk'));
+    await wait();
+    await tester.tap(find.text('Ambil selfie'));
+    await wait();
+    await tester.tap(find.byTooltip('Ambil foto'));
+    await wait();
+    await tester.tap(find.text('Kirim absen'));
     await wait();
     expect(find.text('Absen pulang'), findsOneWidget);
     for (final tab in ['Info', 'Cuti', 'Profil']) {

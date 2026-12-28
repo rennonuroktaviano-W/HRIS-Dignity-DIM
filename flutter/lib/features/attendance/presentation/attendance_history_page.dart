@@ -78,9 +78,13 @@ class AttendanceHistoryPage extends StatelessWidget {
     final checkIn = record.checkIn;
     if (checkIn == null) return record.note ?? record.status.label;
     final checkOut = record.checkOut;
-    return checkOut == null
+    final hours = checkOut == null
         ? '${formatTime(checkIn)}, belum absen pulang'
         : '${formatTime(checkIn)} sampai ${formatTime(checkOut)}';
+    final outside = record.outside;
+    return outside == null
+        ? hours
+        : '$hours\n${outside.type.label}, menunggu pemeriksaan HR';
   }
 }
 
