@@ -5,6 +5,7 @@ import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/api_client.dart';
+import '../../../shared/widgets/glass.dart';
 import '../domain/announcement.dart';
 import '../domain/announcement_comment.dart';
 import 'widgets/comment_bubble.dart';
@@ -16,7 +17,9 @@ Future<void> showCommentSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  backgroundColor: AppColors.surface,
+  backgroundColor: AppColors.surface.withValues(alpha: 0.55),
+  barrierColor: Colors.black38,
+  clipBehavior: Clip.antiAlias,
   constraints: const BoxConstraints(maxWidth: 640),
   sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
       ? AnimationStyle.noAnimation
@@ -24,7 +27,7 @@ Future<void> showCommentSheet(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
   ),
-  builder: (_) => CommentSheet(announcement: announcement),
+  builder: (_) => GlassBlur(child: CommentSheet(announcement: announcement)),
 );
 
 /// Obrolan di bawah pengumuman. Komentar terbaru ada di dekat kotak tulis.

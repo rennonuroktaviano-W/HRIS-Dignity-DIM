@@ -11,6 +11,7 @@ import '../../../services/device_problem.dart';
 import '../../../services/selfie_camera.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/glass.dart';
 import '../domain/attendance_proof.dart';
 import 'selfie_review_page.dart';
 import 'widgets/device_problem_view.dart';
@@ -137,38 +138,39 @@ class _SelfiePageState extends State<SelfiePage> with WidgetsBindingObserver {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          minimum: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: AppBackButton(),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                'Posisikan wajahmu di dalam bingkai',
-                textAlign: TextAlign.center,
-                style: AppText.title.copyWith(
-                  color: Colors.white,
-                  fontSize: 26,
+        body: GlassBackdrop(
+          child: SafeArea(
+            minimum: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppBackButton(),
                 ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: FittedBox(
-                    child: _CameraFrame(
-                      busy: _busy,
-                      child: _ready ? _camera!.buildPreview() : null,
+                const SizedBox(height: 18),
+                Text(
+                  'Posisikan wajahmu di dalam bingkai',
+                  textAlign: TextAlign.center,
+                  style: AppText.title.copyWith(
+                    color: Colors.white,
+                    fontSize: 26,
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: FittedBox(
+                      child: _CameraFrame(
+                        busy: _busy,
+                        child: _ready ? _camera!.buildPreview() : null,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              _ShutterButton(enabled: _ready && !_busy, onPressed: _take),
-              const SizedBox(height: 12),
-            ],
+                _ShutterButton(enabled: _ready && !_busy, onPressed: _take),
+                const SizedBox(height: 12),
+              ],
+            ),
           ),
         ),
       ),

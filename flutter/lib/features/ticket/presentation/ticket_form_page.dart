@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
@@ -66,7 +65,6 @@ class _TicketFormPageState extends State<TicketFormPage> with FormSubmit {
           label: 'Judul',
           hint: 'Contoh: slip gaji belum muncul',
           controller: _subject,
-          fill: AppColors.surface,
           autocorrect: true,
           capitalization: TextCapitalization.sentences,
           validator: requiredText('Isi judul', 150),
@@ -74,7 +72,6 @@ class _TicketFormPageState extends State<TicketFormPage> with FormSubmit {
         AppField(
           label: 'Pertanyaan atau keluhan',
           controller: _body,
-          fill: AppColors.surface,
           maxLines: 6,
           autocorrect: true,
           capitalization: TextCapitalization.sentences,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'entrance.dart';
+import 'glass.dart';
 
 /// Kerangka halaman. Isinya muncul berurutan dan bisa digulir.
 class AppPage extends StatelessWidget {
@@ -56,24 +57,26 @@ class AppPage extends StatelessWidget {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        body: Column(
-          children: [
-            Expanded(
-              child: switch (onRefresh) {
-                final onRefresh? => RefreshIndicator(
-                  edgeOffset: padding.top,
-                  onRefresh: onRefresh,
-                  child: content,
-                ),
-                null => content,
-              },
-            ),
-            if (bottom case final bottom?)
-              Padding(
-                padding: EdgeInsets.fromLTRB(24, 8, 24, padding.bottom + 24),
-                child: bottom,
+        body: GlassBackdrop(
+          child: Column(
+            children: [
+              Expanded(
+                child: switch (onRefresh) {
+                  final onRefresh? => RefreshIndicator(
+                    edgeOffset: padding.top,
+                    onRefresh: onRefresh,
+                    child: content,
+                  ),
+                  null => content,
+                },
               ),
-          ],
+              if (bottom case final bottom?)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(24, 8, 24, padding.bottom + 24),
+                  child: bottom,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -115,7 +118,8 @@ class AppBackButton extends StatelessWidget {
     tooltip: 'Kembali',
     onPressed: () => Navigator.of(context).maybePop(),
     style: IconButton.styleFrom(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.segment,
+      side: const BorderSide(color: AppColors.glassEdge),
       foregroundColor: AppColors.text,
       minimumSize: const Size.square(48),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
@@ -124,7 +128,7 @@ class AppBackButton extends StatelessWidget {
   );
 }
 
-/// Halaman dengan bagian atas berwarna dan panel abu gelap di bawahnya.
+/// Halaman dengan bagian atas berwarna dan panel kaca buram di bawahnya.
 class SheetPage extends StatelessWidget {
   const SheetPage({
     required this.background,
@@ -137,33 +141,44 @@ class SheetPage extends StatelessWidget {
   final Widget header;
   final Widget sheet;
 
+  static const _sheetRadius = BorderRadius.vertical(top: Radius.circular(36));
+
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
     value: SystemUiOverlayStyle.light,
     child: Scaffold(
-      backgroundColor: background,
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: header),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
-              ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  28,
-                  24,
-                  24 + MediaQuery.paddingOf(context).bottom,
+      body: GlassBackdrop(
+        color: background,
+        child: CustomScrollView(
+          // Panel kaca dilukis di atas gambar kepala halaman.
+          paintOrder: SliverPaintOrder.lastIsTop,
+          slivers: [
+            SliverToBoxAdapter(child: header),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: ClipRRect(
+                borderRadius: _sheetRadius,
+                child: GlassBlur(
+                  child: ColoredBox(
+                    color: AppColors.surface.withValues(alpha: 0.5),
+                    child: GlassCard(
+                      radius: _sheetRadius,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          28,
+                          24,
+                          24 + MediaQuery.paddingOf(context).bottom,
+                        ),
+                        child: sheet,
+                      ),
+                    ),
+                  ),
                 ),
-                child: sheet,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

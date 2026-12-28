@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../../shared/widgets/loaded_page.dart';
 import '../../../shared/widgets/navy_card.dart';
 import '../domain/performance.dart';
@@ -80,11 +81,8 @@ class _TargetTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isReached = target.actual >= target.target;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-      ),
+    return GlassCard(
+      radius: BorderRadius.circular(18),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

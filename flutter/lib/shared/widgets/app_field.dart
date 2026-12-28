@@ -18,12 +18,12 @@ InputDecoration appInputDecoration({
   required String label,
   String? hint,
   Widget? suffix,
-  Color fill = AppColors.field,
 }) {
-  OutlineInputBorder border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(18),
-    borderSide: BorderSide(color: color, width: 2),
-  );
+  OutlineInputBorder border(Color color, {double width = 2}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide(color: color, width: width),
+      );
   return InputDecoration(
     // Label di dalam kotak, bukan memotong garis tepi.
     label: Text(label),
@@ -37,10 +37,12 @@ InputDecoration appInputDecoration({
     ),
     suffixIcon: suffix,
     filled: true,
-    fillColor: fill,
+    fillColor: AppColors.field,
     contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-    border: _FilledOutlineBorder.from(border(fill)),
-    enabledBorder: _FilledOutlineBorder.from(border(fill)),
+    border: _FilledOutlineBorder.from(border(AppColors.glassEdge, width: 1)),
+    enabledBorder: _FilledOutlineBorder.from(
+      border(AppColors.glassEdge, width: 1),
+    ),
     focusedBorder: _FilledOutlineBorder.from(border(AppColors.accent)),
     errorBorder: _FilledOutlineBorder.from(border(AppColors.danger)),
     focusedErrorBorder: _FilledOutlineBorder.from(border(AppColors.danger)),
@@ -86,7 +88,6 @@ class AppField extends StatelessWidget {
     this.hint,
     this.onChanged,
     this.onSubmitted,
-    this.fill = AppColors.field,
     this.maxLines = 1,
     this.autofillHint,
     this.capitalization = TextCapitalization.none,
@@ -102,7 +103,6 @@ class AppField extends StatelessWidget {
   final String? hint;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onSubmitted;
-  final Color fill;
   final int maxLines;
   final String? autofillHint;
   final TextCapitalization capitalization;
@@ -126,7 +126,7 @@ class AppField extends StatelessWidget {
         : TextInputAction.next,
     onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
     style: _inputStyle,
-    decoration: appInputDecoration(label: label, hint: hint, fill: fill),
+    decoration: appInputDecoration(label: label, hint: hint),
   );
 }
 
@@ -138,7 +138,6 @@ class PasswordField extends StatefulWidget {
     this.errorText,
     this.onChanged,
     this.onSubmitted,
-    this.fill = AppColors.field,
     this.autofillHint = AutofillHints.password,
     super.key,
   });
@@ -149,7 +148,6 @@ class PasswordField extends StatefulWidget {
   final String? errorText;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onSubmitted;
-  final Color fill;
   final String autofillHint;
 
   @override
@@ -176,7 +174,6 @@ class _PasswordFieldState extends State<PasswordField> {
     style: _inputStyle,
     decoration: appInputDecoration(
       label: widget.label,
-      fill: widget.fill,
       suffix: IconButton(
         tooltip: _visible ? 'Sembunyikan password' : 'Tampilkan password',
         onPressed: () => setState(() => _visible = !_visible),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -146,7 +145,6 @@ class _ResignFormPageState extends State<ResignFormPage> {
           label: 'Alasan',
           hint: 'Contoh: pindah ke luar kota',
           controller: _reason,
-          fill: AppColors.surface,
           maxLines: 5,
           autocorrect: true,
           capitalization: TextCapitalization.sentences,

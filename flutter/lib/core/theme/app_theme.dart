@@ -20,7 +20,7 @@ abstract final class AppTheme {
       onError: AppColors.ink,
     ),
     snackBarTheme: const SnackBarThemeData(
-      backgroundColor: AppColors.segment,
+      backgroundColor: AppColors.slate,
       contentTextStyle: TextStyle(
         fontFamily: 'Plus Jakarta Sans',
         fontSize: 14,

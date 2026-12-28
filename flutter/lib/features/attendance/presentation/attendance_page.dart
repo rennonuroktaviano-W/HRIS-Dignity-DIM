@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/employee_card.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../../shared/widgets/refresh.dart';
 import '../../home/presentation/widgets/menu_grid.dart';
 import 'attendance_history_page.dart';
@@ -133,11 +133,8 @@ class _AttendancePageState extends State<AttendancePage> {
             onPressed: _record,
           ),
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-          ),
+        GlassCard(
+          radius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(

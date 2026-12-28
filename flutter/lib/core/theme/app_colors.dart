@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Tema gelap monokrom dengan sedikit navy.
+/// Tema gelap monokrom berlapis kaca buram, dengan sedikit navy.
 abstract final class AppColors {
-  /// Latar halaman, lalu kartu, isian, dan garis yang makin terang.
-  static const background = Color(0xFF0A0D14);
-  static const surface = Color(0xFF151A24);
-  static const field = Color(0xFF222938);
-  static const segment = Color(0xFF2A3242);
+  static const background = Color(0xFF0C0E13);
+
+  /// Abu penuh untuk jendela pesan dan kartu yang bertumpuk.
+  static const surface = Color(0xFF272B34);
+  static const slate = Color(0xFF3B414D);
+
+  /// Abu tembus cahaya untuk isian, bagian kecil, dan garis tepi kaca.
+  static const field = Color(0x1FE3E8F2);
+  static const segment = Color(0x33E3E8F2);
+  static const glassEdge = Color(0x2EFFFFFF);
 
   static const text = Color(0xFFF4F6FB);
-  static const muted = Color(0xFFA4ADBF);
+  static const muted = Color(0xFFBEC5D3);
 
   /// Tombol dan pilihan aktif. Isinya memakai [ink].
   static const accent = text;
@@ -32,6 +37,6 @@ abstract final class AppColors {
   static const dangerSoft = Color(0xFF3F1A1C);
   static const like = Color(0xFFFF5F7E);
   static const likeSoft = Color(0xFF3D1824);
-  static const neutral = silver;
+  static const neutral = Color(0xFFE1E5EE);
   static const neutralSoft = segment;
 }

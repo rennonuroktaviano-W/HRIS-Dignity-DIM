@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/count_up.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../../shared/widgets/logo_arc.dart';
 import '../../../shared/widgets/refresh.dart';
 import '../domain/leave_request.dart';
@@ -72,58 +73,59 @@ class _QuotaCard extends StatelessWidget {
   final LeaveBalance balance;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(28),
-    child: ColoredBox(
-      color: AppColors.navy,
-      child: Stack(
-        children: [
-          const Positioned(right: -80, top: -70, child: LogoArc(width: 230)),
-          Padding(
-            padding: const EdgeInsets.all(22),
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(color: Colors.white),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Sisa cuti $year', style: const TextStyle(fontSize: 14)),
-                  const SizedBox(height: 6),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    spacing: 8,
-                    children: [
-                      CountUp(
-                        value: balance.remaining,
-                        style: const TextStyle(
-                          fontSize: 60,
-                          height: 1.08,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -2.4,
-                          color: Colors.white,
-                        ),
+  Widget build(BuildContext context) => GlassCard(
+    radius: BorderRadius.circular(28),
+    child: Stack(
+      children: [
+        const Positioned(
+          right: -80,
+          top: -70,
+          child: LogoArc(width: 230, blur: 14),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(22),
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(color: Colors.white),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Sisa cuti $year', style: const TextStyle(fontSize: 14)),
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  spacing: 8,
+                  children: [
+                    CountUp(
+                      value: balance.remaining,
+                      style: const TextStyle(
+                        fontSize: 60,
+                        height: 1.08,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -2.4,
+                        color: Colors.white,
                       ),
-                      Text(
-                        'dari ${balance.quota} hari',
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  _QuotaBar(balance),
-                  if (balance.pending > 0) ...[
-                    const SizedBox(height: 12),
+                    ),
                     Text(
-                      '${balance.pending} hari menunggu persetujuan',
-                      style: const TextStyle(fontSize: 14),
+                      'dari ${balance.quota} hari',
+                      style: const TextStyle(fontSize: 16),
                     ),
                   ],
+                ),
+                const SizedBox(height: 18),
+                _QuotaBar(balance),
+                if (balance.pending > 0) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    '${balance.pending} hari menunggu persetujuan',
+                    style: const TextStyle(fontSize: 14),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../../shared/widgets/info_row.dart';
 import '../domain/attendance_proof.dart';
 import 'selfie_page.dart';
@@ -97,7 +98,6 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
                     label: 'Nama tempat',
                     hint: 'Contoh: PT Maju Bersama',
                     controller: _place,
-                    fill: AppColors.surface,
                     capitalization: TextCapitalization.words,
                     validator: _required('Isi nama tempat'),
                   ),
@@ -108,7 +108,6 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
                       ? 'Contoh: pasang mesin'
                       : 'Contoh: menyusun laporan bulanan',
                   controller: _note,
-                  fill: AppColors.surface,
                   maxLines: 3,
                   autocorrect: true,
                   capitalization: TextCapitalization.sentences,
@@ -119,11 +118,8 @@ class _OutsideFormPageState extends State<OutsideFormPage> {
               ],
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
-            ),
+          GlassCard(
+            radius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: InfoRow(
@@ -165,50 +161,46 @@ class _TypeCard extends StatelessWidget {
       button: true,
       selected: selected,
       child: PressScale(
-        child: Material(
-          color: selected ? AppColors.accent : AppColors.surface,
-          borderRadius: BorderRadius.circular(24),
-          animationDuration: const Duration(milliseconds: 280),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: selected ? AppColors.navy : AppColors.navySoft,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(
-                      icon,
-                      color: selected ? Colors.white : AppColors.silver,
-                    ),
+        child: GlassCard(
+          color: selected ? AppColors.accent : null,
+          radius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.navy : AppColors.navySoft,
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    type.label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.4,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? AppColors.ink : AppColors.text,
-                    ),
+                  child: Icon(
+                    icon,
+                    color: selected ? Colors.white : AppColors.silver,
                   ),
-                  Text(
-                    description,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: selected ? AppColors.navyLight : AppColors.muted,
-                    ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  type.label,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? AppColors.ink : AppColors.text,
                   ),
-                ],
-              ),
+                ),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: selected ? AppColors.navyLight : AppColors.muted,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

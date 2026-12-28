@@ -52,7 +52,7 @@ class _HomeShellState extends State<HomeShell> {
     body: KeyedSubtree(key: ValueKey(_index), child: _pages[_index]),
     bottomNavigationBar: Stack(
       children: [
-        // Isi halaman memudar di belakang menu, jadi tidak tembus di lekukan.
+        // Isi halaman meredup di belakang menu kaca.
         Positioned.fill(
           child: IgnorePointer(
             child: DecoratedBox(
@@ -60,9 +60,10 @@ class _HomeShellState extends State<HomeShell> {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: const [0, 0.28],
+                  stops: const [0, 0.4, 0.88],
                   colors: [
                     AppColors.background.withValues(alpha: 0),
+                    AppColors.background.withValues(alpha: 0.82),
                     AppColors.background,
                   ],
                 ),

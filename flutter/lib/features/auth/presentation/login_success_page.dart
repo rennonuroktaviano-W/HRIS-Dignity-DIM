@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/entrance.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../../shared/widgets/logo_arc.dart';
 import '../../home/presentation/home_shell.dart';
 
@@ -16,69 +17,71 @@ class LoginSuccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final employee = AppStateScope.of(context).employee;
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          const Positioned(
-            left: -150,
-            bottom: -60,
-            child: LogoArc(
-              width: 560,
-              swoosh: AppColors.silver,
-              stem: AppColors.navyBright,
-              bowl: AppColors.navyLight,
+      body: GlassBackdrop(
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            const Positioned(
+              left: -150,
+              bottom: -60,
+              child: LogoArc(
+                width: 560,
+                blur: 22,
+                swoosh: AppColors.silver,
+                stem: AppColors.navyBright,
+                bowl: AppColors.navyLight,
+              ),
             ),
-          ),
-          SafeArea(
-            minimum: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 22,
-                      children: [
-                        const SizedBox(height: 40),
-                        const AnimatedCheck(),
-                        Entrance(
-                          index: 3,
-                          child: Text(
-                            'Halo, ${employee.firstName}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.display.copyWith(fontSize: 46),
+            SafeArea(
+              minimum: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 22,
+                        children: [
+                          const SizedBox(height: 40),
+                          const AnimatedCheck(),
+                          Entrance(
+                            index: 3,
+                            child: Text(
+                              'Halo, ${employee.firstName}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.display.copyWith(fontSize: 46),
+                            ),
                           ),
-                        ),
-                        Entrance(
-                          index: 4,
-                          child: Text(
-                            'Kamu masuk sebagai karyawan '
-                            '${employee.companyCode}.',
-                            style: const TextStyle(fontSize: 17, height: 1.5),
+                          Entrance(
+                            index: 4,
+                            child: Text(
+                              'Kamu masuk sebagai karyawan '
+                              '${employee.companyCode}.',
+                              style: const TextStyle(fontSize: 17, height: 1.5),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Entrance(
-                  index: 6,
-                  child: Builder(
-                    builder: (context) => AppButton(
-                      label: 'Buka beranda',
-                      onPressed: () => Navigator.of(context).pushReplacement(
-                        AppRoutes.reveal<void>(context, const HomeShell()),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Entrance(
+                    index: 6,
+                    child: Builder(
+                      builder: (context) => AppButton(
+                        label: 'Buka beranda',
+                        onPressed: () => Navigator.of(context).pushReplacement(
+                          AppRoutes.reveal<void>(context, const HomeShell()),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

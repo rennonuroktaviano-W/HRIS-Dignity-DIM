@@ -11,6 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../../shared/widgets/info_row.dart';
 import '../../../shared/widgets/message.dart';
 import '../domain/attendance_proof.dart';
@@ -113,11 +114,8 @@ class _SelfieReviewPageState extends State<SelfieReviewPage> {
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: Center(child: _PhotoStack(photo: proof.photo)),
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
-          ),
+        GlassCard(
+          radius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(

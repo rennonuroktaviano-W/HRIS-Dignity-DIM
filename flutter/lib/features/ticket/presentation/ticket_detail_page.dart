@@ -32,12 +32,7 @@ class TicketDetailPage extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         for (final message in ticket.messages)
-          CommentBubble(
-            key: ValueKey(message.id),
-            comment: message,
-            now: now,
-            fill: AppColors.surface,
-          ),
+          CommentBubble(key: ValueKey(message.id), comment: message, now: now),
         if (ticket.status == TicketStatus.closed)
           const AppTile(
             title: 'Tiket ini sudah selesai',
@@ -108,12 +103,12 @@ class _ComposerState extends State<_Composer> {
               hintStyle: const TextStyle(color: AppColors.muted),
               counterText: '',
               filled: true,
-              fillColor: AppColors.surface,
+              fillColor: AppColors.field,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 18,
                 vertical: 14,
               ),
-              enabledBorder: border(AppColors.surface),
+              enabledBorder: border(AppColors.glassEdge),
               focusedBorder: border(AppColors.accent),
             ),
           ),

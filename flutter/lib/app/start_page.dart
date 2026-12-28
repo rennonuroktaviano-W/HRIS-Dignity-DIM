@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/home/presentation/home_shell.dart';
 import '../services/api_client.dart';
 import '../shared/widgets/app_button.dart';
 import '../shared/widgets/app_logo.dart';
+import '../shared/widgets/glass.dart';
 import 'app_state.dart';
 
 /// Melanjutkan login sebelumnya, atau membuka halaman login.
@@ -51,26 +51,27 @@ class _StartPageState extends State<StartPage> {
     true => const HomeShell(),
     false => const LoginPage(),
     null => Scaffold(
-      backgroundColor: AppColors.background,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Center(child: AppLogo()),
-              const SizedBox(height: 32),
-              if (_error case final error?) ...[
-                Text(
-                  error,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16, height: 1.5),
-                ),
-                const SizedBox(height: 20),
-                AppButton(label: 'Coba lagi', onPressed: _retry),
-              ] else
-                const Center(child: CircularProgressIndicator()),
-            ],
+      body: GlassBackdrop(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Center(child: AppLogo()),
+                const SizedBox(height: 32),
+                if (_error case final error?) ...[
+                  Text(
+                    error,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16, height: 1.5),
+                  ),
+                  const SizedBox(height: 20),
+                  AppButton(label: 'Coba lagi', onPressed: _retry),
+                ] else
+                  const Center(child: CircularProgressIndicator()),
+              ],
+            ),
           ),
         ),
       ),

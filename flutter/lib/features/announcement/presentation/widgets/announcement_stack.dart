@@ -27,9 +27,9 @@ class _AnnouncementStackState extends State<AnnouncementStack>
     with SingleTickerProviderStateMixin {
   static const _visible = 3;
   static const _palette = [
-    (color: AppColors.navy, text: Colors.white, accent: AppColors.navyLight),
+    (color: AppColors.slate, text: Colors.white, accent: Color(0xFF55617A)),
     (color: AppColors.silver, text: AppColors.ink, accent: Color(0xFFA9B3C6)),
-    (color: AppColors.segment, text: Colors.white, accent: Color(0xFF3A455C)),
+    (color: AppColors.navy, text: Colors.white, accent: AppColors.navyLight),
     (color: AppColors.accent, text: AppColors.ink, accent: Color(0xFFD3D9E5)),
   ];
 
@@ -163,6 +163,7 @@ class _AnnouncementStackState extends State<AnnouncementStack>
               top: -60,
               child: LogoArc(
                 width: 290,
+                blur: 12,
                 swoosh: colors.accent,
                 stem: Color.lerp(colors.color, Colors.white, 0.12)!,
                 bowl: colors.accent,

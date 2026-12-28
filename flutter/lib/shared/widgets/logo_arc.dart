@@ -9,6 +9,7 @@ class LogoArc extends StatelessWidget {
     this.swoosh = AppColors.silver,
     this.stem = AppColors.navyBright,
     this.bowl = AppColors.navyLight,
+    this.blur = 0,
     super.key,
   });
 
@@ -17,21 +18,25 @@ class LogoArc extends StatelessWidget {
   final Color stem;
   final Color bowl;
 
+  /// Lebar kabur, supaya lengkung terlihat seperti di balik kaca.
+  final double blur;
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: CustomPaint(
       size: Size(width, width * 218 / 252),
-      painter: _LogoArcPainter(swoosh, stem, bowl),
+      painter: _LogoArcPainter(swoosh, stem, bowl, blur),
     ),
   );
 }
 
 class _LogoArcPainter extends CustomPainter {
-  const _LogoArcPainter(this.swoosh, this.stem, this.bowl);
+  const _LogoArcPainter(this.swoosh, this.stem, this.bowl, this.blur);
 
   final Color swoosh;
   final Color stem;
   final Color bowl;
+  final double blur;
 
   static final _swooshPath = Path()
     ..moveTo(42, 2)
@@ -58,14 +63,25 @@ class _LogoArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas
-      ..scale(size.width / 252)
-      ..drawPath(_swooshPath, Paint()..color = swoosh)
-      ..drawPath(_stemPath, Paint()..color = stem)
-      ..drawPath(_bowlPath, Paint()..color = bowl);
+    final scale = size.width / 252;
+    canvas.scale(scale);
+    for (final (path, color) in [
+      (_swooshPath, swoosh),
+      (_stemPath, stem),
+      (_bowlPath, bowl),
+    ]) {
+      final paint = Paint()..color = color;
+      if (blur > 0) {
+        paint.maskFilter = MaskFilter.blur(BlurStyle.normal, blur / scale);
+      }
+      canvas.drawPath(path, paint);
+    }
   }
 
   @override
   bool shouldRepaint(_LogoArcPainter old) =>
-      old.swoosh != swoosh || old.stem != stem || old.bowl != bowl;
+      old.swoosh != swoosh ||
+      old.stem != stem ||
+      old.bowl != bowl ||
+      old.blur != blur;
 }

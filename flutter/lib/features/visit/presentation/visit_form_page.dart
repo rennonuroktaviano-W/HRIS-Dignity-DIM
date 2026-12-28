@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/app_state.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -96,14 +95,12 @@ class _VisitFormPageState extends State<VisitFormPage> with FormSubmit {
           AppField(
             label: 'Nama nasabah',
             controller: _client,
-            fill: AppColors.surface,
             capitalization: TextCapitalization.words,
             validator: requiredText('Isi nama nasabah', 150),
           ),
           AppField(
             label: 'Alamat',
             controller: _address,
-            fill: AppColors.surface,
             maxLines: 2,
             capitalization: TextCapitalization.words,
             validator: requiredText('Isi alamat', 300),
@@ -112,7 +109,6 @@ class _VisitFormPageState extends State<VisitFormPage> with FormSubmit {
             label: 'Tujuan kunjungan',
             hint: 'Contoh: perpanjangan polis',
             controller: _purpose,
-            fill: AppColors.surface,
             maxLines: 2,
             autocorrect: true,
             capitalization: TextCapitalization.sentences,

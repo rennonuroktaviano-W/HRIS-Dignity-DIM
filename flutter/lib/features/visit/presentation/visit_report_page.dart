@@ -75,7 +75,6 @@ class _VisitReportPageState extends State<VisitReportPage> with FormSubmit {
             label: canFinish ? 'Hasil atau alasan batal' : 'Alasan batal',
             hint: canFinish ? 'Contoh: nasabah setuju perpanjang' : null,
             controller: _result,
-            fill: AppColors.surface,
             maxLines: 5,
             autocorrect: true,
             capitalization: TextCapitalization.sentences,

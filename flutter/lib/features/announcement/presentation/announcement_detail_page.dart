@@ -68,49 +68,48 @@ class _AnnouncementDetailPageState extends State<AnnouncementDetailPage>
   Widget build(BuildContext context) {
     final announcement = AppStateScope.of(context).latest(widget.announcement);
     return SheetPage(
-      background: AppColors.navy,
-      header: ClipRect(
-        child: Stack(
-          children: [
-            const Positioned(
-              right: -130,
-              top: -70,
-              child: LogoArc(
-                width: 420,
-                stem: AppColors.navyBright,
-                bowl: AppColors.navyLight,
-              ),
+      background: AppColors.surface,
+      header: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned(
+            right: -130,
+            top: -70,
+            child: LogoArc(
+              width: 420,
+              stem: AppColors.navyBright,
+              bowl: AppColors.navyLight,
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                MediaQuery.paddingOf(context).top + 24,
-                24,
-                36,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AppBackButton(),
-                  const SizedBox(height: 90),
-                  Entrance(
-                    index: 1,
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        announcement.title,
-                        style: AppText.display.copyWith(
-                          fontSize: 40,
-                          color: Colors.white,
-                        ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              24,
+              MediaQuery.paddingOf(context).top + 24,
+              24,
+              36,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppBackButton(),
+                const SizedBox(height: 90),
+                Entrance(
+                  index: 1,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      announcement.title,
+                      style: AppText.display.copyWith(
+                        fontSize: 40,
+                        color: Colors.white,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       sheet: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

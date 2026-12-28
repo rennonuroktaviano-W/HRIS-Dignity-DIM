@@ -921,3 +921,38 @@ Seluruh aplikasi karyawan memakai tema gelap monokrom dengan sedikit navy.
 
 **Commit terkait:**
 - Menerapkan tema gelap monokrom di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tampilan kaca buram aplikasi karyawan
+
+**Ringkasan:**
+Kartu, form, panel, dan navbar aplikasi karyawan memakai gaya kaca buram abu-abu.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Komponen kaca buram yang dipakai bersama di semua halaman.
+
+#### UI Update
+- [x] Latar halaman memakai cahaya abu dan sedikit navy.
+- [x] Kartu, menu, isian, dan pilihan menjadi kaca tembus cahaya dengan tepi terang.
+- [x] Navbar, panel bawah, dan panel komentar mengaburkan isi di belakangnya.
+- [x] Kartu karyawan, sisa cuti, kinerja, dan pengumuman memakai lengkung logo yang kabur.
+- [x] Teks kecil dibuat lebih terang supaya terbaca di atas kaca.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menerapkan tampilan kaca buram di aplikasi karyawan

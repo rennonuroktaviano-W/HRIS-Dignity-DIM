@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_button.dart';
+import 'glass.dart';
 
 /// Kartu baris dengan judul, keterangan, dan isi di sisi kanan.
 class AppTile extends StatelessWidget {
@@ -12,7 +13,7 @@ class AppTile extends StatelessWidget {
     this.icon,
     this.trailing,
     this.onTap,
-    this.color = AppColors.surface,
+    this.color,
     this.foreground = AppColors.text,
     super.key,
   });
@@ -24,58 +25,55 @@ class AppTile extends StatelessWidget {
   final IconData? icon;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
   final Color foreground;
 
   @override
   Widget build(BuildContext context) {
-    final tile = Material(
+    final tile = GlassCard(
       color: color,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-            child: Row(
-              children: [
-                if (icon case final icon?) ...[
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.navy,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Icon(icon, color: AppColors.silver, size: 25),
+      radius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          child: Row(
+            children: [
+              if (icon case final icon?) ...[
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.navy,
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                  const SizedBox(width: 14),
-                ],
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: AppText.item.copyWith(color: foreground),
-                      ),
-                      if (subtitle case final subtitle?)
-                        Text(subtitle, style: AppText.caption),
-                    ],
-                  ),
+                  child: Icon(icon, color: AppColors.silver, size: 25),
                 ),
-                if (trailing case final trailing?) ...[
-                  const SizedBox(width: 12),
-                  IconTheme.merge(
-                    data: IconThemeData(color: foreground, size: 22),
-                    child: trailing,
-                  ),
-                ],
+                const SizedBox(width: 14),
               ],
-            ),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.item.copyWith(color: foreground),
+                    ),
+                    if (subtitle case final subtitle?)
+                      Text(subtitle, style: AppText.caption),
+                  ],
+                ),
+              ),
+              if (trailing case final trailing?) ...[
+                const SizedBox(width: 12),
+                IconTheme.merge(
+                  data: IconThemeData(color: foreground, size: 22),
+                  child: trailing,
+                ),
+              ],
+            ],
           ),
         ),
       ),

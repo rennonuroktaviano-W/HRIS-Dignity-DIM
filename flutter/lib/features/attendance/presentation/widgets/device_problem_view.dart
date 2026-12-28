@@ -28,43 +28,42 @@ class DeviceProblemView extends StatelessWidget {
     final canOpenSettings = problem.canOpenSettings && !kIsWeb;
     return SheetPage(
       background: AppColors.background,
-      header: ClipRect(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.52,
-          child: Stack(
-            children: [
-              const Positioned(left: -65, top: 106, child: LogoArc(width: 520)),
-              Positioned(
-                left: 24,
-                top: MediaQuery.paddingOf(context).top + 24,
-                child: const AppBackButton(),
-              ),
-              Align(
-                alignment: const Alignment(0.1, 0.55),
-                child: Entrance(
-                  index: 1,
-                  child: Transform.rotate(
-                    angle: -0.1,
-                    child: Container(
-                      width: 110,
-                      height: 110,
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(36),
-                      ),
-                      child: Icon(
-                        _isCamera
-                            ? Icons.photo_camera_outlined
-                            : Icons.location_on_outlined,
-                        size: 56,
-                        color: AppColors.ink,
-                      ),
+      header: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.52,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Positioned(left: -65, top: 106, child: LogoArc(width: 520)),
+            Positioned(
+              left: 24,
+              top: MediaQuery.paddingOf(context).top + 24,
+              child: const AppBackButton(),
+            ),
+            Align(
+              alignment: const Alignment(0.1, 0.55),
+              child: Entrance(
+                index: 1,
+                child: Transform.rotate(
+                  angle: -0.1,
+                  child: Container(
+                    width: 110,
+                    height: 110,
+                    decoration: BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.circular(36),
+                    ),
+                    child: Icon(
+                      _isCamera
+                          ? Icons.photo_camera_outlined
+                          : Icons.location_on_outlined,
+                      size: 56,
+                      color: AppColors.ink,
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       sheet: Column(

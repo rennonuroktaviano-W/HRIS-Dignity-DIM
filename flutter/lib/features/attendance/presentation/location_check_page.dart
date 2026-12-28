@@ -79,22 +79,20 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
         : check.isInside
         ? RadarState.inside
         : RadarState.outside;
-    final isOutside = state == RadarState.outside;
     return SheetPage(
-      background: isOutside ? AppColors.navySoft : AppColors.navy,
-      header: ClipRect(
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.56,
-          child: Stack(
-            children: [
-              Positioned.fill(top: 40, child: LocationRadar(state: state)),
-              Positioned(
-                left: 24,
-                top: MediaQuery.paddingOf(context).top + 24,
-                child: const AppBackButton(),
-              ),
-            ],
-          ),
+      background: AppColors.surface,
+      header: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.56,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(top: 40, child: LocationRadar(state: state)),
+            Positioned(
+              left: 24,
+              top: MediaQuery.paddingOf(context).top + 24,
+              child: const AppBackButton(),
+            ),
+          ],
         ),
       ),
       sheet: Entrance(

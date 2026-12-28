@@ -12,7 +12,6 @@ class CommentBubble extends StatelessWidget {
   const CommentBubble({
     required this.comment,
     required this.now,
-    this.fill = AppColors.field,
     this.isNew = false,
     this.onDelete,
     super.key,
@@ -20,9 +19,6 @@ class CommentBubble extends StatelessWidget {
 
   final AnnouncementComment comment;
   final DateTime now;
-
-  /// Warna balon orang lain, supaya beda dari latarnya.
-  final Color fill;
 
   /// Baru saja dikirim, jadi muncul dengan animasi.
   final bool isNew;
@@ -55,7 +51,7 @@ class CommentBubble extends StatelessWidget {
           ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: isMine ? AppColors.accent : fill,
+            color: isMine ? AppColors.accent : AppColors.field,
             borderRadius: BorderRadius.only(
               topLeft: isMine ? round : corner,
               topRight: round,

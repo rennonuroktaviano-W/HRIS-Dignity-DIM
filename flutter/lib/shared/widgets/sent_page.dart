@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_button.dart';
 import 'entrance.dart';
+import 'glass.dart';
 import 'logo_arc.dart';
 
 /// Halaman setelah data terkirim dan menunggu pemeriksaan HR.
@@ -27,53 +28,55 @@ class SentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.background,
-    body: Stack(
-      children: [
-        const Positioned(right: -150, top: -110, child: LogoArc(width: 480)),
-        SafeArea(
-          minimum: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: const Alignment(0, 0.2),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 26,
-                      children: [
-                        Entrance(
-                          index: 3,
-                          child: Text(title, style: AppText.display),
-                        ),
-                        Entrance(index: 5, child: _details()),
-                      ],
+    body: GlassBackdrop(
+      child: Stack(
+        children: [
+          const Positioned(
+            right: -150,
+            top: -110,
+            child: LogoArc(width: 480, blur: 22),
+          ),
+          SafeArea(
+            minimum: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: const Alignment(0, 0.2),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 26,
+                        children: [
+                          Entrance(
+                            index: 3,
+                            child: Text(title, style: AppText.display),
+                          ),
+                          Entrance(index: 5, child: _details()),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Entrance(
-                index: 7,
-                child: AppButton(
-                  label: buttonLabel,
-                  onPressed: () => Navigator.of(context).pop(),
+                const SizedBox(height: 16),
+                Entrance(
+                  index: 7,
+                  child: AppButton(
+                    label: buttonLabel,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 
-  Widget _details() => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(28),
-    ),
+  Widget _details() => GlassCard(
+    radius: BorderRadius.circular(28),
     child: Padding(
       padding: const EdgeInsets.all(22),
       child: Column(

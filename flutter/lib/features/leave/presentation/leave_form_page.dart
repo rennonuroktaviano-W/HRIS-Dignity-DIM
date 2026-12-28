@@ -187,7 +187,6 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
             label: 'Alasan',
             hint: 'Contoh: acara keluarga',
             controller: _reason,
-            fill: AppColors.surface,
             maxLines: 4,
             autocorrect: true,
             capitalization: TextCapitalization.sentences,
@@ -226,7 +225,7 @@ class _TypeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     const types = LeaveType.values;
     return Material(
-      color: AppColors.segment,
+      color: AppColors.field,
       borderRadius: BorderRadius.circular(18),
       child: Padding(
         padding: const EdgeInsets.all(4),

@@ -129,8 +129,9 @@ class _EmployeeCardState extends State<EmployeeCard>
         curve: Curves.easeOutBack,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: color,
+            color: color.withValues(alpha: 0.32),
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.glassEdge),
           ),
         ),
       ),
@@ -156,10 +157,14 @@ class _EmployeeCardState extends State<EmployeeCard>
   }
 
   Widget _front() => ColoredBox(
-    color: AppColors.navy,
+    color: AppColors.slate,
     child: Stack(
       children: [
-        const Positioned(right: -64, top: -36, child: LogoArc(width: 226)),
+        const Positioned(
+          right: -64,
+          top: -36,
+          child: LogoArc(width: 226, blur: 12),
+        ),
         if (widget.logo case final logo?)
           Positioned(right: 16, top: 16, child: CompanyLogo(bytes: logo)),
         const Positioned(

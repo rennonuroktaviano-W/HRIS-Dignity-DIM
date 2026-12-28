@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/glass.dart';
 
 /// Menu bawah dengan bola putih yang menyelam lalu muncul di menu baru.
 class HomeNavBar extends StatefulWidget {
@@ -110,13 +111,13 @@ class _HomeNavBarState extends State<HomeNavBar>
                 children: [
                   Positioned.fill(
                     top: _rise,
-                    child: CustomPaint(
-                      painter: _BarPainter(
+                    child: _bar(
+                      _BarShape(
                         center: center,
                         depth: 1 - dive * 0.85,
                         cornerRadius: math.min(
                           28,
-                          centerOf(0) - _BarPainter.notchHalf,
+                          centerOf(0) - _BarShape.notchHalf,
                         ),
                       ),
                     ),
@@ -145,6 +146,16 @@ class _HomeNavBarState extends State<HomeNavBar>
             },
           );
         },
+      ),
+    ),
+  );
+
+  Widget _bar(_BarShape shape) => ClipPath(
+    clipper: shape,
+    child: GlassBlur(
+      child: CustomPaint(
+        painter: _BarPainter(shape),
+        child: const SizedBox.expand(),
       ),
     ),
   );
@@ -215,9 +226,9 @@ class _HomeNavBarState extends State<HomeNavBar>
   }
 }
 
-/// Latar navy dengan lekukan di bawah bola.
-class _BarPainter extends CustomPainter {
-  const _BarPainter({
+/// Latar kaca dengan lekukan di bawah bola.
+class _BarShape extends CustomClipper<Path> {
+  const _BarShape({
     required this.center,
     required this.depth,
     required this.cornerRadius,
@@ -233,11 +244,11 @@ class _BarPainter extends CustomPainter {
   final double cornerRadius;
 
   @override
-  void paint(Canvas canvas, Size size) {
+  Path getClip(Size size) {
     final bottom = _notchDepth * depth;
     final top = Radius.circular(cornerRadius);
     const low = Radius.circular(30);
-    final bar = Path()
+    return Path()
       ..moveTo(0, cornerRadius)
       ..arcToPoint(Offset(cornerRadius, 0), radius: top)
       ..lineTo(center - notchHalf, 0)
@@ -250,19 +261,29 @@ class _BarPainter extends CustomPainter {
       ..lineTo(30, size.height)
       ..arcToPoint(Offset(0, size.height - 30), radius: low)
       ..close();
+  }
+
+  @override
+  bool shouldReclip(_BarShape oldClipper) =>
+      oldClipper.center != center ||
+      oldClipper.depth != depth ||
+      oldClipper.cornerRadius != cornerRadius;
+}
+
+class _BarPainter extends CustomPainter {
+  const _BarPainter(this.shape);
+
+  final _BarShape shape;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final area = Offset.zero & size;
     canvas
-      ..drawPath(
-        bar.shift(const Offset(0, 4)),
-        Paint()
-          ..color = Colors.black.withValues(alpha: 0.45)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
-      )
-      ..drawPath(bar, Paint()..color = AppColors.navySoft);
+      ..drawRect(area, GlassPaint.fill(area))
+      ..drawPath(shape.getClip(size), GlassPaint.edge(area)..strokeWidth = 2);
   }
 
   @override
   bool shouldRepaint(_BarPainter oldDelegate) =>
-      oldDelegate.center != center ||
-      oldDelegate.depth != depth ||
-      oldDelegate.cornerRadius != cornerRadius;
+      shape.shouldReclip(oldDelegate.shape);
 }

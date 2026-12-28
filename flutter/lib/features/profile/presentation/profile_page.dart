@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/company_logo.dart';
 import '../../../shared/widgets/employee_card.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../auth/presentation/login_page.dart';
 import 'change_password_page.dart';
 
@@ -109,11 +110,8 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _panel(List<Widget> children) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(22),
-    ),
+  Widget _panel(List<Widget> children) => GlassCard(
+    radius: BorderRadius.circular(22),
     child: Padding(
       padding: const EdgeInsets.all(18),
       child: Column(spacing: 13, children: children),

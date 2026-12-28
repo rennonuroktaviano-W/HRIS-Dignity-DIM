@@ -5,6 +5,7 @@ import '../../../../app/app_state.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/glass.dart';
 import '../../../company/presentation/company_page.dart';
 import '../../../company/presentation/regulation_page.dart';
 import '../../../medical/presentation/medical_page.dart';
@@ -127,45 +128,40 @@ class _MenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PressScale(
-    child: Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(22),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () =>
-            Navigator.of(context).push(AppRoutes.slide<void>(menu.page)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 16, 6, 14),
-          child: Column(
-            spacing: 10,
-            children: [
-              Badge(
-                isLabelVisible: isMarked,
-                backgroundColor: AppColors.accent,
-                smallSize: 12,
-                child: Container(
-                  width: 54,
-                  height: 54,
-                  decoration: BoxDecoration(
-                    color: menu.color,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Icon(menu.icon, color: menu.foreground, size: 28),
+    child: GlassCard(
+      radius: BorderRadius.circular(22),
+      onTap: () => Navigator.of(context).push(AppRoutes.slide<void>(menu.page)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 16, 6, 14),
+        child: Column(
+          spacing: 10,
+          children: [
+            Badge(
+              isLabelVisible: isMarked,
+              backgroundColor: AppColors.accent,
+              smallSize: 12,
+              child: Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: menu.color,
+                  borderRadius: BorderRadius.circular(18),
                 ),
+                child: Icon(menu.icon, color: menu.foreground, size: 28),
               ),
-              Text(
-                menu.label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.3,
-                  fontWeight: FontWeight.w600,
-                ),
+            ),
+            Text(
+              menu.label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.3,
+                fontWeight: FontWeight.w600,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),
