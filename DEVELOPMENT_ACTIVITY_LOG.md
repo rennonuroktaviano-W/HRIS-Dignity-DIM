@@ -1433,3 +1433,45 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 **Commit terkait:**
 - Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di web dan API
 - Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Web admin, Struktur
+
+**Ringkasan:** HR bisa mengganti tampilan struktur perusahaan antara Pohon, Kota, dan Orbit.
+
+#### Fixed
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+
+- [x] Tombol mode Pohon, Kota, dan Orbit di halaman struktur.
+- [x] Mode Kota: tiap divisi menjadi gedung, tiap departemen menjadi lantai, dan BOD ada di menara tengah.
+- [x] Mode Orbit: BOD di pusat, dikelilingi cincin divisi, departemen, lalu karyawan.
+- [x] Panel ringkasan divisi di mode Orbit.
+
+#### UI Update
+
+- [x] Pencarian, zoom, tombol tambah, dan panel karyawan dipakai bersama oleh ketiga mode.
+- [x] Tampilan ketiga mode dicek di ukuran laptop dan HP.
+
+#### Logic Update
+
+- [x] Mode terakhir diingat di browser.
+
+#### Backend Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+
+- Menambahkan mode Kota dan Orbit di halaman struktur

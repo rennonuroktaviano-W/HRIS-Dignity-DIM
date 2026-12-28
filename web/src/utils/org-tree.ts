@@ -21,6 +21,8 @@ export type OrgNode = {
   | { kind: "person"; person: OrgPerson }
 );
 
+export type BoardNode = Extract<OrgNode, { kind: "board" }>;
+
 type NodeContent = OrgNode extends infer Node
   ? Node extends OrgNode
     ? Omit<Node, "parent" | "children" | "size">
@@ -102,7 +104,16 @@ export function buildOrgTree({ people, departments, divisions }: OrgData) {
   };
   count(root);
   root.size = people.length;
-  return { root, nodes, cards };
+  return { root: root as BoardNode, nodes, cards };
+}
+
+/** Ringkasan isi BOD, misalnya "CEO dan 2 direktur". */
+export function boardSummary({ ceos, directors }: BoardNode) {
+  const parts = [
+    ceos.length > 0 && (ceos.length === 1 ? "CEO" : `${ceos.length} CEO`),
+    directors.length > 0 && `${directors.length} direktur`,
+  ].filter(Boolean);
+  return parts.join(" dan ") || "Belum ada CEO atau Direktur";
 }
 
 /** Kunci simpul ini dan semua atasannya sampai perusahaan. */

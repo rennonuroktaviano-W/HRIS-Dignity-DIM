@@ -18,6 +18,8 @@ const PATHS = {
   chart: "M4 20h16M7 16v-5M12 16V5M17 16V9",
   building: "M5 21V5l8-2v18M13 9h6v12M3 21h18M8 8h2M8 12h2M8 16h2",
   tree: "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
+  leaf: "M5 19C4 10 10 4 20 4c0 10-6 16-15 15zM4 20l8-8M9 15v-4M9 15h4",
+  orbit: "M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 21a9 9 0 1 1 6.4-2.7M18.4 18.3v.1",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   plus: "M12 5v14M5 12h14",
   briefcase: "M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18",

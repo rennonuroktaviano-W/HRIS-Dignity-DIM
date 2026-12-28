@@ -154,6 +154,21 @@ body {
   }
 }
 
+/* Gedung kota naik dari tanah, cincin orbit berputar ke tempatnya. */
+@keyframes build {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes orbit {
+  from {
+    opacity: 0;
+    transform: rotate(-50deg) scale(0.7);
+  }
+}
+
 @keyframes appear {
   from {
     opacity: 0;

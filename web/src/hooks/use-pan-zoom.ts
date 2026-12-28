@@ -5,8 +5,6 @@ import { useCallback, useEffect, useRef } from "react";
 type View = { x: number; y: number; scale: number };
 type Bounds = { left: number; width: number; height: number };
 
-/** Tampilan awal tidak lebih kecil dari ini, supaya nama tetap terbaca. */
-const READABLE_SCALE = 0.62;
 const MIN_SCALE = 0.12;
 const MAX_SCALE = 2;
 const REST_MS = 180;
@@ -17,8 +15,9 @@ const clamp = (scale: number) =>
 /**
  * Geser, cubit, dan zoom untuk satu bidang gambar. Posisinya ditulis langsung
  * ke elemen tanpa render ulang React, supaya tetap lancar di pohon besar.
+ * Tampilan awal tidak lebih kecil dari `readableScale`, supaya tetap terbaca.
  */
-export function usePanZoom(bounds: Bounds) {
+export function usePanZoom(bounds: Bounds, readableScale = 0.62) {
   const stage = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const view = useRef<View>({ x: 0, y: 0, scale: 1 });
@@ -86,11 +85,11 @@ export function usePanZoom(bounds: Bounds) {
     const element = stage.current;
     if (!element) return;
     const observer = new ResizeObserver(() => {
-      if (!hasMoved.current) fit(READABLE_SCALE, false);
+      if (!hasMoved.current) fit(readableScale, false);
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [fit]);
+  }, [fit, readableScale]);
 
   useEffect(() => () => clearTimeout(restTimer.current), []);
 
@@ -180,13 +179,13 @@ export function usePanZoom(bounds: Bounds) {
 
   /** Membawa satu titik ke tengah bagian yang tidak tertutup panel. */
   const centerOn = useCallback(
-    (x: number, y: number, hasPanel: boolean) => {
+    (x: number, y: number, hasPanel: boolean, minScale = 0.8) => {
       const box = stage.current?.getBoundingClientRect();
       if (!box) return;
       const isWide = box.width >= 640;
       const width = hasPanel && isWide ? box.width - 356 : box.width;
       const height = hasPanel && !isWide ? box.height * 0.36 : box.height;
-      const scale = Math.max(view.current.scale, 0.8);
+      const scale = Math.max(view.current.scale, minScale);
       hasMoved.current = true;
       show(
         { scale, x: width / 2 - x * scale, y: height / 2 - y * scale },
