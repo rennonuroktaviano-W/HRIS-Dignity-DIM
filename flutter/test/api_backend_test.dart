@@ -63,6 +63,11 @@ const _records = {
   ],
 };
 
+/// Gambar PNG 1x1.
+const _pixel =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
+    '+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
 void main() {
   late MemoryTokenStore tokens;
   late List<http.Request> requests;
@@ -101,6 +106,14 @@ void main() {
               ],
               'holidays': ['2027-01-01'],
               'requests': <Object>[],
+            },
+            '/company' => {
+              'name': 'PT Uji',
+              'phone': '021 555',
+              'email': null,
+              'website': null,
+              'address': 'Jalan Uji 1',
+              'logo': _pixel,
             },
             '/announcements' => {'announcements': <Object>[]},
             _ => null,
@@ -174,6 +187,10 @@ void main() {
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Belum diatur'), findsNWidgets(2));
+    expect(find.text('PT Uji'), findsOneWidget);
+    expect(find.text('Jalan Uji 1'), findsOneWidget);
+    expect(find.text('Email'), findsNothing);
+    expect(find.bySemanticsLabel('Logo perusahaan'), findsWidgets);
 
     // Sesi yang dicabut server mengembalikan pengguna ke login.
     sessionEnded = true;

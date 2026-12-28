@@ -94,3 +94,15 @@ export type Client = {
   workStart: string;
   workEnd: string;
 };
+
+/** Profil perusahaan yang diisi HR. */
+export type CompanyProfile = {
+  name: string;
+  code: string;
+  industry: string | null;
+  taxId: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  address: string | null;
+};

@@ -48,7 +48,7 @@ export default async function EmployeesPage({
             <b className="block">Karyawan belum bisa absen</b>
             Titik kantor belum diisi.
           </p>
-          <Link href="/kantor" className={buttons.primary}>
+          <Link href="/kantor/titik" className={buttons.primary}>
             Isi titik kantor
           </Link>
         </div>

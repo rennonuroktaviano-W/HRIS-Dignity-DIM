@@ -1,18 +1,13 @@
 import "server-only";
 import type { PoolConnection } from "mysql2/promise";
 import type { Client } from "@/types/admin";
-import { ApiError, choice, invalid, text } from "../api";
+import { ApiError, invalid, text } from "../api";
 import { execute, isDuplicate, query, transaction } from "../db";
+import { readTimezone, readWorkHours } from "../schedule";
 import { toLocal } from "../time";
 import { removeUpload } from "../uploads";
 import { paginate, searchPattern } from "./list";
 import { OWNER_TIMEZONE } from "./timezone";
-
-export const TIMEZONES = [
-  "Asia/Jakarta",
-  "Asia/Makassar",
-  "Asia/Jayapura",
-] as const;
 
 const notFound = () => new ApiError(404, "not_found", "Perusahaan tidak ditemukan.");
 
@@ -115,26 +110,15 @@ export async function findClient(id: number) {
   };
 }
 
-function readTime(value: unknown, message: string): string {
-  if (typeof value !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
-    throw invalid(message);
-  }
-  return value;
-}
-
 function readClient(form: FormData): Omit<Client, "id"> {
   const code = text(form.get("code"), "Isi kode perusahaan", 20).toUpperCase();
   if (!/^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(code) || code.length < 3) {
     throw invalid("Kode memakai huruf, angka, dan tanda hubung, minimal 3.");
   }
-  const workStart = readTime(form.get("workStart"), "Isi jam masuk");
-  const workEnd = readTime(form.get("workEnd"), "Isi jam pulang");
-  if (workEnd <= workStart) throw invalid("Jam pulang harus setelah jam masuk");
   return {
     name: text(form.get("name"), "Isi nama perusahaan", 150),
     code,
-    workStart,
-    workEnd,
+    ...readWorkHours(form),
   };
 }
 
@@ -156,7 +140,7 @@ function explainDuplicate(error: unknown): never {
 
 export async function createClient(form: FormData): Promise<number> {
   const client = readClient(form);
-  const timezone = choice(form.get("timezone"), TIMEZONES, "Pilih zona waktu");
+  const timezone = readTimezone(form);
   return transaction(async (db) => {
     await checkCode(client.code, 0, db);
     const { insertId } = await execute(
@@ -256,8 +240,11 @@ export async function deleteClient(id: number, typedCode: unknown) {
        UNION ALL
        SELECT r.attachment_path FROM leave_requests r
        JOIN employees e ON e.id = r.employee_id
-       WHERE e.company_id = ? AND r.attachment_path IS NOT NULL`,
-      [id, id],
+       WHERE e.company_id = ? AND r.attachment_path IS NOT NULL
+       UNION ALL
+       SELECT logo_path FROM companies
+       WHERE id = ? AND logo_path IS NOT NULL`,
+      [id, id, id],
       db,
     );
     for (const sql of DELETE_STEPS) await execute(sql, [id], db);

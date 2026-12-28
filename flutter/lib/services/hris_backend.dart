@@ -2,6 +2,7 @@ import '../features/announcement/domain/announcement.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'location_service.dart';
 
@@ -34,6 +35,8 @@ abstract interface class HrisBackend {
   });
 
   Future<void> logout();
+
+  Future<Company> company();
 
   /// Melupakan login di perangkat ini tanpa menghubungi server.
   Future<void> forget();

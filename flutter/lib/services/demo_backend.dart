@@ -5,6 +5,7 @@ import '../features/attendance/data/demo_office.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
 import 'hris_backend.dart';
@@ -71,6 +72,14 @@ class DemoBackend implements HrisBackend {
 
   @override
   Future<void> logout() async {}
+
+  @override
+  Future<Company> company() async => const Company(
+    name: 'PT Contoh Sejahtera',
+    phone: '021 5550100',
+    email: 'hr@contoh.test',
+    address: 'Jalan Contoh 1, Jakarta',
+  );
 
   @override
   Future<void> forget() async {}

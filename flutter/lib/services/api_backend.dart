@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import '../features/announcement/domain/announcement.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/leave/domain/leave_request.dart';
+import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
 import 'hris_backend.dart';
@@ -64,6 +67,22 @@ class ApiBackend implements HrisBackend {
   Future<void> forget() async {
     _api.token = null;
     await tokenStore.clear();
+  }
+
+  @override
+  Future<Company> company() async {
+    final json = await _api.request('GET', 'company') as _Json;
+    return Company(
+      name: json['name']! as String,
+      phone: json['phone'] as String?,
+      email: json['email'] as String?,
+      website: json['website'] as String?,
+      address: json['address'] as String?,
+      logo: switch (json['logo']) {
+        final String logo => base64Decode(logo),
+        _ => null,
+      },
+    );
   }
 
   @override

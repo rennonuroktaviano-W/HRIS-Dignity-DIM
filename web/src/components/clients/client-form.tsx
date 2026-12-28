@@ -9,7 +9,7 @@ import { SelectField, TextField } from "@/components/ui/field";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Client } from "@/types/admin";
-import { TIMEZONE_LABELS } from "./timezones";
+import { TIMEZONE_LABELS } from "@/utils/timezones";
 
 export function ClientForm({ client }: { client?: Client }) {
   const { run, isPending, error } = useServerAction((form: FormData) =>

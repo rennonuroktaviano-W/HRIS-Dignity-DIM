@@ -42,6 +42,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/004_sesi_superadmin.sql` menyimpan sesi pemilik Dignity. Setelah itu jalankan `npm run db:superadmin` untuk mengisi PIN 4 angka. Perintah yang sama mengganti PIN yang lupa dan membuka akun yang terkunci.
 
+`database/005_profil_perusahaan.sql` menambah kolom profil dan logo di `companies`.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -49,7 +51,7 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 Password lama tidak ikut dipindahkan. Password baru ditulis ke `storage/akun`. Bagikan ke karyawan, lalu hapus filenya.
 
-Hari libur dan jatah cuti belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
+Jatah cuti belum punya halaman admin. Jatah cuti yang belum diisi dihitung 12 hari.
 
 ## Halaman admin
 
@@ -66,7 +68,9 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/cuti` | Pengajuan cuti, izin, dan sakit |
 | `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
-| `/kantor` | Titik kantor dan jarak absen |
+| `/kantor` | Logo dan profil perusahaan |
+| `/kantor/titik` | Titik kantor dan jarak absen |
+| `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
 
 HR hanya bisa melihat dan mengubah data perusahaannya. Setiap server action memeriksa sesi dan perusahaan lagi. Password baru hanya tampil sekali dan tidak tersimpan sebagai teks biasa.
 
@@ -101,6 +105,7 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | POST | `/auth/logout` | Keluar |
 | POST | `/auth/password` | Ubah password, perangkat lain ikut keluar |
 | GET | `/me` | Data karyawan, jadwal, dan jam server |
+| GET | `/company` | Profil dan logo perusahaan |
 | POST | `/attendance/location` | Cek jarak ke kantor |
 | GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |
 | GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan |

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { ClientActiveButton } from "@/components/clients/client-active-button";
 import { DeleteClientButton } from "@/components/clients/delete-client-button";
 import { HrList } from "@/components/clients/hr-list";
-import { TIMEZONE_LABELS } from "@/components/clients/timezones";
 import { Facts } from "@/components/ui/facts";
 import { Icon } from "@/components/ui/icon";
 import { IdCard } from "@/components/ui/id-card";
@@ -15,6 +14,7 @@ import { parseId } from "@/lib/server/admin/id";
 import { findClient } from "@/lib/server/owner/clients";
 import { requireOwner } from "@/lib/server/owner/session";
 import { dateTime, longDate } from "@/utils/format";
+import { TIMEZONE_LABELS } from "@/utils/timezones";
 
 export const metadata: Metadata = { title: "Detail perusahaan" };
 

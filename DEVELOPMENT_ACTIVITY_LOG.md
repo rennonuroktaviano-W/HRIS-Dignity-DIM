@@ -558,3 +558,36 @@
 
 **Commit terkait:**
 - Menambahkan tombol PIN, menu akun HR, dan hapus perusahaan
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Kantor
+
+**Ringkasan:** Menu Kantor sekarang berisi profil dan logo perusahaan, titik absen, jam kerja, dan hari libur.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Profil perusahaan: nama, bidang usaha, NPWP, telepon, email, website, dan alamat.
+- [x] Unggah, ganti, dan hapus logo perusahaan.
+- [x] Pengaturan jam kerja, zona waktu, dan hari libur oleh HR.
+
+#### UI Update
+- [x] Membagi menu Kantor menjadi tiga tab.
+- [x] Menampilkan logo perusahaan di sidebar admin, kartu karyawan, dan profil aplikasi karyawan.
+
+#### Logic Update
+- [x] Mengecilkan logo di browser sebelum dikirim.
+
+#### Backend Update
+- [x] Menambahkan API `/api/v1/company` untuk aplikasi karyawan.
+- [x] Menghapus file logo saat logo diganti atau perusahaannya dihapus.
+
+#### Database Update
+- [x] Menambahkan 7 kolom profil di tabel `companies` pada `hris_v2`, data lama tetap utuh.
+
+#### Integration Update
+- [x] Menguji profil, logo, jam kerja, dan hari libur sampai ke API karyawan di database percobaan.
+
+**Commit terkait:**
+- Menambahkan profil, logo, jam kerja, dan hari libur di menu Kantor

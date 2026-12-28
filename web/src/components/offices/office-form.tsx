@@ -5,6 +5,7 @@ import { useState } from "react";
 import { saveOfficeAction } from "@/app/(admin)/kantor/actions";
 import { TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import { SaveBar } from "@/components/ui/save-bar";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Office } from "@/types/admin";
@@ -21,7 +22,7 @@ export function OfficeForm({ office }: { office?: Office }) {
     saveOfficeAction.bind(null, office?.id ?? null),
     ({ officeId }) => {
       setIsSaved(true);
-      if (!office) router.replace(`/kantor?id=${officeId}`);
+      if (!office) router.replace(`/kantor/titik?id=${officeId}`);
     },
   );
 
@@ -104,20 +105,12 @@ export function OfficeForm({ office }: { office?: Office }) {
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={isPending} className={buttons.primary}>
-          {isPending ? "Menyimpan..." : "Simpan kantor"}
-        </button>
-        {error ? (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        ) : (
-          <p role="status" className="text-sm font-semibold text-success">
-            {isSaved && "Kantor tersimpan"}
-          </p>
-        )}
-      </div>
+      <SaveBar
+        label="Simpan kantor"
+        savedNote={isSaved ? "Kantor tersimpan" : ""}
+        isPending={isPending}
+        error={error}
+      />
     </form>
   );
 }

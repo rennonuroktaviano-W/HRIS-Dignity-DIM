@@ -1,6 +1,13 @@
 "use server";
 
 import { runHrAction } from "@/lib/server/admin/action";
+import {
+  addHolidays,
+  removeHoliday,
+  saveLogo,
+  saveProfile,
+  saveSchedule,
+} from "@/lib/server/admin/company";
 import { readId } from "@/lib/server/admin/id";
 import { saveOffice } from "@/lib/server/admin/offices";
 
@@ -13,4 +20,25 @@ export async function saveOfficeAction(id: number | null, form: FormData) {
     );
     return { officeId };
   });
+}
+
+export async function saveProfileAction(form: FormData) {
+  return runHrAction((user) => saveProfile(user, form));
+}
+
+/** Tanpa file berarti logonya dihapus. */
+export async function saveLogoAction(form: FormData) {
+  return runHrAction((user) => saveLogo(user, form.get("logo")));
+}
+
+export async function saveScheduleAction(form: FormData) {
+  return runHrAction((user) => saveSchedule(user, form));
+}
+
+export async function addHolidaysAction(form: FormData) {
+  return runHrAction((user) => addHolidays(user, form));
+}
+
+export async function removeHolidayAction(date: string) {
+  return runHrAction((user) => removeHoliday(user, date));
 }

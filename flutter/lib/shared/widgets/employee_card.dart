@@ -1,10 +1,12 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
+import 'company_logo.dart';
 import 'logo_arc.dart';
 
 /// Tumpukan kartu karyawan yang mengambang, miring saat digeser, dan berputar
@@ -13,6 +15,7 @@ class EmployeeCard extends StatefulWidget {
   const EmployeeCard({
     required this.name,
     required this.companyCode,
+    this.logo,
     this.turns = 0,
     this.fanned = false,
     this.back,
@@ -22,6 +25,9 @@ class EmployeeCard extends StatefulWidget {
 
   final String name;
   final String companyCode;
+
+  /// Logo perusahaan di pojok kartu.
+  final Uint8List? logo;
   final double turns;
   final bool fanned;
   final Widget? back;
@@ -154,6 +160,8 @@ class _EmployeeCardState extends State<EmployeeCard>
     child: Stack(
       children: [
         const Positioned(right: -64, top: -36, child: LogoArc(width: 226)),
+        if (widget.logo case final logo?)
+          Positioned(right: 16, top: 16, child: CompanyLogo(bytes: logo)),
         const Positioned(
           left: 22,
           top: 19,

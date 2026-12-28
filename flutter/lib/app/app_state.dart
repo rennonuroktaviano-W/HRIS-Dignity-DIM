@@ -14,6 +14,7 @@ import '../services/demo_backend.dart';
 import '../services/hris_backend.dart';
 import '../services/location_service.dart';
 import '../services/selfie_camera.dart';
+import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 
 /// State aplikasi. Datanya berasal dari [HrisBackend].
@@ -44,6 +45,11 @@ class AppState extends ChangeNotifier {
 
   Employee? _employee;
   Employee get employee => _employee!;
+
+  Company? _company;
+
+  /// Kosong kalau profil perusahaan belum termuat.
+  Company? get company => _company;
 
   WorkSchedule _schedule = const WorkSchedule();
   WorkSchedule get schedule => _schedule;
@@ -93,6 +99,7 @@ class AppState extends ChangeNotifier {
     _clockOffset = session.now.difference(_clock());
     _schedule = session.schedule;
     _employee = session.employee;
+    _company = null;
     await _load();
   }
 
@@ -109,6 +116,21 @@ class AppState extends ChangeNotifier {
     _leave = leave;
     _announcements = announcements;
     notifyListeners();
+    unawaited(_loadCompany());
+  }
+
+  /// Logo dan kontak hanya pelengkap, jadi tidak menahan halaman lain.
+  Future<void> _loadCompany() async {
+    final employee = _employee;
+    try {
+      final company = await _backend.company();
+      // Pengguna bisa saja sudah berganti akun saat jawabannya datang.
+      if (employee != _employee) return;
+      _company = company;
+      notifyListeners();
+    } on ApiException {
+      // Profil terakhir tetap ditampilkan.
+    }
   }
 
   Object _firstError(Object? errors) {

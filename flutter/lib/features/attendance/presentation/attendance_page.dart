@@ -98,6 +98,7 @@ class _AttendancePageState extends State<AttendancePage> {
         EmployeeCard(
           name: state.employee.name,
           companyCode: state.employee.companyCode,
+          logo: state.company?.logo,
           turns: _turns,
         ),
         Column(

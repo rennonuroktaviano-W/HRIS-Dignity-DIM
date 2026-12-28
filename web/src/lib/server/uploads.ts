@@ -33,7 +33,7 @@ const root = () =>
 /** Menyimpan foto dan mengembalikan lokasi relatifnya untuk database. */
 export async function saveUpload(
   file: File,
-  folder: "selfie" | "lampiran",
+  folder: "selfie" | "lampiran" | "logo",
 ): Promise<string> {
   if (file.size === 0 || file.size > MAX_BYTES) {
     throw invalid("Ukuran foto paling besar 5 MB.", "file_size");
@@ -53,27 +53,32 @@ export async function saveUpload(
   return relative;
 }
 
-/** Mengirim foto yang tersimpan. Hak aksesnya diperiksa oleh pemanggil. */
-export async function uploadResponse(relative: string): Promise<Response> {
+/** Isi foto yang tersimpan, atau null kalau filenya tidak ada. */
+export async function readUpload(relative: string) {
   const kind = KINDS.find((candidate) => relative.endsWith(`.${candidate}`));
   const target = path.resolve(root(), relative);
-  if (!kind || !target.startsWith(root() + path.sep)) return missing();
+  if (!kind || !target.startsWith(root() + path.sep)) return null;
   try {
-    return new Response(new Uint8Array(await readFile(target)), {
-      headers: {
-        "Content-Type": CONTENT_TYPES[kind],
-        // Foto karyawan tidak boleh tertinggal di komputer bersama.
-        "Cache-Control": "private, no-store",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
+    return { bytes: await readFile(target), type: CONTENT_TYPES[kind] };
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return missing();
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
   }
 }
 
-const missing = () => new Response("Foto tidak ditemukan", { status: 404 });
+/** Mengirim foto yang tersimpan. Hak aksesnya diperiksa oleh pemanggil. */
+export async function uploadResponse(relative: string): Promise<Response> {
+  const upload = await readUpload(relative);
+  if (!upload) return new Response("Foto tidak ditemukan", { status: 404 });
+  return new Response(new Uint8Array(upload.bytes), {
+    headers: {
+      "Content-Type": upload.type,
+      // Foto karyawan tidak boleh tertinggal di komputer bersama.
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
 
 export async function removeUpload(relative: string) {
   await rm(path.join(root(), relative), { force: true });
