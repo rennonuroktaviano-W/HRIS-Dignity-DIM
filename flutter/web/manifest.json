@@ -1,11 +1,11 @@
 {
-    "name": "HRIS Dignity DIM",
-    "short_name": "HRIS DIM",
+    "name": "Dignity HRIS",
+    "short_name": "Dignity HRIS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#1D4E89",
-    "theme_color": "#1D4E89",
-    "description": "Aplikasi karyawan HRIS Dignity DIM.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#0A4FC0",
+    "description": "Aplikasi karyawan Dignity HRIS.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
