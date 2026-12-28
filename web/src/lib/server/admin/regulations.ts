@@ -2,6 +2,7 @@ import "server-only";
 import { ApiError, invalid, text } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query, transaction } from "../db";
+import { notify } from "../notifications";
 import { isDate } from "../time";
 import { removeUpload, saveDocument } from "../uploads";
 
@@ -32,15 +33,27 @@ function readArticles(value: unknown): Article[] {
     throw invalid(`Paling banyak ${MAX_CHAPTERS} bab`);
   }
   const articles = chapters.flatMap((chapter, index) => {
-    const chapterTitle = text(chapter?.title, `Isi judul bab ${index + 1}`, 150);
+    const chapterTitle = text(
+      chapter?.title,
+      `Isi judul bab ${index + 1}`,
+      150,
+    );
     if (!Array.isArray(chapter.articles) || chapter.articles.length === 0) {
       throw invalid(`Bab ${index + 1} belum punya pasal`);
     }
     return (chapter.articles as Record<string, unknown>[]).map((article) => ({
       chapter: index + 1,
       chapterTitle,
-      title: text(article?.title, `Isi judul semua pasal di bab ${index + 1}`, 150),
-      body: text(article?.body, `Isi semua pasal di bab ${index + 1}`, MAX_BODY),
+      title: text(
+        article?.title,
+        `Isi judul semua pasal di bab ${index + 1}`,
+        150,
+      ),
+      body: text(
+        article?.body,
+        `Isi semua pasal di bab ${index + 1}`,
+        MAX_BODY,
+      ),
     }));
   });
   if (articles.length > MAX_ARTICLES) {
@@ -125,6 +138,17 @@ export async function saveRegulation(
       return { savedId, dropped: isKept ? null : old.path };
     });
     if (dropped) await removeUpload(dropped);
+    if (id === null) {
+      await notify(
+        { companyId: user.companyId },
+        {
+          type: "regulation",
+          targetId: savedId,
+          title: "Peraturan baru",
+          body: title,
+        },
+      );
+    }
     return savedId;
   } catch (error) {
     if (path) await removeUpload(path);

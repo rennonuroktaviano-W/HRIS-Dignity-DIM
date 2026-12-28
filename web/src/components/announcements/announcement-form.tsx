@@ -5,6 +5,7 @@ import { saveAnnouncementAction } from "@/app/(admin)/pengumuman/actions";
 import { BrandPattern } from "@/components/ui/brand-pattern";
 import { DateField } from "@/components/ui/date-field";
 import { CheckField, TextAreaField, TextField } from "@/components/ui/field";
+import { FilesField } from "@/components/ui/files-field";
 import { Icon } from "@/components/ui/icon";
 import Link from "@/components/ui/link";
 import { PhoneFrame } from "@/components/ui/phone-frame";
@@ -12,6 +13,7 @@ import { buttons, panel } from "@/components/ui/styles";
 import { TimeField } from "@/components/ui/time-field";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Announcement } from "@/types/admin";
+import type { Attachment } from "@/types/services";
 
 type When = "now" | "schedule" | "draft";
 
@@ -23,8 +25,10 @@ const INITIAL_WHEN = {
 
 export function AnnouncementForm({
   announcement,
+  savedFiles = [],
 }: {
   announcement?: Announcement;
+  savedFiles?: Attachment[];
 }) {
   const isPublished = announcement?.status === "published";
   const [when, setWhen] = useState<When>(
@@ -32,6 +36,8 @@ export function AnnouncementForm({
   );
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [body, setBody] = useState(announcement?.body ?? "");
+  const [files, setFiles] = useState<File[]>([]);
+  const [kept, setKept] = useState(savedFiles);
   const [allowLikes, setAllowLikes] = useState(
     announcement?.allowLikes ?? true,
   );
@@ -59,7 +65,10 @@ export function AnnouncementForm({
         method="post"
         onSubmit={(event) => {
           event.preventDefault();
-          run(new FormData(event.currentTarget));
+          const form = new FormData(event.currentTarget);
+          for (const file of files) form.append("files", file);
+          for (const { id } of kept) form.append("keep", String(id));
+          run(form);
         }}
         className={`${panel} grid gap-4`}
       >
@@ -88,6 +97,20 @@ export function AnnouncementForm({
           maxLength={5000}
           required
         />
+        <fieldset>
+          <legend className="mb-1 px-1 text-[15px] font-semibold">
+            Lampiran
+          </legend>
+          <p className="mb-2.5 px-1 text-[13px] text-muted">
+            Foto atau PDF, paling banyak 3 file dan masing-masing 8 MB.
+          </p>
+          <FilesField
+            files={files}
+            onChange={setFiles}
+            kept={kept}
+            onKeptChange={setKept}
+          />
+        </fieldset>
         <TextField
           label="Pengirim"
           name="sender"
@@ -184,6 +207,13 @@ export function AnnouncementForm({
       <Preview
         title={title}
         body={body}
+        files={[
+          ...kept.map(({ name, isPdf }) => ({ name, isPdf })),
+          ...files.map(({ name, type }) => ({
+            name,
+            isPdf: type === "application/pdf",
+          })),
+        ]}
         allowLikes={allowLikes}
         allowComments={allowComments}
       />
@@ -195,11 +225,13 @@ export function AnnouncementForm({
 function Preview({
   title,
   body,
+  files,
   allowLikes,
   allowComments,
 }: {
   title: string;
   body: string;
+  files: { name: string | null; isPdf: boolean }[];
   allowLikes: boolean;
   allowComments: boolean;
 }) {
@@ -217,6 +249,29 @@ function Preview({
             <p className="mt-3 min-h-28 text-sm leading-6 wrap-break-word whitespace-pre-line">
               {body || "Isi pengumuman tampil di sini."}
             </p>
+            {files.length > 0 && (
+              <ul className="mt-3 grid gap-2">
+                {files.map(({ name, isPdf }, index) => (
+                  <li
+                    key={index}
+                    className="flex h-13 animate-pop items-center gap-2.5 rounded-[16px] bg-surface px-2.5 text-sm"
+                  >
+                    <span
+                      className={`grid size-9 shrink-0 place-items-center rounded-[12px] ${
+                        isPdf
+                          ? "bg-danger-soft text-danger"
+                          : "bg-highlight-soft text-primary"
+                      }`}
+                    >
+                      <Icon name={isPdf ? "document" : "clip"} size={18} />
+                    </span>
+                    <b className="min-w-0 truncate">
+                      {name ?? (isPdf ? "Lampiran" : "Foto")}
+                    </b>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
               {allowLikes && (
                 <span className="flex h-11 items-center gap-2 rounded-full bg-surface px-4">

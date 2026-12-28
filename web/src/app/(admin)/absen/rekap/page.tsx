@@ -1,64 +1,63 @@
 import type { Metadata } from "next";
-import Form from "next/form";
-import { RecapTable } from "@/components/attendance/recap-table";
-import { SelectField } from "@/components/ui/select-field";
-import { Icon } from "@/components/ui/icon";
-import { PageHeader } from "@/components/ui/page-header";
-import { buttons } from "@/components/ui/styles";
-import { monthlyRecap } from "@/lib/server/admin/recap";
+import { ArrivalChart } from "@/components/recap/arrival-chart";
+import { DivisionChart } from "@/components/recap/division-chart";
+import { OftenLate, Podium } from "@/components/recap/podium";
+import { RecapHeader } from "@/components/recap/recap-header";
+import { RecapTable } from "@/components/recap/recap-table";
+import { Summary } from "@/components/recap/summary";
+import { TrendChart } from "@/components/recap/trend-chart";
+import { list } from "@/components/ui/styles";
+import { attendanceRecap, readRange } from "@/lib/server/admin/recap";
+import { recapStats } from "@/lib/server/admin/recap-stats";
 import { requireHr } from "@/lib/server/admin/session";
-import { longDate, longMonth } from "@/utils/format";
+import { rangeQuery } from "@/utils/date-range";
 
 export const metadata: Metadata = { title: "Rekap absen" };
+
+const PATH = "/absen/rekap";
 
 export default async function RecapPage({
   searchParams,
 }: PageProps<"/absen/rekap">) {
   const user = await requireHr();
-  const recap = await monthlyRecap(user, (await searchParams).bulan);
+  const range = await readRange(user, await searchParams);
+  const recap = await attendanceRecap(user, range);
+  const stats = recapStats(recap);
+  const query = rangeQuery(range);
+  const personHref = (id: number) => `${PATH}/${id}?${query}`;
 
   return (
     <>
-      <PageHeader
+      <RecapHeader
         title="Rekap absen"
-        description={`${longMonth(recap.month)}, ${recap.workingDays} hari kerja sampai ${longDate(recap.until)}`}
+        range={range}
+        path={PATH}
         backHref="/absen"
-      >
-        {/* Tautan biasa, karena alamat ini mengirim file. */}
-        <a
-          href={`/absen/rekap/unduh?bulan=${recap.month}`}
-          download
-          className={buttons.primary}
-        >
-          <Icon name="download" size={20} />
-          Unduh Excel
-        </a>
-      </PageHeader>
-      <section>
-        <Form action="/absen/rekap" className="mb-4 flex items-center gap-2">
-          <div className="w-52">
-            <SelectField
-              key={recap.month}
-              label="Bulan"
-              name="bulan"
-              defaultValue={recap.month}
-              options={recap.months.map((month) => ({
-                value: month,
-                label: longMonth(month),
-              }))}
-            />
+        workingDays={recap.workingDays}
+      />
+      {stats.trend.length === 0 ? (
+        <p className={list.empty}>Belum ada catatan absen di rentang ini.</p>
+      ) : (
+        <>
+          <Summary stats={stats} />
+          <TrendChart trend={stats.trend} trendUnit={stats.trendUnit} />
+          <div className="grid gap-5 xl:grid-cols-2">
+            <Podium people={stats.diligent} href={personHref} />
+            <OftenLate people={stats.oftenLate} href={personHref} />
+            <ArrivalChart bins={stats.arrivals} workStart={user.workStart} />
+            <DivisionChart divisions={stats.divisions} />
           </div>
-          <button type="submit" className={buttons.soft}>
-            Tampilkan
-          </button>
-        </Form>
-        <RecapTable rows={recap.rows} />
-        <p className="mt-4 px-1 text-[13px] text-muted">
-          Hadir sudah termasuk terlambat dan absen luar yang ditolak. Tidak
-          absen dihitung dari hari kerja yang sudah lewat, sejak karyawan
-          terdaftar di Dignity.
-        </p>
-      </section>
+        </>
+      )}
+      <RecapTable
+        query={query}
+        rows={recap.rows.map((row) => ({ ...row, days: undefined }))}
+      />
+      <p className="px-1 text-[13px] text-muted">
+        Hadir sudah termasuk terlambat dan absen luar yang ditolak. Tidak absen
+        dihitung dari hari kerja yang sudah lewat, sejak karyawan terdaftar di
+        Dignity.
+      </p>
     </>
   );
 }

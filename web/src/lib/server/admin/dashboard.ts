@@ -7,7 +7,7 @@ import { listAnnouncements } from "./announcements";
 import { attendanceOn } from "./attendance";
 import { pendingCounts } from "./review";
 
-/** Isi beranda HR: absen hari ini, minggu lalu, dan yang perlu diperiksa. */
+/** Isi dashboard HR: absen hari ini, minggu lalu, dan yang perlu diperiksa. */
 export async function dashboard(user: CurrentUser) {
   const now = toLocal(new Date(), user.timezone);
   const today = now.slice(0, 10);

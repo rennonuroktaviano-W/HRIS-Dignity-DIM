@@ -21,7 +21,6 @@ type Outside = {
 
 type Log = {
   work_date: string;
-  status: "present" | "late";
   type: "in" | "out";
   taken_at: Date;
   outside_type: Outside["type"] | null;
@@ -111,8 +110,16 @@ export async function submitAttendance(
         const late = local.slice(11, 16) > user.workStart.slice(0, 5);
         attendanceId = (
           await execute(
-            "INSERT INTO attendances (employee_id, work_date, status) VALUES (?, ?, ?)",
-            [user.employeeId, workDate, late ? "late" : "present"],
+            `INSERT INTO attendances
+               (employee_id, work_date, status, work_start, work_end)
+             VALUES (?, ?, ?, ?, ?)`,
+            [
+              user.employeeId,
+              workDate,
+              late ? "late" : "present",
+              user.workStart,
+              user.workEnd,
+            ],
             db,
           )
         ).insertId;
@@ -176,7 +183,7 @@ export async function monthlyAttendance(user: CurrentUser) {
   const first = `${today.slice(0, 8)}01`;
   const [logs, holidays, leaves] = await Promise.all([
     query<Log>(
-      `SELECT a.work_date, a.status, l.type, l.taken_at, l.outside_type,
+      `SELECT a.work_date, l.type, l.taken_at, l.outside_type,
               l.outside_place, l.outside_note, l.review_status
        FROM attendances a
        JOIN attendance_logs l ON l.attendance_id = a.id
@@ -213,7 +220,8 @@ export async function monthlyAttendance(user: CurrentUser) {
     };
     records.set(date, {
       date,
-      status: day[0].status,
+      // Terlambat atau tidak hanya dilihat HR di web admin.
+      status: "present",
       checkIn: time("in"),
       checkOut: time("out"),
       outside: outsideOf(day),

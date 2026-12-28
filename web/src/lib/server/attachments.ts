@@ -16,7 +16,8 @@ type Parent =
   | "ticket_message_id"
   | "resignation_id"
   | "plan_id"
-  | "performance_report_id";
+  | "performance_report_id"
+  | "announcement_id";
 
 type StoredFile = { path: string; size: number; name: string | null };
 
@@ -53,7 +54,10 @@ export async function withFiles<T>(
         size: file.size,
         // Nama foto dari kamera tidak berarti apa-apa bagi pembacanya.
         name: path.endsWith(".pdf")
-          ? file.name.replace(/\.pdf$/i, "").trim().slice(0, 150) || null
+          ? file.name
+              .replace(/\.pdf$/i, "")
+              .trim()
+              .slice(0, 150) || null
           : null,
       });
     }
@@ -124,7 +128,9 @@ export async function attachmentsOf(parent: Parent, parentIds: number[]) {
   return (parentId: number): Attachment[] =>
     rows
       .filter((row) => row.parentId === parentId)
-      .map(({ id, name, size, path }) => toAttachment({ id, name, size, path }));
+      .map(({ id, name, size, path }) =>
+        toAttachment({ id, name, size, path }),
+      );
 }
 
 /** Lampiran dengan tautan yang bisa dibuka aplikasi karyawan. */
@@ -134,7 +140,10 @@ export const withLinks = (user: CurrentUser, files: Attachment[]) =>
     file: fileLink(user, "attachments", file.id),
   }));
 
-/** Lampiran milik sendiri, atau milik karyawan seperusahaan untuk HR. */
+/**
+ * Lampiran milik sendiri atau dari pengumuman yang sudah terbit. HR bisa
+ * membuka semua lampiran di perusahaannya.
+ */
 export async function findAttachment(
   user: CurrentUser,
   id: number,
@@ -142,9 +151,12 @@ export async function findAttachment(
 ) {
   const [row] = await query<{ path: string; name: string | null }>(
     `SELECT a.file_path AS path, a.name
-     FROM attachments a JOIN employees e ON e.id = a.employee_id
-     WHERE a.id = ? AND ${asHr ? "e.company_id" : "e.id"} = ?`,
-    [id, asHr ? user.companyId : user.employeeId],
+     FROM attachments a
+     JOIN employees e ON e.id = a.employee_id
+     LEFT JOIN announcements n ON n.id = a.announcement_id
+     WHERE a.id = ? AND e.company_id = ?
+       AND (? OR IF(n.id IS NULL, e.id = ?, n.published_at <= ?))`,
+    [id, user.companyId, asHr, user.employeeId, new Date()],
   );
   return row ?? null;
 }

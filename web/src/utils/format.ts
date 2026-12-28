@@ -9,6 +9,15 @@ export function longDate(date: string, withDay = false): string {
   });
 }
 
+/** Tanggal pendek, misalnya 28 Des. */
+export function shortDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}
+
 /** Bulan YYYY-MM menjadi teks, misalnya Desember 2026. */
 export function longMonth(month: string): string {
   return new Date(`${month}-01T00:00:00Z`).toLocaleDateString("id-ID", {

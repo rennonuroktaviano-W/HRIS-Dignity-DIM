@@ -14,6 +14,7 @@ import {
 } from "./attachments";
 import type { CurrentUser } from "./auth";
 import { execute, query, transaction } from "./db";
+import { notify } from "./notifications";
 import { toLocal } from "./time";
 
 const notFound = () => new ApiError(404, "not_found", "Tiket tidak ditemukan.");
@@ -154,13 +155,14 @@ export async function replyTicket(
   asHr: boolean,
 ) {
   const now = new Date();
-  await withFiles(reply.files, (files) =>
+  const ticket = await withFiles(reply.files, (files) =>
     transaction(async (db) => {
       const [ticket] = await query<{
         status: TicketStatus;
         employee_id: number;
+        subject: string;
       }>(
-        `SELECT t.status, t.employee_id
+        `SELECT t.status, t.employee_id, t.subject
          FROM tickets t JOIN employees e ON e.id = t.employee_id
          WHERE t.id = ? AND ${asHr ? "e.company_id" : "e.id"} = ? FOR UPDATE`,
         [id, asHr ? user.companyId : user.employeeId],
@@ -188,6 +190,18 @@ export async function replyTicket(
         [asHr ? "answered" : "open", now, id],
         db,
       );
+      return ticket;
     }),
   );
+  if (asHr) {
+    await notify(
+      { employeeId: ticket.employee_id },
+      {
+        type: "ticket",
+        targetId: id,
+        title: "HR membalas tiketmu",
+        body: ticket.subject,
+      },
+    );
+  }
 }

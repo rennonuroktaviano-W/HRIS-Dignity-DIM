@@ -1,9 +1,12 @@
 import "server-only";
 import type { AttendanceProof, LeaveType, ReviewStatus } from "@/types/admin";
+import { longDate } from "@/utils/format";
+import { punctuality } from "@/utils/punctuality";
 import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { listHolidays } from "../holidays";
+import { decided, notify, withNote } from "../notifications";
 import { PICTURE } from "../pictures";
 import { isDate, isWeekend, localDate, toLocal } from "../time";
 import { readDecision } from "./review";
@@ -21,6 +24,8 @@ type DayRow = {
   attendance_id: number | null;
   status: "present" | "late" | null;
   work_date: string | null;
+  work_start: string | null;
+  work_end: string | null;
   leave_type: LeaveType | null;
   in_id: number | null;
   in_at: Date | null;
@@ -34,7 +39,7 @@ type DayRow = {
 // Dipakai oleh daftar harian dan daftar yang perlu diperiksa.
 const DAY_COLUMNS = `
   e.id, e.name, ${PICTURE}, e.position, a.id AS attendance_id, a.status, a.work_date,
-  i.id AS in_id, i.taken_at AS in_at, io.name AS in_place, o.taken_at AS out_at,
+  a.work_start, a.work_end, i.id AS in_id, i.taken_at AS in_at, io.name AS in_place, o.taken_at AS out_at,
   COALESCE(i.outside_type, o.outside_type) AS outside_type,
   (COALESCE(i.review_status = 'pending', 0)
     OR COALESCE(o.review_status = 'pending', 0)) AS pending,
@@ -53,8 +58,15 @@ function toRow(user: CurrentUser, row: DayRow) {
       : row.rejected
         ? "rejected"
         : "approved";
-  const status: DayStatus =
-    row.status ?? (row.leave_type ? "leave" : "absent");
+  const checkIn = row.in_at && toLocal(row.in_at, user.timezone);
+  const checkOut = row.out_at && toLocal(row.out_at, user.timezone);
+  const { late, leftEarly } = punctuality({
+    checkIn,
+    checkOut,
+    workStart: row.work_start ?? user.workStart,
+    workEnd: row.work_end ?? user.workEnd,
+  });
+  const status: DayStatus = row.status ?? (row.leave_type ? "leave" : "absent");
   return {
     employeeId: row.id,
     name: row.name,
@@ -65,8 +77,10 @@ function toRow(user: CurrentUser, row: DayRow) {
     status,
     leaveType: row.leave_type,
     photoId: row.in_id,
-    checkIn: row.in_at && toLocal(row.in_at, user.timezone),
-    checkOut: row.out_at && toLocal(row.out_at, user.timezone),
+    checkIn,
+    checkOut,
+    late,
+    leftEarly,
     office: row.in_place,
     outsideType: row.outside_type,
     review,
@@ -157,6 +171,8 @@ export async function findAttendance(user: CurrentUser, id: number) {
     id: number;
     work_date: string;
     status: "present" | "late";
+    work_start: string | null;
+    work_end: string | null;
     employee_id: number;
     name: string;
     picture: string | null;
@@ -164,7 +180,8 @@ export async function findAttendance(user: CurrentUser, id: number) {
     position: string;
     division: string;
   }>(
-    `SELECT a.id, a.work_date, a.status, e.id AS employee_id, e.name,
+    `SELECT a.id, a.work_date, a.status, a.work_start, a.work_end,
+            e.id AS employee_id, e.name,
             ${PICTURE}, e.employee_number AS number, e.position, e.division
      FROM attendances a JOIN employees e ON e.id = a.employee_id
      WHERE a.id = ? AND e.company_id = ?`,
@@ -205,10 +222,24 @@ export async function findAttendance(user: CurrentUser, id: number) {
     [id],
   );
   const time = (date: Date) => toLocal(date, user.timezone);
+  const takenAt = (type: "in" | "out") => {
+    const log = logs.find((entry) => entry.type === type);
+    return log ? time(log.taken_at) : null;
+  };
+  const checkIn = takenAt("in");
+  const checkOut = takenAt("out");
   return {
     id: day.id,
     date: day.work_date,
     status: day.status,
+    checkIn,
+    checkOut,
+    punctuality: punctuality({
+      checkIn,
+      checkOut,
+      workStart: day.work_start ?? user.workStart,
+      workEnd: day.work_end ?? user.workEnd,
+    }),
     employee: {
       id: day.employee_id,
       name: day.name,
@@ -217,39 +248,37 @@ export async function findAttendance(user: CurrentUser, id: number) {
       position: day.position,
       division: day.division,
     },
-    proofs: logs.map(
-      (log): AttendanceProof => ({
-        id: log.id,
-        type: log.type,
-        takenAt: time(log.taken_at),
-        receivedAt: time(log.received_at),
-        latitude: log.latitude,
-        longitude: log.longitude,
-        accuracy: log.accuracy_m,
-        distance: log.distance_m,
-        office:
-          log.office === null
-            ? null
-            : {
-                name: log.office,
-                latitude: log.office_latitude,
-                longitude: log.office_longitude,
-                radius: log.radius_m,
-              },
-        outside:
-          log.outside_type === null || log.review_status === "not_needed"
-            ? null
-            : {
-                type: log.outside_type,
-                place: log.outside_place,
-                note: log.outside_note ?? "",
-                review: log.review_status,
-                reviewer: log.reviewer,
-                reviewedAt: log.reviewed_at && time(log.reviewed_at),
-                reviewNote: log.review_note,
-              },
-      }),
-    ),
+    proofs: logs.map((log): AttendanceProof => ({
+      id: log.id,
+      type: log.type,
+      takenAt: time(log.taken_at),
+      receivedAt: time(log.received_at),
+      latitude: log.latitude,
+      longitude: log.longitude,
+      accuracy: log.accuracy_m,
+      distance: log.distance_m,
+      office:
+        log.office === null
+          ? null
+          : {
+              name: log.office,
+              latitude: log.office_latitude,
+              longitude: log.office_longitude,
+              radius: log.radius_m,
+            },
+      outside:
+        log.outside_type === null || log.review_status === "not_needed"
+          ? null
+          : {
+              type: log.outside_type,
+              place: log.outside_place,
+              note: log.outside_note ?? "",
+              review: log.review_status,
+              reviewer: log.reviewer,
+              reviewedAt: log.reviewed_at && time(log.reviewed_at),
+              reviewNote: log.review_note,
+            },
+    })),
   };
 }
 
@@ -283,4 +312,27 @@ export async function reviewAttendance(
   if (affectedRows === 0) {
     throw new ApiError(409, "reviewed", "Absen ini sudah diputuskan.");
   }
+  const [day] = await query<{
+    id: number;
+    employee_id: number;
+    work_date: string;
+    type: "in" | "out";
+  }>(
+    `SELECT a.id, a.employee_id, a.work_date, l.type
+     FROM attendance_logs l JOIN attendances a ON a.id = l.attendance_id
+     WHERE l.id = ?`,
+    [proofId],
+  );
+  await notify(
+    { employeeId: day.employee_id },
+    {
+      type: "attendance",
+      targetId: day.id,
+      title: `Absen luar ${decided(decision)}`,
+      body: withNote(
+        `Absen ${day.type === "in" ? "masuk" : "pulang"} ${longDate(day.work_date)}`,
+        note,
+      ),
+    },
+  );
 }

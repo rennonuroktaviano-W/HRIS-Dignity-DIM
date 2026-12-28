@@ -72,6 +72,18 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/019_persetujuan_head_divisi.sql` menambah kolom `send_to` di `leave_requests` untuk pengajuan ke HR atau head divisi.
 
+`database/020_lampiran_pengumuman.sql` mengizinkan lampiran di pengumuman.
+
+`database/021_jam_kerja_di_absen.sql` menyimpan jam kerja di setiap absen, supaya hitungan terlambat tidak berubah saat jam kerja kantor diganti.
+
+`database/022_notifikasi.sql` membuat tabel notifikasi dan perangkat penerimanya.
+
+## Notifikasi latar belakang
+
+Jalankan `npm run push:kunci` sekali untuk mengisi `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` di `.env.local`, lalu nyalakan ulang server. Tanpa kunci itu, notifikasi tetap ada di dalam aplikasi tetapi tidak dikirim saat aplikasi ditutup.
+
+Notifikasi dikirim lewat layanan push milik browser. Pengumuman terjadwal dikirim oleh server yang sedang menyala, paling lambat satu menit setelah waktunya.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -87,7 +99,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 
 | Alamat | Fungsi |
 | --- | --- |
-| `/beranda` | Absen hari ini, pengajuan yang perlu dicek, dan kehadiran minggu lalu |
+| `/dashboard` | Absen hari ini, pengajuan yang perlu dicek, dan kehadiran minggu lalu |
 | `/karyawan` | Daftar, pencarian, dan menu kelola karyawan |
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
@@ -95,10 +107,12 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/struktur` | Struktur perusahaan dalam tiga mode (Pohon, Kota, Orbit), atur BOD, divisi, head divisi, departemen, dan jabatan |
 | `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
-| `/absen/rekap` | Rekap bulanan per karyawan, bisa diunduh sebagai file Excel |
+| `/absen/rekap` | Rekap setahun, sebulan, atau rentang tanggal lain, lengkap dengan grafik dan unduhan PDF |
+| `/absen/rekap/{id}` | Rekap satu karyawan per hari |
 | `/cuti` | Pengajuan cuti, izin, dan sakit |
 | `/cuti/jatah` | Jatah cuti tiap karyawan atau semua sekaligus |
 | `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
+| `/layanan` | Ringkasan semua layanan dan kiriman yang belum dijawab |
 | `/layanan/tiket` | Jawab dan selesaikan tiket dari karyawan |
 | `/layanan/medical` | Klaim biaya berobat, foto kuitansi, dan keputusannya |
 | `/layanan/slip-gaji` | Unggah slip gaji per karyawan setiap bulan (PDF, paling besar 8 MB) |

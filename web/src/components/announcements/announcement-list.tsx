@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import Link from "@/components/ui/link";
 import { Tag, type Tone } from "@/components/ui/tag";
 import type { Announcement, AnnouncementStatus } from "@/types/admin";
@@ -18,6 +19,7 @@ export function AnnouncementList({
     reads: number;
     likes: number;
     comments: number;
+    files: number;
   })[];
   /** Jumlah karyawan yang bisa membaca. */
   readers: number;
@@ -35,6 +37,12 @@ export function AnnouncementList({
               <span className="block text-muted wrap-break-word">
                 {item.summary}
               </span>
+              {item.files > 0 && (
+                <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted">
+                  <Icon name="clip" size={15} />
+                  {item.files} lampiran
+                </span>
+              )}
             </span>
             <span>
               {item.publishedAt ? dateTime(item.publishedAt) : "Belum terbit"}

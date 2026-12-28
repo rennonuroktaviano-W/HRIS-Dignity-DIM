@@ -1,9 +1,11 @@
 import "server-only";
 import type { ReviewStatus } from "@/types/admin";
+import { longDate } from "@/utils/format";
 import { ApiError } from "../api";
 import { attachmentsOf } from "../attachments";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
+import { decided, notify, withNote } from "../notifications";
 import { PICTURE } from "../pictures";
 import { toLocal } from "../time";
 import { type ListInput, listRequests } from "./requests";
@@ -19,10 +21,7 @@ const FILTERS = {
 
 export type ResignFilter = keyof typeof FILTERS;
 
-export async function listResign(
-  user: CurrentUser,
-  input: ListInput,
-) {
+export async function listResign(user: CurrentUser, input: ListInput) {
   const result = await listRequests<
     ResignFilter,
     {
@@ -126,4 +125,17 @@ export async function reviewResign(
       "Pengajuan ini sudah diputuskan atau dibatalkan.",
     );
   }
+  const [request] = await query<{ employee_id: number; last_day: string }>(
+    "SELECT employee_id, last_day FROM resignations WHERE id = ?",
+    [id],
+  );
+  await notify(
+    { employeeId: request.employee_id },
+    {
+      type: "resign",
+      targetId: id,
+      title: `Pengajuan resign ${decided(decision)}`,
+      body: withNote(`Hari terakhir ${longDate(request.last_day)}`, note),
+    },
+  );
 }

@@ -5,6 +5,7 @@ import type { CurrentUser } from "./auth";
 import { execute, query, transaction } from "./db";
 import { divisionHead } from "./division-head";
 import { listHolidays } from "./holidays";
+import { notifyHead } from "./leave-notices";
 import { teamLeave } from "./team-leave";
 import { addDays, isDate, localDate, toLocal, workdays } from "./time";
 import { removeUpload, saveUpload } from "./uploads";
@@ -145,8 +146,9 @@ export async function submitLeave(
   const attachment = input.attachment
     ? await saveUpload(input.attachment, "lampiran")
     : null;
+  let requestId: number;
   try {
-    await transaction(async (db) => {
+    requestId = await transaction(async (db) => {
       // Mengunci karyawan supaya dua pengajuan bersamaan tidak lolos kuota.
       await query(
         "SELECT id FROM employees WHERE id = ? FOR UPDATE",
@@ -181,7 +183,7 @@ export async function submitLeave(
           );
         }
       }
-      await execute(
+      const { insertId } = await execute(
         `INSERT INTO leave_requests
            (employee_id, type, start_on, end_on, days, reason,
             attachment_path, send_to, created_at)
@@ -199,10 +201,12 @@ export async function submitLeave(
         ],
         db,
       );
+      return insertId;
     });
   } catch (error) {
     if (attachment) await removeUpload(attachment);
     throw error;
   }
+  if (sendTo === "head") await notifyHead(requestId);
   return leaveOverview(user);
 }

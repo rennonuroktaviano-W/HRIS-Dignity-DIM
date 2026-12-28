@@ -5,6 +5,7 @@ import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
 import { HEAD_OF_EMPLOYEE } from "../division-head";
 import { leaveBalance } from "../leave";
+import { notifyLeaveDecision } from "../leave-notices";
 import { PICTURE } from "../pictures";
 import { toLocal } from "../time";
 import { readDecision } from "./review";
@@ -28,7 +29,8 @@ export async function listLeave(
   );
   const count = (status: LeaveStatus) =>
     groups.find((group) => group.status === status)?.total ?? 0;
-  const status = LEAVE_STATUSES.find((value) => value === filter.status) ?? null;
+  const status =
+    LEAVE_STATUSES.find((value) => value === filter.status) ?? null;
   const all = groups.reduce((sum, group) => sum + group.total, 0);
   const total = status ? count(status) : all;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -173,4 +175,5 @@ export async function reviewLeave(
   if (affectedRows === 0) {
     throw new ApiError(409, "reviewed", "Pengajuan ini sudah diputuskan.");
   }
+  await notifyLeaveDecision(id);
 }

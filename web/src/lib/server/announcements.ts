@@ -1,7 +1,9 @@
 import "server-only";
 import { ApiError } from "./api";
+import { attachmentsOf, withLinks } from "./attachments";
 import type { CurrentUser } from "./auth";
 import { execute, query } from "./db";
+import { readNotifications } from "./notifications";
 import { toLocal } from "./time";
 
 export async function listAnnouncements(user: CurrentUser) {
@@ -34,6 +36,10 @@ export async function listAnnouncements(user: CurrentUser) {
      ORDER BY a.published_at DESC, a.id DESC LIMIT 50`,
     [user.userId, user.userId, user.companyId, new Date()],
   );
+  const filesOf = await attachmentsOf(
+    "announcement_id",
+    rows.map(({ id }) => id),
+  );
   return {
     announcements: rows.map((row) => ({
       id: row.id,
@@ -48,6 +54,7 @@ export async function listAnnouncements(user: CurrentUser) {
       likes: row.likes,
       isLiked: Boolean(row.is_liked),
       comments: row.comments,
+      files: withLinks(user, filesOf(row.id)),
     })),
   };
 }
@@ -66,4 +73,5 @@ export async function markRead(user: CurrentUser, id: number) {
     "INSERT IGNORE INTO announcement_reads (announcement_id, user_id, read_at) VALUES (?, ?, ?)",
     [id, user.userId, now],
   );
+  await readNotifications(user, ["announcement"], id);
 }

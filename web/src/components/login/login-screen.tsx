@@ -13,7 +13,7 @@ export function LoginScreen() {
   const { run, isPending, error } = useServerAction(loginAction, () => {
     // Muat ulang penuh, supaya password tidak tersisa di halaman.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/beranda");
+    window.location.assign("/dashboard");
   });
 
   return (

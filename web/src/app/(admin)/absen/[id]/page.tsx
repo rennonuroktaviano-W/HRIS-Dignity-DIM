@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProofCard } from "@/components/attendance/proof-card";
+import { WorkDay } from "@/components/attendance/work-day";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import Link from "@/components/ui/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
-import { Tag } from "@/components/ui/tag";
 import { findAttendance } from "@/lib/server/admin/attendance";
 import { parseId } from "@/lib/server/admin/id";
 import { requireHr } from "@/lib/server/admin/session";
@@ -29,11 +29,8 @@ export default async function AttendanceDetailPage({
         description={longDate(day.date, true)}
         backHref={`/absen?tanggal=${day.date}`}
         person={employee}
-      >
-        <Tag tone={day.status === "late" ? "warning" : "success"}>
-          {day.status === "late" ? "Terlambat" : "Tepat waktu"}
-        </Tag>
-      </PageHeader>
+      />
+      <WorkDay {...day} />
       <section
         className={`${panel} flex flex-wrap items-center justify-between gap-4`}
       >

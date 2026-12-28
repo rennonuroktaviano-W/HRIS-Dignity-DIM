@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // Nama lama halaman dashboard, supaya tautan yang tersimpan tetap jalan.
+  redirects: async () => [
+    { source: "/beranda", destination: "/dashboard", permanent: false },
+  ],
   turbopack: {
     rules: {
       "*.css": {

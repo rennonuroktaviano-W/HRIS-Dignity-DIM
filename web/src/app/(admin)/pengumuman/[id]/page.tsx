@@ -6,6 +6,7 @@ import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import { PageHeader } from "@/components/ui/page-header";
 import { Interactions } from "@/components/announcements/interactions";
 import {
+  announcementFiles,
   findAnnouncement,
   findInteractions,
 } from "@/lib/server/admin/announcements";
@@ -21,7 +22,10 @@ export default async function EditAnnouncementPage({
   const id = parseId((await params).id);
   const announcement = id && (await findAnnouncement(user, id));
   if (!announcement) notFound();
-  const interactions = await findInteractions(user, announcement.id);
+  const [interactions, files] = await Promise.all([
+    findInteractions(user, announcement.id),
+    announcementFiles(announcement.id),
+  ]);
   const hasInteractions =
     announcement.status === "published" &&
     (announcement.allowLikes ||
@@ -36,7 +40,7 @@ export default async function EditAnnouncementPage({
           title={announcement.title}
         />
       </PageHeader>
-      <AnnouncementForm announcement={announcement} />
+      <AnnouncementForm announcement={announcement} savedFiles={files} />
       {hasInteractions && (
         <Interactions announcement={announcement} {...interactions} />
       )}

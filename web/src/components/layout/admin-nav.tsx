@@ -1,4 +1,5 @@
 import type { pendingCounts } from "@/lib/server/admin/review";
+import { SERVICES } from "@/utils/services";
 import { NavLinks } from "./nav-links";
 
 export function AdminNav({
@@ -9,7 +10,12 @@ export function AdminNav({
   return (
     <NavLinks
       items={[
-        { href: "/beranda", label: "Beranda", short: "Beranda", icon: "home" },
+        {
+          href: "/dashboard",
+          label: "Dashboard",
+          short: "Dashboard",
+          icon: "home",
+        },
         {
           href: "/karyawan",
           label: "Karyawan",
@@ -41,8 +47,14 @@ export function AdminNav({
           href: "/layanan",
           label: "Layanan",
           short: "Layanan",
-          icon: "ticket",
+          icon: "grid",
           waiting: pending.ticket + pending.medical + pending.performance,
+          roots: SERVICES.map(({ key, href, label, icon }) => ({
+            href,
+            label,
+            icon,
+            waiting: key in pending ? pending[key as keyof typeof pending] : 0,
+          })),
         },
         {
           href: "/pengumuman",

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:akun": "node --env-file=.env.local scripts/siapkan-akun.mjs",
     "db:superadmin": "node --env-file=.env.local scripts/superadmin.mjs",
+    "push:kunci": "node scripts/push-kunci.mjs",
     "db:impor": "node --env-file=.env.local scripts/impor-karyawan.mjs"
   },
   "dependencies": {
@@ -16,7 +17,7 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "write-excel-file": "^4.1.23"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

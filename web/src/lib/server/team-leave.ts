@@ -4,6 +4,7 @@ import { readDecision } from "./admin/review";
 import { ApiError } from "./api";
 import type { CurrentUser } from "./auth";
 import { execute, query } from "./db";
+import { notifyLeaveDecision } from "./leave-notices";
 import { PICTURE } from "./pictures";
 import { fileLink } from "./signed-link";
 import { toLocal } from "./time";
@@ -75,6 +76,7 @@ export async function reviewTeamLeave(
       "Pengajuan ini sudah diputuskan atau bukan untukmu.",
     );
   }
+  await notifyLeaveDecision(id);
 }
 
 /** Foto lampiran dari pengajuan anggota divisi. */

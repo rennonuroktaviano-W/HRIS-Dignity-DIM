@@ -2,8 +2,17 @@ import "server-only";
 import type { Announcement, AnnouncementStatus } from "@/types/admin";
 import { commentPage } from "../announcement-social";
 import { ApiError, choice, invalid, text } from "../api";
+import {
+  attach,
+  attachmentsOf,
+  detach,
+  readFiles,
+  removeFiles,
+  withFiles,
+} from "../attachments";
 import type { CurrentUser } from "../auth";
-import { execute, query } from "../db";
+import { execute, query, transaction } from "../db";
+import { notifyPublished } from "../notifications";
 import { addDays, fromLocal, isDate, localDate, toLocal } from "../time";
 
 const PAGE_SIZE = 20;
@@ -19,6 +28,9 @@ type Row = {
   allow_likes: number;
   allow_comments: number;
 };
+
+/** Angka di daftar pengumuman. */
+type Stats = { reads: number; likes: number; comments: number; files: number };
 
 const notFound = () =>
   new ApiError(404, "not_found", "Pengumuman tidak ditemukan.");
@@ -59,13 +71,15 @@ export async function listAnnouncements(user: CurrentUser, pageInput: number) {
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(Math.max(1, Math.trunc(pageInput) || 1), pages);
-  const rows = await query<Row & { reads: number; likes: number; comments: number }>(
+  const rows = await query<Row & Stats>(
     `SELECT a.id, a.title, a.summary, a.body, a.sender, a.published_at,
             a.allow_likes, a.allow_comments,
             (SELECT COUNT(*) FROM announcement_likes l
              WHERE l.announcement_id = a.id) AS likes,
             (SELECT COUNT(*) FROM announcement_comments c
              WHERE c.announcement_id = a.id) AS comments,
+            (SELECT COUNT(*) FROM attachments f
+             WHERE f.announcement_id = a.id) AS files,
             (SELECT COUNT(*) FROM announcement_reads r
              JOIN users u ON u.id = r.user_id AND u.is_active
              JOIN employees e ON e.id = u.employee_id AND e.is_active
@@ -79,13 +93,19 @@ export async function listAnnouncements(user: CurrentUser, pageInput: number) {
     page,
     pages,
     readers,
-    announcements: rows.map(({ reads, likes, comments, ...row }) => ({
+    announcements: rows.map(({ reads, likes, comments, files, ...row }) => ({
       ...toAnnouncement(user, row),
       reads,
       likes,
       comments,
+      files,
     })),
   };
+}
+
+/** Lampiran satu pengumuman. */
+export async function announcementFiles(id: number) {
+  return (await attachmentsOf("announcement_id", [id]))(id);
 }
 
 export async function findAnnouncement(user: CurrentUser, id: number) {
@@ -195,29 +215,55 @@ export async function saveAnnouncement(
     form.get("allowLikes") === "on",
     form.get("allowComments") === "on",
   ];
-  if (id === null) {
-    await execute(
-      `INSERT INTO announcements
-         (title, summary, body, sender, published_at, allow_likes,
-          allow_comments, company_id, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [...values, user.companyId, user.userId],
-    );
-  } else {
-    await execute(
-      `UPDATE announcements
-       SET title = ?, summary = ?, body = ?, sender = ?, published_at = ?,
-           allow_likes = ?, allow_comments = ?
-       WHERE id = ? AND company_id = ?`,
-      [...values, id, user.companyId],
-    );
-  }
+  // Isian `keep` berisi lampiran lama yang tetap dipakai.
+  const keep = form.getAll("keep").map(Number);
+  const dropped = await withFiles(readFiles(form, keep.length), (files) =>
+    transaction(async (db) => {
+      if (id === null) {
+        const { insertId } = await execute(
+          `INSERT INTO announcements
+             (title, summary, body, sender, published_at, allow_likes,
+              allow_comments, company_id, created_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [...values, user.companyId, user.userId],
+          db,
+        );
+        await attach(db, "announcement_id", insertId, user.employeeId, files);
+        return [];
+      }
+      await execute(
+        `UPDATE announcements
+         SET title = ?, summary = ?, body = ?, sender = ?, published_at = ?,
+             allow_likes = ?, allow_comments = ?
+         WHERE id = ? AND company_id = ?`,
+        [...values, id, user.companyId],
+        db,
+      );
+      const old = await detach(db, "announcement_id", id, keep);
+      await attach(db, "announcement_id", id, user.employeeId, files);
+      return old;
+    }),
+  );
+  await removeFiles(dropped);
+  await notifyPublished();
 }
 
 export async function deleteAnnouncement(user: CurrentUser, id: number) {
-  const { affectedRows } = await execute(
-    "DELETE FROM announcements WHERE id = ? AND company_id = ?",
-    [id, user.companyId],
-  );
-  if (affectedRows === 0) throw notFound();
+  const files = await transaction(async (db) => {
+    const [found] = await query(
+      "SELECT id FROM announcements WHERE id = ? AND company_id = ? FOR UPDATE",
+      [id, user.companyId],
+      db,
+    );
+    if (!found) throw notFound();
+    const old = await detach(db, "announcement_id", id);
+    await execute(
+      "DELETE FROM notifications WHERE type = 'announcement' AND target_id = ?",
+      [id],
+      db,
+    );
+    await execute("DELETE FROM announcements WHERE id = ?", [id], db);
+    return old;
+  });
+  await removeFiles(files);
 }

@@ -3,11 +3,12 @@ import Link from "@/components/ui/link";
 import { Tag } from "@/components/ui/tag";
 import type { AttendanceRow } from "@/lib/server/admin/attendance";
 import { clock, longDate } from "@/utils/format";
+import { arrivalLabel, duration } from "@/utils/punctuality";
 import { list } from "@/components/ui/styles";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 
 const columns =
-  "grid-cols-[52px_minmax(0,1fr)] lg:grid-cols-[52px_1.8fr_0.7fr_0.7fr_1.4fr_1.1fr] lg:items-center lg:gap-4";
+  "grid-cols-[52px_minmax(0,1fr)] lg:grid-cols-[52px_1.6fr_0.6fr_0.6fr_1.2fr_1.6fr] lg:items-center lg:gap-4";
 
 export function AttendanceList({
   rows,
@@ -20,10 +21,7 @@ export function AttendanceList({
 }) {
   return (
     <div className={list.frame}>
-      <div
-        aria-hidden="true"
-        className={`${list.head} ${columns}`}
-      >
+      <div aria-hidden="true" className={`${list.head} ${columns}`}>
         <span>Foto</span>
         <span>Nama</span>
         <span>Masuk</span>
@@ -33,10 +31,7 @@ export function AttendanceList({
       </div>
       <ul className={list.body}>
         {rows.map((row) => (
-          <li
-            key={row.attendanceId ?? `k${row.employeeId}`}
-           
-          >
+          <li key={row.attendanceId ?? `k${row.employeeId}`}>
             <Link
               href={
                 row.attendanceId
@@ -61,6 +56,11 @@ export function AttendanceList({
               </span>
               <span className="col-start-2 flex flex-wrap gap-1.5 lg:col-start-auto">
                 <Status row={row} isToday={isToday} />
+                {row.leftEarly > 0 && (
+                  <Tag tone="neutral">
+                    {`Pulang ${duration(row.leftEarly)} lebih cepat`}
+                  </Tag>
+                )}
                 {row.review && (
                   <Tag tone={REVIEW[row.review].tone}>
                     {REVIEW[row.review].label}
@@ -80,7 +80,7 @@ function Status({ row, isToday }: { row: AttendanceRow; isToday: boolean }) {
     case "present":
       return <Tag tone="success">Tepat waktu</Tag>;
     case "late":
-      return <Tag tone="warning">Terlambat</Tag>;
+      return <Tag tone="warning">{arrivalLabel("late", row.late)}</Tag>;
     case "leave":
       return <Tag tone="info">{LEAVE[row.leaveType ?? "annual"]}</Tag>;
     case "absent":
@@ -102,8 +102,7 @@ function Time({ label, value }: { label: string; value: string | null }) {
 }
 
 function Avatar({ row }: { row: AttendanceRow }) {
-  const frame =
-    "row-span-5 size-13 rounded-[18px] lg:row-span-1";
+  const frame = "row-span-5 size-13 rounded-[18px] lg:row-span-1";
   if (row.photoId === null) {
     return (
       <PersonAvatar name={row.name} picture={row.picture} className={frame} />

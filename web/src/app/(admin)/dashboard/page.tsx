@@ -12,7 +12,7 @@ import { findEmployee } from "@/lib/server/admin/employees";
 import { requireHr } from "@/lib/server/admin/session";
 import { longDate } from "@/utils/format";
 
-export const metadata: Metadata = { title: "Beranda" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 function greeting(hour: number) {
   if (hour < 11) return "Pagi";
@@ -31,8 +31,8 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={`${greeting(Number(now.slice(11, 13)))}, ${firstName}`}
-        description={longDate(today, true)}
+        title="Dashboard"
+        description={`${greeting(Number(now.slice(11, 13)))}, ${firstName}. ${longDate(today, true)}`}
       >
         <Link href="/pengumuman/tulis" className={buttons.soft}>
           <Icon name="megaphone" size={20} />

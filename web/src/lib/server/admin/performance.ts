@@ -1,9 +1,11 @@
 import "server-only";
 import type { PerformanceTarget } from "@/types/services";
+import { longMonth } from "@/utils/format";
 import { ApiError, invalid, number, text } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query, transaction } from "../db";
 import { paginate, searchPattern } from "../list";
+import { decided, notify, withNote } from "../notifications";
 import { MAX_VALUE, performanceScore, reportsOf } from "../performance";
 import { addPeriods, readPeriod } from "../periods";
 import { PICTURE } from "../pictures";
@@ -91,7 +93,7 @@ export async function reviewReport(
   noteInput: unknown,
 ) {
   const { decision, note } = readDecision(value, noteInput);
-  await transaction(async (db) => {
+  const report = await transaction(async (db) => {
     const { affectedRows } = await execute(
       `UPDATE performance_reports r JOIN employees e ON e.id = r.employee_id
        SET r.status = ?, r.reviewed_by = ?, r.reviewed_at = ?, r.review_note = ?
@@ -115,7 +117,23 @@ export async function reviewReport(
         db,
       );
     }
+    const [row] = await query<{ employee_id: number; name: string }>(
+      `SELECT r.employee_id, t.name FROM performance_reports r
+       JOIN performance_targets t ON t.id = r.target_id WHERE r.id = ?`,
+      [id],
+      db,
+    );
+    return row;
   });
+  await notify(
+    { employeeId: report.employee_id },
+    {
+      type: "performance",
+      targetId: id,
+      title: `Hasil kerja ${decided(decision)}`,
+      body: withNote(report.name, note),
+    },
+  );
 }
 
 const readValue = (value: unknown, message: string, min: number) => {
@@ -157,6 +175,14 @@ export async function addTarget(
       ? invalid("Target dengan nama itu sudah ada")
       : error;
   }
+  await notify(
+    { employeeId },
+    {
+      type: "performance",
+      title: `Target baru ${longMonth(period)}`,
+      body: `${name}, ${target} ${unit}`,
+    },
+  );
 }
 
 const notFound = () =>

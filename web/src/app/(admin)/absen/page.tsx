@@ -57,11 +57,11 @@ export default async function AttendancePage({
         description={`${longDate(day.date, true)}${day.dayOff ? `, ${day.dayOff}` : ""}`}
       >
         <Link
-          href={`/absen/rekap?bulan=${day.date.slice(0, 7)}`}
+          href={`/absen/rekap?dari=${day.date.slice(0, 7)}-01&sampai=${day.date}`}
           className={buttons.primary}
         >
           <Icon name="calendar" size={20} />
-          Rekap bulanan
+          Rekap absen
         </Link>
       </PageHeader>
       {waiting.length > 0 && (

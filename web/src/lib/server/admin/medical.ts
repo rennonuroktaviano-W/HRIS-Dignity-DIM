@@ -1,9 +1,11 @@
 import "server-only";
 import type { ReviewStatus } from "@/types/admin";
-import type { MedicalType } from "@/types/services";
+import { MEDICAL_TYPES, type MedicalType } from "@/types/services";
+import { rupiah } from "@/utils/format";
 import { ApiError, invalid, number } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
+import { decided, notify, withNote } from "../notifications";
 import { PICTURE } from "../pictures";
 import { toLocal } from "../time";
 import { type ListInput, listRequests } from "./requests";
@@ -122,4 +124,16 @@ export async function reviewClaim(
       "Klaim ini sudah diputuskan atau dibatalkan.",
     );
   }
+  await notify(
+    { employeeId: claim.employeeId },
+    {
+      type: "medical",
+      targetId: id,
+      title: `Klaim medical ${decided(decision)}`,
+      body: withNote(
+        `${MEDICAL_TYPES[claim.type]}, ${rupiah(approved ?? claim.amount)}`,
+        note,
+      ),
+    },
+  );
 }

@@ -24,6 +24,10 @@
   --color-danger-soft: #ffdfda;
   --color-info: #1d4488;
   --color-info-soft: #dde9ff;
+  /* Isi grafik absen. Tepat waktu memakai warna perusahaan. */
+  --color-chart-late: #e89a1c;
+  --color-chart-leave: #4f9fe6;
+  --color-chart-absent: #c9402c;
   --ease-spring: cubic-bezier(0.34, 1.5, 0.5, 1);
   --default-transition-duration: 220ms;
   --animate-rise: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
@@ -32,6 +36,8 @@
   --animate-pill: pill 0.45s var(--ease-spring) backwards;
   --animate-fill: fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-appear: appear 0.3s ease-out backwards;
+  --animate-root: root 0.45s ease-out backwards;
+  --animate-build: build 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   --animate-pending: pending 4s 0.15s cubic-bezier(0, 0.8, 0.2, 1) both;
   --animate-shake: shake 0.4s ease-in-out;
   --font-sans: var(--font-jakarta);
@@ -151,6 +157,18 @@ body {
 @keyframes grow {
   from {
     stroke-dashoffset: 1;
+  }
+}
+
+/* Akar menu tumbuh dari atas ke bawah. */
+@keyframes root {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
   }
 }
 

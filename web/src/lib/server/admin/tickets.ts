@@ -3,6 +3,7 @@ import type { TicketCategory, TicketStatus } from "@/types/services";
 import { ApiError } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query } from "../db";
+import { notify } from "../notifications";
 import { PICTURE } from "../pictures";
 import { readReply, replyTicket, ticketMessages } from "../tickets";
 import { toLocal } from "../time";
@@ -73,4 +74,17 @@ export async function closeTicket(user: CurrentUser, id: number) {
   if (affectedRows === 0) {
     throw new ApiError(409, "closed", "Tiket ini sudah selesai.");
   }
+  const [ticket] = await query<{ employee_id: number; subject: string }>(
+    "SELECT employee_id, subject FROM tickets WHERE id = ?",
+    [id],
+  );
+  await notify(
+    { employeeId: ticket.employee_id },
+    {
+      type: "ticket",
+      targetId: id,
+      title: "Tiketmu sudah selesai",
+      body: ticket.subject,
+    },
+  );
 }

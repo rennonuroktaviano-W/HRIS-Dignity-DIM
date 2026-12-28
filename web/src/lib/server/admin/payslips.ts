@@ -1,8 +1,10 @@
 import "server-only";
+import { longMonth } from "@/utils/format";
 import { ApiError, invalid } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query, transaction } from "../db";
 import { paginate, searchPattern } from "../list";
+import { notify } from "../notifications";
 import { readPeriod } from "../periods";
 import { PICTURE } from "../pictures";
 import { removeUpload, saveDocument } from "../uploads";
@@ -84,6 +86,16 @@ export async function savePayslip(user: CurrentUser, form: FormData) {
       return current?.path;
     });
     if (old) await removeUpload(old);
+    await notify(
+      { employeeId },
+      {
+        type: "payslip",
+        title: `Slip gaji ${longMonth(period)}`,
+        body: old
+          ? "HR mengganti slip gajimu dengan yang baru."
+          : "Slip gajimu sudah bisa dibuka.",
+      },
+    );
   } catch (error) {
     await removeUpload(path);
     throw error;
