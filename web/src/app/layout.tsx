@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
+  robots: { index: false, follow: false },
   openGraph: {
     type: "website",
     locale: "id_ID",

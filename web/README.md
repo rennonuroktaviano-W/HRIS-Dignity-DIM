@@ -1,6 +1,6 @@
-# Web HRIS Dignity DIM
+# Website Admin HRIS Dignity DIM
 
-Aplikasi web dengan Next.js, TypeScript, App Router, dan Tailwind CSS.
+Website khusus admin dan HR. Karyawan memakai aplikasi di `../flutter`. Dibuat dengan Next.js, TypeScript, App Router, dan Tailwind CSS.
 
 ## Menjalankan
 
@@ -17,10 +17,12 @@ Salin `.env.example` menjadi `.env.local`.
 
 | Variabel | Fungsi |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Alamat web untuk metadata SEO |
+| `NEXT_PUBLIC_SITE_URL` | Alamat web untuk metadata |
 | `NEXT_PUBLIC_API_BASE_URL` | Alamat dasar API |
 
 Kedua nilai ini terlihat di browser dan dibaca saat build. Jangan isi dengan rahasia.
+
+Website ini meminta mesin pencari untuk tidak mengindeksnya. Itu bukan pengganti login.
 
 ## Struktur `src`
 
