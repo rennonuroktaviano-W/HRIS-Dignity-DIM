@@ -71,3 +71,46 @@
 **Commit terkait:**
 - Menambahkan dukungan web pada aplikasi karyawan Flutter
 - Menjadikan website Next.js khusus admin dan HR
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Aplikasi karyawan Flutter (login, absen, pengumuman, cuti/izin, profil)
+
+**Ringkasan:** Membuat semua halaman aplikasi karyawan sesuai kanvas desain, lengkap dengan animasi. Aplikasi masih memakai data contoh karena backend belum tersedia.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan logo dan ikon aplikasi Dignity HRIS untuk Android dan web.
+- [x] Menambahkan font Plus Jakarta Sans beserta lisensinya di `flutter/assets/fonts`.
+- [x] Menambahkan halaman login dan login berhasil.
+- [x] Menambahkan halaman absen dan riwayat absen.
+- [x] Menambahkan halaman pengumuman dan detail pengumuman.
+- [x] Menambahkan halaman cuti/izin, form pengajuan, dan pengajuan terkirim.
+- [x] Menambahkan halaman profil dan ubah password.
+- [x] Menambahkan pengujian alur aplikasi, layar kecil, teks besar, dan layar lebar.
+
+#### UI Update
+- [x] Menerapkan warna dari logo pada tema aplikasi.
+- [x] Menambahkan tumpukan kartu karyawan yang bisa digeser dan berputar.
+- [x] Menambahkan animasi perpindahan halaman, tombol, dan kemunculan isi.
+- [x] Menghapus tema gelap dan halaman beranda sementara dari starter.
+
+#### Logic Update
+- [x] Menambahkan pencatatan absen masuk dan pulang, termasuk konfirmasi pulang lebih awal.
+- [x] Menambahkan status terlambat untuk absen setelah pukul 08.00.
+- [x] Menambahkan perhitungan hari kerja dan sisa cuti pada pengajuan.
+- [x] Menambahkan pemeriksaan isian login, cuti, dan ubah password.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan logo dan ikon aplikasi Dignity HRIS
+- Membuat halaman aplikasi karyawan dengan animasi
