@@ -130,7 +130,7 @@ class _LoginPageState extends State<LoginPage> {
                 index: 2,
                 child: AppField(
                   label: 'Kode perusahaan',
-                  hint: 'Contoh: DIM01',
+                  hint: 'Kode dari HR',
                   controller: _code,
                   onChanged: _refresh,
                   capitalization: TextCapitalization.characters,
@@ -142,7 +142,7 @@ class _LoginPageState extends State<LoginPage> {
                 index: 3,
                 child: AppField(
                   label: 'Nama',
-                  hint: 'Masukkan nama',
+                  hint: 'Nama lengkap',
                   controller: _name,
                   onChanged: _refresh,
                   autofillHint: AutofillHints.username,

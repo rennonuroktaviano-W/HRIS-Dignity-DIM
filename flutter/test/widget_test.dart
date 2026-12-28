@@ -102,10 +102,10 @@ void main() {
     expect(find.text('DIM01'), findsOneWidget);
 
     await tapText(tester, 'Masuk');
-    expect(find.text('Data login tidak cocok'), findsOneWidget);
+    expect(find.text('Nama atau password tidak cocok'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).at(2), 'baru');
     await tester.pump();
-    expect(find.text('Data login tidak cocok'), findsNothing);
+    expect(find.text('Nama atau password tidak cocok'), findsNothing);
   });
 
   testWidgets('absen masuk dan pulang tercatat di riwayat', (tester) async {

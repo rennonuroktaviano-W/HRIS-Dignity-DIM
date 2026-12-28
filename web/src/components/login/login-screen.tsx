@@ -58,6 +58,7 @@ export function LoginScreen() {
           >
             <TextField
               label="Kode perusahaan"
+              placeholder="Kode dari tim Dignity"
               name="companyCode"
               value={code}
               onChange={(event) => setCode(event.target.value.toUpperCase())}
@@ -68,6 +69,7 @@ export function LoginScreen() {
             />
             <TextField
               label="Nama"
+              placeholder="Nama lengkap"
               name="name"
               value={name}
               onChange={(event) => setName(event.target.value)}

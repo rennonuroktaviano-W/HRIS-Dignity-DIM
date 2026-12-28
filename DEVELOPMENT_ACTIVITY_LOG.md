@@ -336,3 +336,34 @@
 
 **Commit terkait:**
 - Memakai angka acak untuk password akun
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Login aplikasi karyawan dan web admin
+
+**Ringkasan:** Membuat login lebih mudah: isian yang tersalin dengan kutip atau spasi tetap diterima, dan pesan kesalahannya lebih jelas.
+
+#### Fixed
+- [x] Menerima kode, nama, dan password yang tersalin bersama tanda kutip atau spasi.
+- [x] Mengganti contoh kode perusahaan yang menyesatkan di kolom login.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- [x] Membedakan pesan kode perusahaan yang tidak dikenal dengan nama atau password yang salah.
+
+#### Logic Update
+- [x] Mengizinkan kode perusahaan ditulis tanpa tanda hubung.
+- [x] Menulis daftar password hasil impor tanpa tanda kutip.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menguji login 27 akun di `hris_v2` lewat API.
+
+**Commit terkait:**
+- Memperjelas pesan login dan menerima isian hasil salinan

@@ -28,6 +28,36 @@ export type CurrentUser = {
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest();
 
+/** Membuang spasi berlebih dan tanda kutip yang ikut tersalin. */
+const tidy = (value: string) =>
+  value.replace(/\s+/g, " ").replace(/^[\s"“”;]+|[\s"“”;]+$/g, "");
+
+/** Tanda hubung dan spasi pada kode boleh terlewat. */
+async function findCompany(input: string): Promise<number> {
+  const code = tidy(input);
+  const [company] = await query<{ id: number }>(
+    `SELECT id FROM companies
+     WHERE is_active
+       AND (code = ? OR REPLACE(REPLACE(code, '-', ''), ' ', '') = ?)
+     ORDER BY code = ? DESC, id LIMIT 1`,
+    [code, code.replace(/[-\s]/g, ""), code],
+  );
+  if (!company) {
+    throw new ApiError(
+      401,
+      "wrong_company",
+      "Kode perusahaan tidak dikenal. Cek lagi, ya.",
+    );
+  }
+  return company.id;
+}
+
+async function passwordMatches(password: string, hash: string) {
+  if (await verifyPassword(password, hash)) return true;
+  const clean = tidy(password);
+  return clean !== password && (await verifyPassword(clean, hash));
+}
+
 // Dipakai saat akun tidak ada, supaya lama jawabannya sama.
 let dummyHash: Promise<string> | undefined;
 
@@ -38,6 +68,7 @@ export async function login(
   { forAdmin = false } = {},
 ): Promise<string> {
   const now = new Date();
+  const companyId = await findCompany(companyCode);
   const [user] = await query<{
     id: number;
     role: Role;
@@ -46,10 +77,9 @@ export async function login(
   }>(
     `SELECT u.id, u.role, u.password_hash, u.locked_until
      FROM users u
-     JOIN companies c ON c.id = u.company_id AND c.is_active
      JOIN employees e ON e.id = u.employee_id AND e.is_active
-     WHERE c.code = ? AND u.login_name = ? AND u.is_active`,
-    [companyCode, name],
+     WHERE u.company_id = ? AND u.login_name = ? AND u.is_active`,
+    [companyId, tidy(name)],
   );
   if (user?.locked_until && user.locked_until > now) {
     throw new ApiError(
@@ -59,13 +89,13 @@ export async function login(
     );
   }
   dummyHash ??= hashPassword(randomBytes(16).toString("hex"));
-  const matches = await verifyPassword(
+  const matches = await passwordMatches(
     password,
     user?.password_hash ?? (await dummyHash),
   );
   if (!user || !matches) {
     if (user) await recordFailure(user.id, now);
-    throw new ApiError(401, "wrong_login", "Data login tidak cocok");
+    throw new ApiError(401, "wrong_login", "Nama atau password tidak cocok");
   }
   if (forAdmin && user.role === "employee") {
     throw new ApiError(

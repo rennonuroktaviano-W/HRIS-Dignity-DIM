@@ -39,7 +39,7 @@ class DemoBackend implements HrisBackend {
   }) async {
     if (password == wrongPassword) {
       throw const ApiException(
-        'Data login tidak cocok',
+        'Nama atau password tidak cocok',
         statusCode: 401,
         code: 'wrong_login',
       );

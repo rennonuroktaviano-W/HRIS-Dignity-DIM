@@ -97,6 +97,10 @@ const parseIds = (people) => (value) => {
   return new Set(ids);
 };
 
+/** Tanpa tanda kutip kalau tidak perlu, supaya isinya mudah disalin. */
+const csvCell = (value) =>
+  /[";\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+
 async function main() {
   const { values: options, positionals } = parseArgs({
     allowPositionals: true,
@@ -204,7 +208,7 @@ async function main() {
     await writeFile(
       accountFile,
       `\uFEFF${[["Kode perusahaan", "Nama", "Password"], ...accounts]
-        .map((cells) => cells.map((cell) => `"${cell}"`).join(";"))
+        .map((cells) => cells.map(csvCell).join(";"))
         .join("\r\n")}\r\n`,
     );
     await db.commit();
