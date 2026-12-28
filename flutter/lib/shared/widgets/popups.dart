@@ -60,6 +60,22 @@ Future<DateTime?> pickDate(
   );
 }
 
+/// Jam untuk memilih satu waktu.
+Future<TimeOfDay?> pickTime(BuildContext context, TimeOfDay initialTime) {
+  final origin = _alignment(context);
+  return showTimePicker(
+    context: context,
+    initialTime: initialTime,
+    builder: (_, child) => _PopIn(
+      alignment: origin,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    ),
+  );
+}
+
 /// Lembar pilihan yang naik dari bawah layar.
 Future<T?> showChoices<T>(BuildContext context, WidgetBuilder builder) =>
     showModalBottomSheet<T>(

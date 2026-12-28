@@ -12,6 +12,7 @@ import '../features/attendance/domain/attendance_proof.dart';
 import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/resign/domain/resign_request.dart';
+import '../shared/models/attachment.dart';
 import '../shared/models/avatars.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
@@ -39,6 +40,7 @@ class DemoBackend implements HrisBackend {
   OfficeLocation? _office;
   AttendanceRecord? _today;
   List<LeaveRequest> _requests = [];
+  List<TeamLeave> _team = [];
   List<ResignRequest> _resigns = [];
   List<Announcement> _announcements = sampleAnnouncements;
   Map<int, List<AnnouncementComment>> _comments = {};
@@ -68,6 +70,23 @@ class DemoBackend implements HrisBackend {
     _name = name;
     _picture = null;
     _resigns = [];
+    _team = [
+      TeamLeave(
+        id: 1,
+        name: 'Rina Marlina',
+        position: 'Staf klaim',
+        request: LeaveRequest(
+          type: LeaveType.annual,
+          start: DateTime(2027, 1, 4),
+          end: DateTime(2027, 1, 5),
+          days: 2,
+          reason: 'Acara keluarga di Bandung',
+          submittedAt: DateTime(2026, 12, 27, 9, 30),
+          status: LeaveStatus.pending,
+          sendTo: LeaveApprover.head,
+        ),
+      ),
+    ];
     services = DemoServices(_clock);
     _announcements = sampleAnnouncements;
     _comments = {
@@ -109,10 +128,47 @@ class DemoBackend implements HrisBackend {
   @override
   Future<List<Regulation>> regulations() async => [
     Regulation(
-      title: 'Peraturan jam kerja',
+      title: 'Peraturan perusahaan',
+      number: '01/HR/2026',
+      effectiveOn: DateTime(2026),
+      chapters: const [
+        RegulationChapter(
+          title: 'Ketentuan umum',
+          articles: [
+            RegulationArticle(
+              number: 1,
+              title: 'Ruang lingkup',
+              body:
+                  '(1) Peraturan ini berlaku untuk semua karyawan.\n'
+                  '(2) Karyawan wajib membaca dan mematuhinya.',
+            ),
+          ],
+        ),
+        RegulationChapter(
+          title: 'Waktu kerja',
+          articles: [
+            RegulationArticle(
+              number: 2,
+              title: 'Hari dan jam kerja',
+              body:
+                  '(1) Hari kerja adalah Senin sampai Jumat.\n'
+                  '(2) Jam kerja mulai pukul 08.00 sampai 17.00.',
+            ),
+            RegulationArticle(
+              number: 3,
+              title: 'Absensi',
+              body: 'Karyawan wajib absen masuk dan pulang lewat aplikasi.',
+            ),
+          ],
+        ),
+      ],
       size: 420000,
-      addedAt: DateTime(2026, 11, 2),
-      file: Uri.parse('https://contoh.test/jam-kerja.pdf'),
+      file: Uri.parse('https://contoh.test/peraturan.pdf'),
+    ),
+    Regulation(
+      title: 'Kode etik',
+      size: 180000,
+      file: Uri.parse('https://contoh.test/kode-etik.pdf'),
     ),
   ];
 
@@ -214,7 +270,46 @@ class DemoBackend implements HrisBackend {
     return LeaveOverview(
       balances: {year: _balance(year, 4), year + 1: _balance(year + 1, 0)},
       requests: List.of(_requests),
+      head: _leadsDivision
+          ? null
+          : (name: 'Sari Wulandari', position: 'Head operasional'),
+      team: _leadsDivision ? (division: 'Operasional', requests: _team) : null,
     );
+  }
+
+  /// Kode perusahaan "head" membuka layar persetujuan head divisi.
+  bool get _leadsDivision => _companyCode == 'HEAD';
+
+  @override
+  Future<LeaveOverview> reviewLeave(
+    int id, {
+    required bool isApproved,
+    required String note,
+  }) {
+    _team = [
+      for (final item in _team)
+        item.id == id
+            ? TeamLeave(
+                id: id,
+                name: item.name,
+                position: item.position,
+                request: LeaveRequest(
+                  type: item.request.type,
+                  start: item.request.start,
+                  end: item.request.end,
+                  days: item.request.days,
+                  reason: item.request.reason,
+                  submittedAt: item.request.submittedAt,
+                  status: isApproved
+                      ? LeaveStatus.approved
+                      : LeaveStatus.rejected,
+                  sendTo: LeaveApprover.head,
+                  reviewNote: note.isEmpty ? null : note,
+                ),
+              )
+            : item,
+    ];
+    return leave();
   }
 
   LeaveBalance _balance(int year, int used) => LeaveBalance(
@@ -242,6 +337,7 @@ class DemoBackend implements HrisBackend {
         reason: draft.reason,
         submittedAt: _clock(),
         status: LeaveStatus.pending,
+        sendTo: draft.sendTo,
       ),
     );
     return leave();
@@ -254,12 +350,14 @@ class DemoBackend implements HrisBackend {
   Future<List<ResignRequest>> submitResign({
     required DateTime lastDay,
     required String reason,
+    List<NewFile> files = const [],
   }) async => _resigns = [
     ResignRequest(
       lastDay: lastDay,
       reason: reason,
       submittedAt: _clock(),
       status: LeaveStatus.pending,
+      files: demoAttachments(files),
     ),
     ..._resigns,
   ];
@@ -273,6 +371,7 @@ class DemoBackend implements HrisBackend {
               reason: item.reason,
               submittedAt: item.submittedAt,
               status: LeaveStatus.cancelled,
+              files: item.files,
             )
           : item,
   ];

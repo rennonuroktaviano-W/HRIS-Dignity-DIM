@@ -1,12 +1,27 @@
+import 'package:flutter/widgets.dart';
+
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/document/domain/employee_document.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
 import '../features/performance/domain/performance.dart';
+import '../features/plan/domain/plan.dart';
 import '../features/ticket/domain/ticket.dart';
-import '../features/visit/domain/visit.dart';
+import '../shared/models/attachment.dart';
 import 'employee_services.dart';
+
+/// Lampiran yang seolah sudah tersimpan di server.
+List<Attachment> demoAttachments(List<NewFile> files) => [
+  for (final (index, file) in files.indexed)
+    Attachment(
+      id: DateTime.now().microsecondsSinceEpoch + index,
+      name: file.isPdf ? file.name : null,
+      size: file.bytes.length,
+      file: Uri.parse('https://contoh.test/lampiran'),
+      photo: file.isPdf ? null : MemoryImage(file.bytes),
+    ),
+];
 
 /// Layanan contoh di memori. Isinya kembali semula setelah login lagi.
 class DemoServices implements EmployeeServices {
@@ -64,14 +79,43 @@ class DemoServices implements EmployeeServices {
     ),
   ];
 
-  late List<Visit> _visits = [
-    Visit(
+  late List<Plan> _plans = [
+    Plan(
       id: 1,
       date: DateTime(2026, 12, 28),
-      client: 'PT Contoh Makmur',
-      address: 'Jalan Contoh 8, Jakarta',
-      purpose: 'Menjelaskan produk asuransi kesehatan',
-      status: VisitStatus.planned,
+      time: '08:30',
+      category: PlanCategory.meeting,
+      title: 'Rapat pagi tim agen',
+      place: 'Ruang rapat lantai 2',
+      isDone: true,
+      result: 'Target minggu ini 5 polis.',
+    ),
+    Plan(
+      id: 2,
+      date: DateTime(2026, 12, 28),
+      time: '10:00',
+      category: PlanCategory.visit,
+      title: 'Ketemu PT Contoh Makmur',
+      place: 'Jalan Contoh 8, Jakarta',
+      note: 'Jelaskan produk asuransi kesehatan.',
+    ),
+    Plan(
+      id: 3,
+      date: DateTime(2026, 12, 28),
+      category: PlanCategory.task,
+      title: 'Rapikan berkas klaim',
+    ),
+  ];
+
+  late List<PerformanceReport> _reports = [
+    PerformanceReport(
+      id: 1,
+      title: 'Polis baru',
+      note: 'Tiga polis kesehatan dari Bogor.',
+      status: LeaveStatus.approved,
+      submittedAt: DateTime(2026, 12, 18, 16, 20),
+      unit: 'polis',
+      amount: 3,
     ),
   ];
 
@@ -87,6 +131,7 @@ class DemoServices implements EmployeeServices {
     required TicketCategory category,
     required String subject,
     required String body,
+    List<NewFile> files = const [],
   }) async {
     final ticket = Ticket(
       id: ++_lastId,
@@ -94,14 +139,18 @@ class DemoServices implements EmployeeServices {
       subject: subject,
       status: TicketStatus.open,
       updatedAt: _clock(),
-      messages: [_message(body)],
+      messages: [_message(body, files)],
     );
     _tickets = [ticket, ..._tickets];
     return ticket;
   }
 
   @override
-  Future<Ticket> replyTicket(int id, String body) async {
+  Future<Ticket> replyTicket(
+    int id,
+    String body, {
+    List<NewFile> files = const [],
+  }) async {
     final old = await ticket(id);
     final updated = Ticket(
       id: id,
@@ -109,7 +158,7 @@ class DemoServices implements EmployeeServices {
       subject: old.subject,
       status: TicketStatus.open,
       updatedAt: _clock(),
-      messages: [...old.messages, _message(body)],
+      messages: [...old.messages, _message(body, files)],
     );
     _tickets = [
       updated,
@@ -119,13 +168,15 @@ class DemoServices implements EmployeeServices {
     return updated;
   }
 
-  AnnouncementComment _message(String body) => AnnouncementComment(
-    id: ++_lastId,
-    name: 'Kamu',
-    body: body,
-    sentAt: _clock(),
-    isMine: true,
-  );
+  AnnouncementComment _message(String body, List<NewFile> files) =>
+      AnnouncementComment(
+        id: ++_lastId,
+        name: 'Kamu',
+        body: body,
+        sentAt: _clock(),
+        isMine: true,
+        files: demoAttachments(files),
+      );
 
   @override
   Future<List<MedicalClaim>> claims() async => _claims;
@@ -196,48 +247,109 @@ class DemoServices implements EmployeeServices {
   ];
 
   @override
-  Future<List<Visit>> visits() async => _visits;
+  Future<List<Plan>> plans() async => _plans;
 
   @override
-  Future<List<Visit>> planVisit(VisitDraft draft) async => _visits = [
-    Visit(
-      id: ++_lastId,
-      date: draft.date,
-      client: draft.client,
-      address: draft.address,
-      purpose: draft.purpose,
-      status: VisitStatus.planned,
-    ),
-    ..._visits,
-  ];
+  Future<List<Plan>> savePlan(PlanDraft draft, {int? id}) async {
+    final old = _plans.where((plan) => plan.id == id).firstOrNull;
+    return _putPlan(
+      Plan(
+        id: id ?? ++_lastId,
+        date: draft.date,
+        time: draft.time,
+        category: draft.category,
+        title: draft.title,
+        place: draft.place,
+        note: draft.note,
+        isDone: old?.isDone ?? false,
+        result: old?.result,
+        files: [...draft.kept, ...demoAttachments(draft.files)],
+      ),
+    );
+  }
 
   @override
-  Future<List<Visit>> reportVisit(
+  Future<List<Plan>> setPlanDone(
     int id, {
     required bool isDone,
-    required String result,
-  }) async => _visits = [
-    for (final visit in _visits)
-      visit.id == id
-          ? Visit(
-              id: id,
-              date: visit.date,
-              client: visit.client,
-              address: visit.address,
-              purpose: visit.purpose,
-              status: isDone ? VisitStatus.done : VisitStatus.cancelled,
-              result: result,
-            )
-          : visit,
+    String? result,
+  }) async {
+    final old = _plans.firstWhere((plan) => plan.id == id);
+    return _putPlan(
+      Plan(
+        id: id,
+        date: old.date,
+        time: old.time,
+        category: old.category,
+        title: old.title,
+        place: old.place,
+        note: old.note,
+        isDone: isDone,
+        result: result,
+        files: old.files,
+      ),
+    );
+  }
+
+  List<Plan> _putPlan(Plan plan) => _plans = [
+    for (final item in _plans)
+      if (item.id != plan.id) item,
+    plan,
+  ]..sort(_byTime);
+
+  /// Plan tanpa jam ada di belakang.
+  static int _byTime(Plan a, Plan b) => switch (a.date.compareTo(b.date)) {
+    0 => switch ((a.time ?? '~').compareTo(b.time ?? '~')) {
+      0 => a.id.compareTo(b.id),
+      final order => order,
+    },
+    final order => order,
+  };
+
+  @override
+  Future<List<Plan>> deletePlan(int id) async => _plans = [
+    for (final plan in _plans)
+      if (plan.id != id) plan,
   ];
 
   @override
-  Future<List<PerformanceMonth>> performance() async => [
+  Future<PerformanceOverview> sendReport(PerformanceReportDraft draft) {
+    _reports = [
+      PerformanceReport(
+        id: ++_lastId,
+        title: draft.target?.name ?? draft.title!,
+        note: draft.note,
+        status: LeaveStatus.pending,
+        submittedAt: _clock(),
+        unit: draft.target?.unit,
+        amount: draft.amount,
+        files: demoAttachments(draft.files),
+      ),
+      ..._reports,
+    ];
+    return performance();
+  }
+
+  @override
+  Future<PerformanceOverview> withdrawReport(int id) {
+    _reports = [
+      for (final report in _reports)
+        if (report.id != id) report,
+    ];
+    return performance();
+  }
+
+  @override
+  Future<PerformanceOverview> performance() async =>
+      PerformanceOverview(months: _months, reports: _reports);
+
+  static final _months = [
     PerformanceMonth(
       period: DateTime(2027),
       score: 0,
       targets: const [
         PerformanceTarget(
+          id: 1,
           name: 'Polis baru',
           unit: 'polis',
           target: 25,
@@ -250,12 +362,14 @@ class DemoServices implements EmployeeServices {
       score: 72,
       targets: const [
         PerformanceTarget(
+          id: 2,
           name: 'Polis baru',
           unit: 'polis',
           target: 20,
           actual: 13,
         ),
         PerformanceTarget(
+          id: 3,
           name: 'Premi terkumpul',
           unit: 'rupiah',
           target: 50000000,
@@ -268,6 +382,7 @@ class DemoServices implements EmployeeServices {
       score: 90,
       targets: const [
         PerformanceTarget(
+          id: 4,
           name: 'Polis baru',
           unit: 'polis',
           target: 20,

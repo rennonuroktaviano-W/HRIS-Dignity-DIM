@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../services/api_client.dart';
+import '../../../shared/models/attachment.dart';
 import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/attachments_field.dart';
 import '../../../shared/widgets/loaded_page.dart';
 import '../../../shared/widgets/message.dart';
 import '../../announcement/presentation/widgets/comment_bubble.dart';
@@ -56,6 +58,7 @@ class _Composer extends StatefulWidget {
 
 class _ComposerState extends State<_Composer> {
   final _input = TextEditingController();
+  List<NewFile> _files = const [];
   bool _isSending = false;
 
   @override
@@ -66,14 +69,15 @@ class _ComposerState extends State<_Composer> {
 
   Future<void> _send() async {
     final body = _input.text.trim();
-    if (body.isEmpty || _isSending) return;
+    if ((body.isEmpty && _files.isEmpty) || _isSending) return;
     final state = AppStateScope.read(context);
     setState(() => _isSending = true);
     try {
       final ticket = await state.ask(
-        (services) => services.replyTicket(widget.id, body),
+        (services) => services.replyTicket(widget.id, body, files: _files),
       );
       _input.clear();
+      if (mounted) setState(() => _files = const []);
       widget.onSent(ticket);
     } on ApiException catch (error) {
       if (mounted) showApiError(context, error);
@@ -87,10 +91,14 @@ class _ComposerState extends State<_Composer> {
       borderRadius: BorderRadius.circular(26),
       borderSide: BorderSide(color: color, width: 2),
     );
-    return Row(
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: 10,
+      spacing: 8,
       children: [
+        AttachButton(
+          files: _files,
+          onChanged: (files) => setState(() => _files = files),
+        ),
         Expanded(
           child: TextField(
             controller: _input,
@@ -124,6 +132,20 @@ class _ComposerState extends State<_Composer> {
           ),
           icon: const Icon(Icons.send_rounded),
         ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_files.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: PickedFiles(
+              files: _files,
+              onChanged: (files) => setState(() => _files = files),
+            ),
+          ),
+        row,
       ],
     );
   }

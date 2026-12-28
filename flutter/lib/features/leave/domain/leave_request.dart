@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
+
 import '../../../core/utils/formatters.dart';
 
 enum LeaveType {
@@ -23,6 +25,16 @@ enum LeaveStatus {
   final String label;
 }
 
+/// Yang memutuskan pengajuan cuti.
+enum LeaveApprover {
+  hr('HR'),
+  head('Head divisi');
+
+  const LeaveApprover(this.label);
+
+  final String label;
+}
+
 class LeaveRequest {
   const LeaveRequest({
     required this.type,
@@ -32,6 +44,8 @@ class LeaveRequest {
     required this.reason,
     required this.submittedAt,
     required this.status,
+    this.sendTo = LeaveApprover.hr,
+    this.reviewer,
     this.reviewNote,
   });
 
@@ -43,8 +57,32 @@ class LeaveRequest {
   final DateTime submittedAt;
   final LeaveStatus status;
 
-  /// Catatan HR saat memeriksa pengajuan.
+  final LeaveApprover sendTo;
+
+  /// Nama yang memutuskan pengajuan.
+  final String? reviewer;
   final String? reviewNote;
+}
+
+/// Pengajuan dari anggota divisi, untuk diputuskan head-nya.
+class TeamLeave {
+  const TeamLeave({
+    required this.id,
+    required this.name,
+    required this.position,
+    required this.request,
+    this.picture,
+    this.photo,
+  });
+
+  final int id;
+  final String name;
+  final String position;
+  final ImageProvider? picture;
+  final LeaveRequest request;
+
+  /// Foto lampiran.
+  final ImageProvider? photo;
 }
 
 /// Jenis file dilihat dari isinya: JPG, PNG, atau WebP.
@@ -64,6 +102,7 @@ class LeaveDraft {
     required this.start,
     required this.end,
     required this.reason,
+    this.sendTo = LeaveApprover.hr,
     this.photo,
   });
 
@@ -71,6 +110,7 @@ class LeaveDraft {
   final DateTime start;
   final DateTime end;
   final String reason;
+  final LeaveApprover sendTo;
   final Uint8List? photo;
 }
 
@@ -94,6 +134,8 @@ class LeaveOverview {
     this.balances = const {},
     this.holidays = const {},
     this.requests = const [],
+    this.head,
+    this.team,
   });
 
   /// Jatah cuti per tahun.
@@ -102,6 +144,12 @@ class LeaveOverview {
 
   /// Dari yang terbaru.
   final List<LeaveRequest> requests;
+
+  /// Kosong kalau divisinya belum punya head, atau ia sendiri head-nya.
+  final ({String name, String position})? head;
+
+  /// Kosong kalau ia bukan head divisi.
+  final ({String division, List<TeamLeave> requests})? team;
 
   int workdays(DateTime start, DateTime end) =>
       countWorkdays(start, end, holidays: holidays);

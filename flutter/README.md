@@ -44,6 +44,8 @@ Kode perusahaan khusus untuk mencoba absen luar kantor:
 | `LUAR` | Di luar area, diizinkan HR |
 | `TOLAK` | Di luar area, belum diizinkan HR |
 
+Kode `HEAD` membuka layar persetujuan cuti untuk head divisi.
+
 ## Mode server
 
 Kalau `API_BASE_URL` diisi, semua data berasal dari API. Token login disimpan di penyimpanan aman perangkat, jadi karyawan tidak perlu login setiap membuka aplikasi. Data dimuat ulang saat pindah tab, saat aplikasi dibuka lagi, dan saat halaman ditarik ke bawah.
@@ -69,7 +71,7 @@ Versi web hanya bisa memakai kamera dan lokasi di alamat HTTPS atau `localhost`.
 | --- | --- |
 | `app` | Aplikasi utama, state, dan perpindahan halaman |
 | `core` | Konfigurasi, tema, dan format tanggal |
-| `features` | Login, beranda, absen, pengumuman, cuti, dan profil |
+| `features` | Login, beranda, absen, pengumuman, cuti, profil, dan semua layanan karyawan |
 | `shared` | Model dan widget bersama, termasuk kartu karyawan dan animasi |
 | `services` | API, data contoh, token, lokasi, dan kamera |
 

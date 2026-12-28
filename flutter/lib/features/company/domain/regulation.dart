@@ -1,18 +1,45 @@
-/// Dokumen peraturan perusahaan dalam bentuk PDF.
+/// Peraturan perusahaan yang ditulis per bab, diunggah sebagai PDF, atau
+/// keduanya.
 class Regulation {
   const Regulation({
     required this.title,
-    required this.size,
-    required this.addedAt,
-    required this.file,
+    this.number,
+    this.effectiveOn,
+    this.chapters = const [],
+    this.size,
+    this.file,
   });
 
   final String title;
 
-  /// Ukuran file dalam byte.
-  final int size;
-  final DateTime addedAt;
+  /// Nomor dokumen dari HR.
+  final String? number;
+  final DateTime? effectiveOn;
+  final List<RegulationChapter> chapters;
 
-  /// Tautan sementara untuk membuka filenya.
-  final Uri file;
+  /// Ukuran PDF dalam byte.
+  final int? size;
+
+  /// Tautan sementara untuk membuka PDF.
+  final Uri? file;
+}
+
+class RegulationChapter {
+  const RegulationChapter({required this.title, required this.articles});
+
+  final String title;
+  final List<RegulationArticle> articles;
+}
+
+class RegulationArticle {
+  const RegulationArticle({
+    required this.number,
+    required this.title,
+    required this.body,
+  });
+
+  /// Nomor pasal, berlanjut dari bab sebelumnya.
+  final int number;
+  final String title;
+  final String body;
 }

@@ -2,8 +2,9 @@ import '../features/document/domain/employee_document.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
 import '../features/performance/domain/performance.dart';
+import '../features/plan/domain/plan.dart';
 import '../features/ticket/domain/ticket.dart';
-import '../features/visit/domain/visit.dart';
+import '../shared/models/attachment.dart';
 
 /// Layanan HR di menu lainnya. Datanya diambil saat halamannya dibuka.
 ///
@@ -19,9 +20,14 @@ abstract interface class EmployeeServices {
     required TicketCategory category,
     required String subject,
     required String body,
+    List<NewFile> files = const [],
   });
 
-  Future<Ticket> replyTicket(int id, String body);
+  Future<Ticket> replyTicket(
+    int id,
+    String body, {
+    List<NewFile> files = const [],
+  });
 
   /// Dari yang terbaru.
   Future<List<MedicalClaim>> claims();
@@ -42,17 +48,25 @@ abstract interface class EmployeeServices {
 
   Future<List<EmployeeDocument>> deleteDocument(int id);
 
-  /// Rencana yang belum dilaporkan ada di depan.
-  Future<List<Visit>> visits();
+  /// Plan sendiri, urut dari hari yang paling awal.
+  Future<List<Plan>> plans();
 
-  Future<List<Visit>> planVisit(VisitDraft draft);
+  /// Membuat plan baru, atau mengubah plan [id].
+  Future<List<Plan>> savePlan(PlanDraft draft, {int? id});
 
-  Future<List<Visit>> reportVisit(
+  /// Menandai selesai, atau membukanya lagi.
+  Future<List<Plan>> setPlanDone(
     int id, {
     required bool isDone,
-    required String result,
+    String? result,
   });
 
-  /// Dari bulan terbaru.
-  Future<List<PerformanceMonth>> performance();
+  Future<List<Plan>> deletePlan(int id);
+
+  Future<PerformanceOverview> performance();
+
+  Future<PerformanceOverview> sendReport(PerformanceReportDraft draft);
+
+  /// Menarik hasil kerja yang belum diperiksa HR.
+  Future<PerformanceOverview> withdrawReport(int id);
 }

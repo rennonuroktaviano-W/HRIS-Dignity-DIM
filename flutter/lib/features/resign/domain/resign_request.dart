@@ -1,3 +1,4 @@
+import '../../../shared/models/attachment.dart';
 import '../../leave/domain/leave_request.dart';
 
 class ResignRequest {
@@ -7,6 +8,7 @@ class ResignRequest {
     required this.submittedAt,
     required this.status,
     this.reviewNote,
+    this.files = const [],
   });
 
   /// Hari kerja terakhir.
@@ -17,6 +19,7 @@ class ResignRequest {
 
   /// Catatan HR saat memeriksa pengajuan.
   final String? reviewNote;
+  final List<Attachment> files;
 
   /// Selama ini masih berjalan, pengajuan baru belum bisa dikirim.
   bool isActiveOn(DateTime today) => switch (status) {

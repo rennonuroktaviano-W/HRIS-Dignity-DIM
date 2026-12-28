@@ -4,9 +4,11 @@ import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
+import '../../../shared/models/attachment.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/attachments_field.dart';
 import '../../../shared/widgets/date_field.dart';
 import '../../../shared/widgets/message.dart';
 import '../../../shared/widgets/popups.dart';
@@ -25,6 +27,7 @@ class _ResignFormPageState extends State<ResignFormPage> {
   final _reason = TextEditingController();
 
   DateTime? _lastDay;
+  List<NewFile> _files = const [];
   String? _dateError;
   bool _sending = false;
 
@@ -72,7 +75,11 @@ class _ResignFormPageState extends State<ResignFormPage> {
     final state = AppStateScope.read(context);
     setState(() => _sending = true);
     try {
-      await state.submitResign(lastDay: lastDay, reason: _reason.text.trim());
+      await state.submitResign(
+        lastDay: lastDay,
+        reason: _reason.text.trim(),
+        files: _files,
+      );
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() => _sending = false);
@@ -141,6 +148,10 @@ class _ResignFormPageState extends State<ResignFormPage> {
               'Alasan paling panjang 500 huruf',
             _ => null,
           },
+        ),
+        AttachmentsField(
+          files: _files,
+          onChanged: (files) => setState(() => _files = files),
         ),
       ],
     ),

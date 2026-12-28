@@ -21,6 +21,35 @@ class DateField extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  Widget build(BuildContext context) => PickerField(
+    label: label,
+    icon: Icons.calendar_today_rounded,
+    value: value == null ? null : formatShortDate(value!),
+    hasError: hasError,
+    onTap: onTap,
+  );
+}
+
+/// Kotak yang isinya dipilih, bukan diketik.
+class PickerField extends StatelessWidget {
+  const PickerField({
+    required this.label,
+    required this.icon,
+    required this.value,
+    required this.onTap,
+    this.hasError = false,
+    super.key,
+  });
+
+  final String label;
+  final IconData icon;
+
+  /// Kosong kalau belum dipilih.
+  final String? value;
+  final bool hasError;
+  final VoidCallback onTap;
+
+  @override
   Widget build(BuildContext context) => PressScale(
     radius: 20,
     child: Material(
@@ -43,16 +72,12 @@ class DateField extends StatelessWidget {
               Row(
                 spacing: 6,
                 children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    size: 14,
-                    color: AppColors.primary,
-                  ),
+                  Icon(icon, size: 14, color: AppColors.primary),
                   Expanded(child: Text(label, style: AppText.caption)),
                 ],
               ),
               Text(
-                value == null ? 'Pilih' : formatShortDate(value!),
+                value ?? 'Pilih',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

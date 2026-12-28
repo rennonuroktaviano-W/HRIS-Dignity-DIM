@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/app_tile.dart';
 import '../../../shared/widgets/date_field.dart';
 import '../../../shared/widgets/message.dart';
 import '../../../shared/widgets/option_chips.dart';
@@ -31,6 +33,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
   final _reason = TextEditingController();
 
   LeaveType _type = LeaveType.annual;
+  LeaveApprover _sendTo = LeaveApprover.hr;
   DateTime? _start;
   DateTime? _end;
   String? _dateError;
@@ -119,6 +122,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
           start: _start!,
           end: _end!,
           reason: _reason.text.trim(),
+          sendTo: _sendTo,
           photo: _photo,
         ),
       );
@@ -132,8 +136,47 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
     await Navigator.of(context).pushReplacement(
       AppRoutes.reveal<void>(
         _buttonKey.currentContext!,
-        LeaveSentPage(request: state.leave.requests.first),
+        LeaveSentPage(
+          request: state.leave.requests.first,
+          head: state.leave.head?.name,
+        ),
       ),
+    );
+  }
+
+  /// HR atau head divisinya sendiri.
+  Widget _approver(LeaveOverview leave) {
+    final head = leave.head;
+    if (head == null) {
+      return AppTile(
+        icon: Icons.support_agent_rounded,
+        title: 'Dikirim ke HR',
+        subtitle: leave.team == null
+            ? 'Divisimu belum punya head.'
+            : 'Kamu head divisi, jadi HR yang memutuskan.',
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        const Text('Kirim ke siapa?', style: AppText.item),
+        OptionTiles(
+          options: LeaveApprover.values,
+          columns: 2,
+          labelOf: (approver) => approver.label,
+          iconOf: (approver) => switch (approver) {
+            LeaveApprover.hr => Icons.support_agent_rounded,
+            LeaveApprover.head => Icons.supervisor_account_outlined,
+          },
+          descriptionOf: (approver) => switch (approver) {
+            LeaveApprover.hr => 'Tim HR kantor',
+            LeaveApprover.head => head.name,
+          },
+          selected: _sendTo,
+          onChanged: (approver) => setState(() => _sendTo = approver),
+        ),
+      ],
     );
   }
 
@@ -192,6 +235,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
               FieldError(_dateError),
             ],
           ),
+          _approver(state.leave),
           AppField(
             label: 'Alasan',
             hint: 'Contoh: acara keluarga',

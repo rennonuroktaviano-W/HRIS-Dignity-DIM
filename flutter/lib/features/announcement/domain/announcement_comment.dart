@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../shared/models/attachment.dart';
+
 class AnnouncementComment {
   const AnnouncementComment({
     required this.id,
@@ -10,6 +12,7 @@ class AnnouncementComment {
     this.picture,
     this.isHr = false,
     this.isMine = false,
+    this.files = const [],
   });
 
   final int id;
@@ -22,6 +25,9 @@ class AnnouncementComment {
   final bool isMine;
   final String body;
   final DateTime sentAt;
+
+  /// Lampiran, khusus percakapan tiket.
+  final List<Attachment> files;
 }
 
 /// Sebagian komentar, dari yang terbaru.

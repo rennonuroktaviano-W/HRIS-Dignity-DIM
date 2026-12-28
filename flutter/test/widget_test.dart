@@ -435,34 +435,179 @@ void main() {
     await back(tester);
     await back(tester);
 
-    await tapText(tester, 'Kunjungan');
-    await tapText(tester, 'Tambah kunjungan');
-    await tapText(tester, 'Tanggal kunjungan');
+    await tapText(tester, 'Slip gaji');
+    expect(find.text('November 2026'), findsOneWidget);
+  });
+
+  testWidgets('lampiran bisa ditambah dan dilepas di tiket', (tester) async {
+    final picker = FileSelectorPlatform.instance;
+    FileSelectorPlatform.instance = _FakePdfPicker();
+    addTearDown(() => FileSelectorPlatform.instance = picker);
+    Future<void> attach() async {
+      await tapText(tester, 'Pilih file PDF');
+      await tester.pumpAndSettle();
+    }
+
+    await open(tester);
+    await signIn(tester);
+    await openService(tester, 'Tiket HR');
+    await tapText(tester, 'Buat tiket');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Slip salah');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Ini buktinya');
+    for (var i = 0; i < 3; i++) {
+      await tapText(tester, 'Tambah lampiran');
+      await attach();
+    }
+    expect(find.text('Dokumen.pdf'), findsNWidgets(3));
+    // Paling banyak tiga file.
+    expect(find.text('Tambah lampiran'), findsNothing);
+    await tester.tap(find.byTooltip('Lepas lampiran').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Dokumen.pdf'), findsNWidgets(2));
+    await tapText(tester, 'Kirim ke HR');
+    expect(find.text('Dokumen.pdf'), findsNWidgets(2));
+
+    // Balasan boleh berisi lampiran saja.
+    await tester.tap(find.byTooltip('Tambah lampiran'));
+    await tester.pumpAndSettle();
+    await attach();
+    await tester.tap(find.byTooltip('Kirim balasan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dokumen.pdf'), findsNWidgets(3));
+    expect(find.byTooltip('Lepas lampiran'), findsNothing);
+  });
+
+  testWidgets('plan route ditambah, diselesaikan, diubah, lalu dihapus', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await openService(tester, 'Plan route');
+    expect(find.text('1 dari 3 selesai'), findsOneWidget);
+    expect(find.text('Berikutnya: Ketemu PT Contoh Makmur'), findsOneWidget);
+
+    // Bulatan di jalan langsung menandai selesai.
+    final node = find.bySemanticsLabel('Selesai: Rapikan berkas klaim');
+    await tester.ensureVisible(node);
+    await tester.pumpAndSettle();
+    await tester.tap(node);
+    await tester.pumpAndSettle();
+    expect(find.text('2 dari 3 selesai'), findsOneWidget);
+
+    await tapText(tester, 'Tambah plan');
+    await tapText(tester, 'Simpan plan');
+    expect(find.text('Isi nama plan'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Ketemu Bu Rina');
+    await tapText(tester, 'Tanggal');
     await tester.tap(find.text('30'));
     await tester.pumpAndSettle();
     await tapText(tester, 'OKE');
-    for (final (index, text) in ['Ibu Rina', 'Bogor', 'Survei'].indexed) {
-      await tester.enterText(find.byType(TextFormField).at(index), text);
-    }
-    await tapText(tester, 'Simpan rencana');
-    await tapText(tester, 'Ibu Rina');
-    // Kunjungan yang belum tiba tanggalnya hanya bisa dibatalkan.
-    expect(find.text('Kunjungan selesai'), findsNothing);
-    await back(tester);
-    await tapText(tester, 'PT Contoh Makmur');
-    await tester.enterText(find.byType(TextFormField), 'Setuju');
-    await tapText(tester, 'Kunjungan selesai');
-    expect(find.text('Riwayat kunjungan'), findsOneWidget);
-    await back(tester);
+    await tapText(tester, 'Jam (opsional)');
+    await tapText(tester, 'OKE');
+    expect(find.text('09.00'), findsOneWidget);
+    await tapText(tester, 'Simpan plan');
+    expect(find.text('Ketemu Bu Rina'), findsNothing);
 
-    await tapText(tester, 'Kinerja');
+    await tester.tap(find.bySemanticsLabel('Rabu, 30 Desember 2026, 1 plan'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Ketemu Bu Rina');
+    await tapText(tester, 'Ubah plan');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Bogor');
+    await tapText(tester, 'Simpan plan');
+    expect(find.text('Bogor'), findsOneWidget);
+    await tapText(tester, 'Ketemu Bu Rina');
+    await tester.enterText(find.byType(TextFormField), 'Setuju');
+    await tapText(tester, 'Tandai selesai');
+    expect(find.text('Setuju'), findsOneWidget);
+    expect(find.text('Semua plan selesai, mantap!'), findsOneWidget);
+    await tapText(tester, 'Ketemu Bu Rina');
+    await tapText(tester, 'Hapus plan');
+    await tapText(tester, 'Ya, hapus');
+    expect(find.text('Ketemu Bu Rina'), findsNothing);
+  });
+
+  testWidgets('hasil kerja dikirim lalu ditarik', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await openService(tester, 'Kinerja');
     expect(find.text('72%'), findsOneWidget);
+    await tapText(tester, 'Kirim hasil kerja');
+    await tapText(tester, 'Kirim ke HR');
+    expect(find.text('Isi jumlahnya'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), '2');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Dari Depok');
+    await tapText(tester, 'Kirim ke HR');
+    expect(find.text('+2 polis'), findsOneWidget);
+    expect(find.text('72%'), findsOneWidget);
+
+    await tapText(tester, 'Kirim hasil kerja');
+    await tapText(tester, 'Pekerjaan lain');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Latih agen');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Lima orang');
+    await tapText(tester, 'Kirim ke HR');
+    expect(find.text('Latih agen'), findsOneWidget);
+    await tester.ensureVisible(find.text('Tarik kembali').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tarik kembali').first);
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Ya, tarik');
+    expect(find.text('Latih agen'), findsNothing);
+
     await tapText(tester, 'November 2026');
     expect(find.text('18 polis dari 20 polis'), findsOneWidget);
-    await back(tester);
+  });
 
-    await tapText(tester, 'Slip gaji');
-    expect(find.text('November 2026'), findsOneWidget);
+  testWidgets('peraturan dibaca per bab dan pasal', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await openService(tester, 'Peraturan');
+    expect(find.text('Kode etik'), findsOneWidget);
+    await tapText(tester, 'Peraturan perusahaan');
+    expect(find.text('Nomor 01/HR/2026'), findsOneWidget);
+    expect(find.text('Pasal 2 sampai 3'), findsOneWidget);
+    await tapText(tester, 'Waktu kerja');
+    expect(
+      find.text('Karyawan wajib absen masuk dan pulang lewat aplikasi.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('cuti dikirim ke head divisi', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Cuti');
+    await tapText(tester, 'Ajukan cuti atau izin');
+    await tapText(tester, 'Head divisi');
+    await tapText(tester, 'Mulai');
+    await tester.tap(find.text('30'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'OKE');
+    await tester.enterText(find.byType(TextFormField), 'Acara keluarga');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(
+      find.text('Sari Wulandari akan memeriksa pengajuanmu'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Kembali ke halaman cuti');
+    expect(find.textContaining('Dikirim ke Head divisi'), findsOneWidget);
+  });
+
+  testWidgets('head divisi memutuskan cuti anggotanya', (tester) async {
+    await open(tester);
+    await signIn(tester, code: 'head');
+    await tapText(tester, 'Cuti');
+    expect(find.text('1 menunggu keputusanmu'), findsOneWidget);
+    await tapText(tester, 'Pengajuan divisi Operasional');
+    await tapText(tester, 'Rina Marlina');
+    await tapText(tester, 'Tolak');
+    expect(find.text('Tulis alasan penolakan'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'Lagi ramai');
+    await tapText(tester, 'Tolak');
+    expect(find.text('Ditolak'), findsOneWidget);
+    await back(tester);
+    expect(find.text('Tidak ada yang menunggu'), findsOneWidget);
+    await tapText(tester, 'Ajukan cuti atau izin');
+    expect(find.text('Dikirim ke HR'), findsOneWidget);
   });
 
   testWidgets('foto profil diganti dengan avatar lalu dihapus', (tester) async {
@@ -565,9 +710,10 @@ void main() {
       for (final (menu, form) in [
         ('Tiket HR', 'Buat tiket'),
         ('Tiket HR', 'Surat keterangan kerja'),
-        ('Kunjungan', 'Tambah kunjungan'),
-        ('Kunjungan', 'PT Contoh Makmur'),
+        ('Plan route', 'Tambah plan'),
+        ('Plan route', 'Ketemu PT Contoh Makmur'),
         ('Medical', 'Ajukan klaim'),
+        ('Kinerja', 'Kirim hasil kerja'),
         ('Kinerja', 'November 2026'),
         ('Slip gaji', null),
         ('Dokumen', 'Tambah dokumen lain'),
@@ -575,7 +721,7 @@ void main() {
         await tapText(tester, 'Semua');
         await tapText(tester, menu);
         if (form != null) await tapText(tester, form);
-        if (form != null && menu != 'Kinerja') await back(tester);
+        if (form != null && form != 'November 2026') await back(tester);
         await closeService(tester);
       }
       await tapText(tester, 'Semua');
@@ -584,7 +730,8 @@ void main() {
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Peraturan');
-      expect(find.text('Peraturan jam kerja'), findsOneWidget);
+      await tapText(tester, 'Peraturan perusahaan');
+      await back(tester);
       await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
       await tapText(tester, 'Resign');

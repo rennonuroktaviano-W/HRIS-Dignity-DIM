@@ -14,14 +14,14 @@ import '../../document/presentation/document_page.dart';
 import '../../medical/presentation/medical_page.dart';
 import '../../payslip/presentation/payslip_page.dart';
 import '../../performance/presentation/performance_page.dart';
+import '../../plan/presentation/plan_page.dart';
 import '../../resign/presentation/resign_page.dart';
 import '../../ticket/presentation/ticket_page.dart';
-import '../../visit/presentation/visit_page.dart';
 
 /// Layanan untuk karyawan. Layanan baru cukup ditambah di sini.
 enum HomeService {
   ticket('Tiket HR', Icons.confirmation_number_outlined, TicketPage()),
-  visit('Kunjungan', Icons.route_rounded, VisitPage()),
+  plan('Plan route', Icons.route_rounded, PlanPage()),
   medical('Medical', Icons.medical_services_outlined, MedicalPage()),
   payslip('Slip gaji', Icons.receipt_long_outlined, PayslipPage()),
   document('Dokumen', Icons.folder_outlined, DocumentPage()),

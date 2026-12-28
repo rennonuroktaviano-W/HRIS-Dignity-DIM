@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -12,6 +13,7 @@ import '../../../shared/widgets/refresh.dart';
 import '../domain/leave_request.dart';
 import 'leave_form_page.dart';
 import 'leave_labels.dart';
+import 'team_leave_page.dart';
 import 'widgets/leave_balance_card.dart';
 
 class LeavePage extends StatelessWidget {
@@ -70,6 +72,8 @@ class LeavePage extends StatelessWidget {
               ),
           ],
         ),
+        if (state.leave.team case final team?)
+          _TeamCard(division: team.division, requests: team.requests),
         const Padding(
           padding: EdgeInsets.only(top: 6),
           child: Text('Pengajuan kamu', style: AppText.section),
@@ -88,14 +92,43 @@ class LeavePage extends StatelessWidget {
                   title: '${request.type.label}, ${request.days} hari',
                   subtitle: [
                     formatRange(request.start, request.end),
+                    if (request.status == LeaveStatus.pending)
+                      'Dikirim ke ${request.sendTo.label}',
                     if (request.reviewNote case final note?)
-                      'Catatan HR: $note',
+                      'Catatan ${request.reviewer ?? 'HR'}: $note',
                   ].join('\n'),
                   trailing: leaveStatusTag(request.status),
                 ),
             ],
           ),
       ],
+    );
+  }
+}
+
+/// Pintu ke pengajuan anggota, khusus head divisi.
+class _TeamCard extends StatelessWidget {
+  const _TeamCard({required this.division, required this.requests});
+
+  final String division;
+  final List<TeamLeave> requests;
+
+  @override
+  Widget build(BuildContext context) {
+    final waiting = requests
+        .where((item) => item.request.status == LeaveStatus.pending)
+        .length;
+    return AppTile(
+      icon: Icons.supervisor_account_outlined,
+      tone: waiting == 0 ? Tone.neutral : Tone.highlight,
+      title: 'Pengajuan divisi $division',
+      subtitle: waiting == 0
+          ? 'Tidak ada yang menunggu'
+          : '$waiting menunggu keputusanmu',
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () =>
+          Navigator.of(context)
+              .push(AppRoutes.open<void>(const TeamLeavePage())),
     );
   }
 }

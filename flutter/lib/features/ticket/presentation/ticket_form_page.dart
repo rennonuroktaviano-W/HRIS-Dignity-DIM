@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/validators.dart';
+import '../../../shared/models/attachment.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_field.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../../shared/widgets/attachments_field.dart';
 import '../../../shared/widgets/form_submit.dart';
 import '../../../shared/widgets/option_chips.dart';
 import '../domain/ticket.dart';
@@ -20,6 +22,7 @@ class _TicketFormPageState extends State<TicketFormPage> with FormSubmit {
   final _subject = TextEditingController();
   final _body = TextEditingController();
   TicketCategory _category = TicketCategory.payroll;
+  List<NewFile> _files = const [];
 
   @override
   void dispose() {
@@ -36,6 +39,7 @@ class _TicketFormPageState extends State<TicketFormPage> with FormSubmit {
           category: _category,
           subject: _subject.text.trim(),
           body: _body.text.trim(),
+          files: _files,
         ),
       ),
     );
@@ -77,6 +81,10 @@ class _TicketFormPageState extends State<TicketFormPage> with FormSubmit {
           autocorrect: true,
           capitalization: TextCapitalization.sentences,
           validator: requiredText('Tulis pertanyaan atau keluhanmu', 2000),
+        ),
+        AttachmentsField(
+          files: _files,
+          onChanged: (files) => setState(() => _files = files),
         ),
       ],
     ),

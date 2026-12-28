@@ -11,11 +11,13 @@ import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dar
 import 'package:hris_dignity_dim/features/document/domain/employee_document.dart';
 import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
 import 'package:hris_dignity_dim/features/medical/domain/medical_claim.dart';
+import 'package:hris_dignity_dim/features/performance/domain/performance.dart';
+import 'package:hris_dignity_dim/features/plan/domain/plan.dart';
 import 'package:hris_dignity_dim/features/ticket/domain/ticket.dart';
-import 'package:hris_dignity_dim/features/visit/domain/visit.dart';
 import 'package:hris_dignity_dim/services/api_backend.dart';
 import 'package:hris_dignity_dim/services/api_client.dart';
 import 'package:hris_dignity_dim/services/token_store.dart';
+import 'package:hris_dignity_dim/shared/models/attachment.dart';
 import 'package:hris_dignity_dim/shared/models/avatars.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -142,9 +144,7 @@ void main() {
             '/auth/login' => {'token': 'abc', ..._profile},
             '/me' => _profile,
             '/me/avatar' => {'picture': 'avatar/panda'},
-            '/me/photo' => {
-              'picture': isPost ? 'photo/5?v=1a2b3c4d' : null,
-            },
+            '/me/photo' => {'picture': isPost ? 'photo/5?v=1a2b3c4d' : null},
             '/attendance' => isPost ? _records : {'records': <Object>[]},
             '/leave' => {
               'balances': [
@@ -152,6 +152,34 @@ void main() {
               ],
               'holidays': ['2027-01-01'],
               'requests': <Object>[],
+              'head': {'name': 'Sari', 'position': 'Head'},
+              'team': null,
+            },
+            '/leave/team/3' => {
+              'balances': <Object>[],
+              'holidays': <Object>[],
+              'requests': <Object>[],
+              'head': null,
+              'team': {
+                'division': 'Operasional',
+                'requests': [
+                  {
+                    'id': 3,
+                    'name': 'Rina',
+                    'picture': null,
+                    'position': 'Staf',
+                    'type': 'annual',
+                    'start': '2027-01-04',
+                    'end': '2027-01-05',
+                    'days': 2,
+                    'reason': 'Acara',
+                    'status': 'approved',
+                    'reviewNote': null,
+                    'photo': 'leave/3/file?s=x',
+                    'submittedAt': '2026-12-28T07:52:00',
+                  },
+                ],
+              },
             },
             '/resign' => {
               'requests': [
@@ -163,6 +191,7 @@ void main() {
                     'status': isPost ? 'pending' : 'cancelled',
                     'reviewNote': null,
                     'submittedAt': '2026-12-28T07:52:00',
+                    'files': <Object>[],
                   },
               ],
             },
@@ -172,7 +201,20 @@ void main() {
               'subject': 'Slip gaji',
               'status': 'open',
               'updatedAt': '2026-12-28T07:52:00',
-              'messages': [_comment(9)],
+              'messages': [
+                {
+                  ..._comment(9),
+                  'files': [
+                    {
+                      'id': 5,
+                      'name': 'slip.pdf',
+                      'size': 2048,
+                      'isPdf': true,
+                      'file': 'attachments/5/file?s=x',
+                    },
+                  ],
+                },
+              ],
             },
             '/medical' || '/medical/6' => {
               'claims': [
@@ -210,26 +252,32 @@ void main() {
                 },
               ],
             },
-            '/visits' || '/visits/8' => {
-              'visits': [
+            '/plans' || '/plans/8' || '/plans/8/status' => {
+              'plans': [
                 {
                   'id': 8,
                   'date': '2026-12-28',
-                  'client': 'PT Uji',
-                  'address': 'Jalan Uji',
-                  'purpose': 'Polis',
+                  'time': '09:30',
+                  'category': 'visit',
+                  'title': 'Ketemu PT Uji',
+                  'place': 'Jalan Uji',
+                  'note': null,
                   'status': 'done',
                   'result': 'Setuju',
+                  'files': <Object>[],
                 },
               ],
             },
-            '/performance' => {
+            '/performance' ||
+            '/performance/reports' ||
+            '/performance/reports/2' => {
               'months': [
                 {
                   'period': '2026-12',
                   'score': 50,
                   'targets': [
                     {
+                      'id': 4,
                       'name': 'Premi',
                       'unit': 'rupiah',
                       'target': 2000000,
@@ -238,14 +286,36 @@ void main() {
                   ],
                 },
               ],
+              'reports': [
+                {
+                  'id': 2,
+                  'title': 'Premi',
+                  'unit': 'rupiah',
+                  'amount': 500000,
+                  'note': 'Dari Bogor',
+                  'status': 'pending',
+                  'reviewNote': null,
+                  'submittedAt': '2026-12-28T07:52:00',
+                  'files': <Object>[],
+                },
+              ],
             },
             '/regulations' => {
               'regulations': [
                 {
                   'title': 'Jam kerja',
+                  'number': null,
+                  'effectiveOn': '2026-01-01',
                   'size': 1572864,
-                  'addedAt': '2026-12-28T07:52:00',
                   'file': 'regulations/3/file?u=1&s=abc',
+                  'chapters': [
+                    {
+                      'title': 'Umum',
+                      'articles': [
+                        {'number': 1, 'title': 'Isi', 'body': '(1) Uji.'},
+                      ],
+                    },
+                  ],
                 },
               ],
             },
@@ -315,6 +385,8 @@ void main() {
       '${regulation.file}',
       'https://api.test/regulations/3/file?u=1&s=abc',
     );
+    expect(regulation.effectiveOn, DateTime(2026));
+    expect(regulation.chapters.single.articles.single.body, '(1) Uji.');
   });
 
   test('layanan HR mengirim dan membaca data server', () async {
@@ -325,14 +397,20 @@ void main() {
         category: TicketCategory.payroll,
         subject: 'Slip gaji',
         body: 'Belum muncul',
+        files: [
+          for (final name in ['satu.pdf', 'dua.pdf'])
+            NewFile(name: name, bytes: utf8.encode('%PDF-1.4'), isPdf: true),
+        ],
       ),
     );
-    expect(jsonDecode(requests.last.body), {
-      'category': 'payroll',
-      'subject': 'Slip gaji',
-      'body': 'Belum muncul',
-    });
-    expect(ticket.messages.single.isHr, isTrue);
+    final sent = latin1.decode(requests.last.bodyBytes);
+    expect(sent, contains('name="category"\r\n\r\npayroll'));
+    expect(sent, contains('name="files"; filename="satu.pdf"'));
+    expect(sent, contains('name="files"; filename="dua.pdf"'));
+    final message = ticket.messages.single;
+    expect(message.isHr, isTrue);
+    expect(message.files.single.name, 'slip.pdf');
+    expect(message.files.single.photo, isNull);
     await state.ask((services) => services.replyTicket(4, 'Halo'));
     expect(requests.last.url.path, '/tickets/4/messages');
 
@@ -376,19 +454,62 @@ void main() {
     await state.ask((services) => services.deleteDocument(9));
     expect(requests.last.method, 'DELETE');
 
-    final visits = await state.ask(
-      (services) => services.reportVisit(8, isDone: true, result: 'Setuju'),
+    final plans = await state.ask(
+      (services) => services.savePlan(
+        PlanDraft(
+          date: DateTime(2026, 12, 28),
+          time: '09:30',
+          category: PlanCategory.visit,
+          title: 'Ketemu PT Uji',
+          kept: [Attachment(id: 5, size: 1, file: Uri())],
+        ),
+        id: 8,
+      ),
     );
+    expect(requests.last.url.path, '/plans/8');
+    final plan = latin1.decode(requests.last.bodyBytes);
+    expect(plan, contains('name="time"\r\n\r\n09:30'));
+    expect(plan, contains('name="keep"\r\n\r\n5'));
+    expect(plan, isNot(contains('name="place"')));
+    expect(plans.single.timeLabel, '09.30');
+    expect(plans.single.isDone, isTrue);
+    await state.ask((services) => services.setPlanDone(8, isDone: false));
     expect(jsonDecode(requests.last.body), {
-      'status': 'done',
-      'result': 'Setuju',
+      'status': 'planned',
+      'result': null,
     });
-    expect(visits.single.status, VisitStatus.done);
 
-    final month = (await state.ask((services) => services.performance()))
-        .single;
-    expect(month.targets.single.percent, 50);
-    expect(month.targets.single.progressLabel, 'Rp1.000.000 dari Rp2.000.000');
+    final overview = await state.ask((services) => services.performance());
+    final target = overview.months.single.targets.single;
+    expect(target.percent, 50);
+    expect(target.progressLabel, 'Rp1.000.000 dari Rp2.000.000');
+    expect(overview.reports.single.amountLabel, '+Rp500.000');
+    await state.ask(
+      (services) => services.sendReport(
+        PerformanceReportDraft.forTarget(target: target, amount: 7, note: 'x'),
+      ),
+    );
+    final report = latin1.decode(requests.last.bodyBytes);
+    expect(report, contains('name="targetId"\r\n\r\n4'));
+    expect(report, contains('name="amount"\r\n\r\n7'));
+    await state.ask((services) => services.withdrawReport(2));
+    expect(requests.last.method, 'DELETE');
+  });
+
+  test('head divisi memutuskan cuti anggotanya', () async {
+    final state = buildState();
+    await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'p');
+    expect(state.leave.head?.name, 'Sari');
+    expect(state.leave.team, isNull);
+    await state.reviewLeave(3, isApproved: true, note: '');
+    expect(jsonDecode(requests.last.body), {
+      'decision': 'approved',
+      'note': '',
+    });
+    final item = state.leave.team!.requests.single;
+    expect(item.name, 'Rina');
+    expect(item.request.status, LeaveStatus.approved);
+    expect(item.photo, isNotNull);
   });
 
   test('resign dikirim lalu dibatalkan', () async {
@@ -399,10 +520,10 @@ void main() {
       lastDay: DateTime(2027, 1, 29),
       reason: 'Pindah kota',
     );
-    expect(jsonDecode(requests.last.body), {
-      'lastDay': '2027-01-29',
-      'reason': 'Pindah kota',
-    });
+    expect(
+      latin1.decode(requests.last.bodyBytes),
+      contains('name="lastDay"\r\n\r\n2027-01-29'),
+    );
     expect(state.activeResign!.lastDay, DateTime(2027, 1, 29));
     await state.cancelResign();
     expect(requests.last.method, 'DELETE');

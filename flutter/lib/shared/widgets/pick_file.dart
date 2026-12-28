@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/theme/app_colors.dart';
 import '../../features/document/domain/employee_document.dart';
 import '../../features/leave/domain/leave_request.dart';
+import '../models/attachment.dart';
 import 'app_tile.dart';
 import 'entrance.dart';
 import 'message.dart';
@@ -27,11 +28,17 @@ enum _Source {
   final String label;
 }
 
-/// Meminta satu foto, atau juga PDF kalau [allowPdf]. Kosong kalau batal atau
-/// filenya tidak bisa dipakai. Alasannya sudah ditampilkan.
+/// Isi file dari [pickAttachment].
 Future<Uint8List?> pickFile(
   BuildContext context, {
   bool allowPdf = false,
+}) async => (await pickAttachment(context, allowPdf: allowPdf))?.bytes;
+
+/// Meminta satu foto, atau juga PDF kalau [allowPdf]. Kosong kalau batal atau
+/// filenya tidak bisa dipakai. Alasannya sudah ditampilkan.
+Future<NewFile?> pickAttachment(
+  BuildContext context, {
+  required bool allowPdf,
 }) async {
   FocusScope.of(context).unfocus();
   final source = await showChoices<_Source>(
@@ -40,9 +47,13 @@ Future<Uint8List?> pickFile(
   );
   if (source == null) return null;
 
-  final Uint8List? bytes;
+  final isPdf = source == _Source.pdf;
+  final XFile? file;
+  final Uint8List bytes;
   try {
-    bytes = await (source == _Source.pdf ? _readPdf() : _readPhoto(source));
+    file = await (isPdf ? _openPdf() : _openPhoto(source));
+    if (file == null) return null;
+    bytes = await file.readAsBytes();
   } on PlatformException catch (error) {
     if (context.mounted) {
       showMessage(
@@ -54,40 +65,37 @@ Future<Uint8List?> pickFile(
     }
     return null;
   }
-  if (bytes == null) return null;
 
-  final problem = source == _Source.pdf
-      ? _pdfProblem(bytes)
-      : _photoProblem(bytes);
-  if (problem == null) return bytes;
+  final problem = isPdf ? _pdfProblem(bytes) : _photoProblem(bytes);
+  if (problem == null) {
+    return NewFile(
+      name: file.name.isEmpty ? (isPdf ? 'Dokumen.pdf' : 'Foto') : file.name,
+      bytes: bytes,
+      isPdf: isPdf,
+    );
+  }
   if (context.mounted) showMessage(context, problem);
   return null;
 }
 
-Future<Uint8List?> _readPhoto(_Source source) async {
-  // Foto kamera bisa lebih dari 5 MB, jadi dikecilkan dulu.
-  final file = await ImagePicker().pickImage(
-    source: source == _Source.camera ? ImageSource.camera : ImageSource.gallery,
-    maxWidth: 1600,
-    maxHeight: 1600,
-    imageQuality: 80,
-  );
-  return file?.readAsBytes();
-}
+// Foto kamera bisa lebih dari 5 MB, jadi dikecilkan dulu.
+Future<XFile?> _openPhoto(_Source source) => ImagePicker().pickImage(
+  source: source == _Source.camera ? ImageSource.camera : ImageSource.gallery,
+  maxWidth: 1600,
+  maxHeight: 1600,
+  imageQuality: 80,
+);
 
-Future<Uint8List?> _readPdf() async {
-  final file = await files.openFile(
-    acceptedTypeGroups: const [
-      files.XTypeGroup(
-        label: 'PDF',
-        extensions: ['pdf'],
-        mimeTypes: ['application/pdf'],
-        uniformTypeIdentifiers: ['com.adobe.pdf'],
-      ),
-    ],
-  );
-  return file?.readAsBytes();
-}
+Future<XFile?> _openPdf() => files.openFile(
+  acceptedTypeGroups: const [
+    files.XTypeGroup(
+      label: 'PDF',
+      extensions: ['pdf'],
+      mimeTypes: ['application/pdf'],
+      uniformTypeIdentifiers: ['com.adobe.pdf'],
+    ),
+  ],
+);
 
 String? _photoProblem(Uint8List bytes) {
   if (!isPhoto(bytes)) return 'File harus berupa foto JPG, PNG, atau WebP.';

@@ -1266,3 +1266,170 @@ Halaman web admin dan panel pemilik terbuka dari baris atau menu yang diklik, da
 
 **Commit terkait:**
 - Menambahkan animasi dan foto karyawan di web admin
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tiket HR dan pengajuan resign
+
+**Ringkasan:**
+Karyawan dan HR bisa melampirkan foto atau PDF di tiket, dan karyawan bisa melampirkannya di pengajuan resign.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Lampiran foto atau PDF, paling banyak 3 file, di tiket baru, balasan, jawaban HR, dan pengajuan resign.
+
+#### UI Update
+- [x] Foto lampiran terbuka satu layar penuh di aplikasi, PDF tampil dengan nama dan ukurannya.
+
+#### Logic Update
+- [x] Balasan tiket boleh berisi lampiran saja.
+
+#### Backend Update
+- [x] Lampiran hanya bisa dibuka pemiliknya dan HR perusahaan yang sama.
+- [x] File yang gagal tersimpan ke database ikut dibersihkan.
+
+#### Database Update
+- [x] Tabel `attachments` lewat `015_lampiran.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Tiket dan resign dikirim ke API sebagai formulir dengan file.
+
+**Commit terkait:**
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di web dan API
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Plan route
+
+**Ringkasan:**
+Kunjungan diganti menjadi plan route, catatan rencana milik karyawan yang hanya bisa dilihat HR.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Karyawan bisa menambah, mengubah, menyelesaikan, dan menghapus plan beserta lampirannya.
+- [x] Halaman HR untuk melihat rute harian karyawan tanpa tombol ubah.
+
+#### UI Update
+- [x] Rute harian berupa jalan berkelok dengan pilihan hari per minggu.
+
+#### Logic Update
+- [x] Plan bisa ditandai selesai langsung dari bulatan di rute.
+
+#### Backend Update
+- [x] API `/plans` menggantikan `/visits`. Plan hanya bisa diubah pemiliknya.
+
+#### Database Update
+- [x] Tabel `visits` yang masih kosong menjadi `plans` lewat `016_plan_route.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Aplikasi karyawan membaca dan mengirim plan lewat API.
+
+**Commit terkait:**
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di web dan API
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Kinerja
+
+**Ringkasan:**
+Karyawan bisa mengirim hasil kerjanya sendiri, lalu HR memeriksanya.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Formulir hasil kerja untuk target bulan ini atau pekerjaan lain, dengan lampiran.
+- [x] Daftar hasil kerja yang menunggu diperiksa di web admin.
+
+#### UI Update
+- [x] Riwayat hasil kerja dan status pemeriksaannya di aplikasi.
+
+#### Logic Update
+- [x] Jumlah masuk ke pencapaian target setelah disetujui HR, dan hanya dihitung sekali.
+- [x] Hasil kerja bisa ditarik selama belum diperiksa.
+
+#### Backend Update
+- [x] API kirim, tarik, dan periksa hasil kerja.
+
+#### Database Update
+- [x] Tabel `performance_reports` lewat `017_laporan_kinerja.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Hasil kerja yang menunggu ikut dihitung di menu dan beranda HR.
+
+**Commit terkait:**
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di web dan API
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Peraturan perusahaan
+
+**Ringkasan:**
+Peraturan tampil seperti dokumen resmi dengan kop, bab, dan pasal.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Halaman menulis dan mengubah peraturan per bab dan pasal, dengan kerangka umum yang bisa dipakai.
+- [x] Halaman baca peraturan di aplikasi dan web admin, dengan daftar isi.
+
+#### UI Update
+- [x] Daftar peraturan berupa sampul buku.
+
+#### Logic Update
+- [x] Nomor pasal berlanjut otomatis antar bab. PDF menjadi opsional.
+
+#### Backend Update
+- [x] API peraturan mengirim bab dan pasalnya.
+
+#### Database Update
+- [x] Tabel `regulation_articles` lewat `018_isi_peraturan.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Peraturan yang ditulis HR langsung terbaca di aplikasi karyawan.
+
+**Commit terkait:**
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di web dan API
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Cuti dan izin
+
+**Ringkasan:**
+Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Pilihan tujuan pengajuan di formulir cuti dan izin.
+- [x] Halaman persetujuan untuk head divisi di aplikasi karyawan.
+
+#### UI Update
+- [x] Tujuan pengajuan dan nama yang memutuskan tampil di aplikasi dan web admin.
+
+#### Logic Update
+- [x] Head divisi hanya bisa memutuskan pengajuan anggotanya yang dikirim ke dia.
+- [x] Kalau divisi belum punya head, pengajuan dikirim ke HR. HR tetap bisa memutuskan semuanya.
+
+#### Backend Update
+- [x] API keputusan head divisi dan foto lampiran anggotanya.
+
+#### Database Update
+- [x] Kolom `send_to` di `leave_requests` lewat `019_persetujuan_head_divisi.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- [x] Hasil keputusan head divisi langsung terbaca karyawan dan HR.
+
+**Commit terkait:**
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di web dan API
+- Menambahkan lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi di aplikasi karyawan

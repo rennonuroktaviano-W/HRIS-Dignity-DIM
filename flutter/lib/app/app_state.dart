@@ -20,6 +20,7 @@ import '../services/employee_services.dart';
 import '../services/hris_backend.dart';
 import '../services/location_service.dart';
 import '../services/selfie_camera.dart';
+import '../shared/models/attachment.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 
@@ -219,11 +220,25 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   });
 
+  Future<void> reviewLeave(
+    int id, {
+    required bool isApproved,
+    required String note,
+  }) => _guard(() async {
+    _leave = await _backend.reviewLeave(id, isApproved: isApproved, note: note);
+    notifyListeners();
+  });
+
   Future<void> submitResign({
     required DateTime lastDay,
     required String reason,
+    List<NewFile> files = const [],
   }) => _guard(() async {
-    _resigns = await _backend.submitResign(lastDay: lastDay, reason: reason);
+    _resigns = await _backend.submitResign(
+      lastDay: lastDay,
+      reason: reason,
+      files: files,
+    );
     notifyListeners();
   });
 

@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_tile.dart';
+import '../../../../shared/widgets/attachment_list.dart';
 import '../../../../shared/widgets/entrance.dart';
 import '../../../../shared/widgets/person_avatar.dart';
 import '../../domain/announcement_comment.dart';
@@ -50,28 +51,34 @@ class CommentBubble extends StatelessWidget {
               ],
             ),
           ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: isMine ? AppColors.deep : AppColors.surface,
-            borderRadius: BorderRadius.only(
-              topLeft: isMine ? round : corner,
-              topRight: round,
-              bottomLeft: round,
-              bottomRight: isMine ? corner : round,
+        if (comment.body.isNotEmpty)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: isMine ? AppColors.deep : AppColors.surface,
+              borderRadius: BorderRadius.only(
+                topLeft: isMine ? round : corner,
+                topRight: round,
+                bottomLeft: round,
+                bottomRight: isMine ? corner : round,
+              ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
-            child: Text(
-              comment.body,
-              style: TextStyle(
-                fontSize: 15,
-                height: 1.45,
-                color: isMine ? Colors.white : AppColors.text,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+              child: Text(
+                comment.body,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.45,
+                  color: isMine ? Colors.white : AppColors.text,
+                ),
               ),
             ),
           ),
-        ),
+        if (comment.files.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(top: comment.body.isEmpty ? 0 : 8),
+            child: AttachmentList(comment.files, isEnd: isMine),
+          ),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [

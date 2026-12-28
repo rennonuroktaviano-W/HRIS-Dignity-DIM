@@ -12,6 +12,7 @@ import '../features/company/domain/regulation.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/resign/domain/resign_request.dart';
 import '../shared/models/avatars.dart';
+import '../shared/models/attachment.dart';
 import '../shared/models/company.dart';
 import '../shared/models/employee.dart';
 import 'api_client.dart';
@@ -105,9 +106,27 @@ class ApiBackend implements HrisBackend {
     ))
       Regulation(
         title: json['title']! as String,
-        size: json['size']! as int,
-        addedAt: jsonTime(json['addedAt']),
-        file: _api.resolve(json['file']! as String),
+        number: json['number'] as String?,
+        effectiveOn: jsonOptionalTime(json['effectiveOn']),
+        size: json['size'] as int?,
+        file: switch (json['file']) {
+          final String path => _api.resolve(path),
+          _ => null,
+        },
+        chapters: [
+          for (final chapter in jsonList(json, 'chapters'))
+            RegulationChapter(
+              title: chapter['title']! as String,
+              articles: [
+                for (final article in jsonList(chapter, 'articles'))
+                  RegulationArticle(
+                    number: article['number']! as int,
+                    title: article['title']! as String,
+                    body: article['body']! as String,
+                  ),
+              ],
+            ),
+        ],
       ),
   ];
 
@@ -208,8 +227,22 @@ class ApiBackend implements HrisBackend {
         'start': jsonDate(draft.start),
         'end': jsonDate(draft.end),
         'reason': draft.reason,
+        'sendTo': draft.sendTo.name,
       },
       files: {'attachment': ?draft.photo},
+    ),
+  );
+
+  @override
+  Future<LeaveOverview> reviewLeave(
+    int id, {
+    required bool isApproved,
+    required String note,
+  }) async => _leave(
+    await _api.request(
+      'POST',
+      'leave/team/$id',
+      body: {'decision': isApproved ? 'approved' : 'rejected', 'note': note},
     ),
   );
 
@@ -221,11 +254,12 @@ class ApiBackend implements HrisBackend {
   Future<List<ResignRequest>> submitResign({
     required DateTime lastDay,
     required String reason,
+    List<NewFile> files = const [],
   }) async => _resigns(
-    await _api.request(
-      'POST',
+    await _api.upload(
       'resign',
-      body: {'lastDay': jsonDate(lastDay), 'reason': reason},
+      fields: {'lastDay': jsonDate(lastDay), 'reason': reason},
+      attachments: files,
     ),
   );
 
@@ -241,6 +275,7 @@ class ApiBackend implements HrisBackend {
         submittedAt: jsonTime(json['submittedAt']),
         status: LeaveStatus.values.byName(json['status']! as String),
         reviewNote: json['reviewNote'] as String?,
+        files: jsonAttachments(json, _api),
       ),
   ];
 
@@ -381,32 +416,62 @@ class ApiBackend implements HrisBackend {
       ),
   ];
 
-  LeaveOverview _leave(Object? response) => LeaveOverview(
-    balances: {
-      for (final json in jsonList(response, 'balances'))
-        json['year']! as int: LeaveBalance(
-          quota: json['quota']! as int,
-          used: json['used']! as int,
-          pending: json['pending']! as int,
+  LeaveOverview _leave(Object? body) {
+    final response = body! as Json;
+    return LeaveOverview(
+      balances: {
+        for (final json in jsonList(response, 'balances'))
+          json['year']! as int: LeaveBalance(
+            quota: json['quota']! as int,
+            used: json['used']! as int,
+            pending: json['pending']! as int,
+          ),
+      },
+      holidays: {
+        for (final date in response['holidays']! as List) jsonTime(date),
+      },
+      requests: jsonList(response, 'requests').map(_leaveRequest).toList(),
+      head: switch (response['head']) {
+        final Json head => (
+          name: head['name']! as String,
+          position: head['position']! as String,
         ),
-    },
-    holidays: {
-      for (final date in (response! as Json)['holidays']! as List)
-        jsonTime(date),
-    },
-    requests: [
-      for (final json in jsonList(response, 'requests'))
-        LeaveRequest(
-          type: LeaveType.values.byName(json['type']! as String),
-          start: jsonTime(json['start']),
-          end: jsonTime(json['end']),
-          days: json['days']! as int,
-          reason: json['reason']! as String,
-          submittedAt: jsonTime(json['submittedAt']),
-          status: LeaveStatus.values.byName(json['status']! as String),
-          reviewNote: json['reviewNote'] as String?,
+        _ => null,
+      },
+      team: switch (response['team']) {
+        final Json team => (
+          division: team['division']! as String,
+          requests: [
+            for (final json in jsonList(team, 'requests'))
+              TeamLeave(
+                id: json['id']! as int,
+                name: json['name']! as String,
+                position: json['position']! as String,
+                picture: _picture(json),
+                request: _leaveRequest(json),
+                photo: switch (json['photo']) {
+                  final String path => NetworkImage('${_api.resolve(path)}'),
+                  _ => null,
+                },
+              ),
+          ],
         ),
-    ],
+        _ => null,
+      },
+    );
+  }
+
+  LeaveRequest _leaveRequest(Json json) => LeaveRequest(
+    type: LeaveType.values.byName(json['type']! as String),
+    start: jsonTime(json['start']),
+    end: jsonTime(json['end']),
+    days: json['days']! as int,
+    reason: json['reason']! as String,
+    submittedAt: jsonTime(json['submittedAt']),
+    status: LeaveStatus.values.byName(json['status']! as String),
+    sendTo: LeaveApprover.values.byName(json['sendTo'] as String? ?? 'head'),
+    reviewer: json['reviewer'] as String?,
+    reviewNote: json['reviewNote'] as String?,
   );
 
   static Duration _duration(String time) {

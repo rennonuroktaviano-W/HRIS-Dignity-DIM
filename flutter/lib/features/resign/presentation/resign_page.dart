@@ -8,6 +8,7 @@ import '../../../services/api_client.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../shared/widgets/app_tile.dart';
+import '../../../shared/widgets/attachment_list.dart';
 import '../../../shared/widgets/hero_card.dart';
 import '../../../shared/widgets/message.dart';
 import '../../../shared/widgets/popups.dart';
@@ -115,6 +116,11 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text('Alasan: ${request.reason}'),
           if (request.reviewNote case final note?) Text('Catatan HR: $note'),
+          if (request.files.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: AttachmentList(request.files),
+            ),
         ],
         null => [
           const Icon(

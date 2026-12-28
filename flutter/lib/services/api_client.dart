@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../core/config/app_config.dart';
+import '../shared/models/attachment.dart';
 
 /// Permintaan yang gagal, dengan pesan yang siap ditampilkan.
 class ApiException implements Exception {
@@ -45,10 +46,14 @@ class ApiClient {
     return _send(request);
   }
 
+  /// [attachments] dikirim sebagai `files`, lampiran lama yang tetap dipakai
+  /// sebagai `keep`.
   Future<Object?> upload(
     String path, {
     required Map<String, String> fields,
     Map<String, List<int>> files = const {},
+    List<NewFile> attachments = const [],
+    List<Attachment> kept = const [],
   }) async {
     final request = http.MultipartRequest('POST', resolve(path))
       ..fields.addAll(fields);
@@ -56,6 +61,14 @@ class ApiClient {
       request.files.add(
         http.MultipartFile.fromBytes(key, value, filename: key),
       );
+    }
+    for (final file in attachments) {
+      request.files.add(
+        http.MultipartFile.fromBytes('files', file.bytes, filename: file.name),
+      );
+    }
+    for (final file in kept) {
+      request.files.add(http.MultipartFile.fromString('keep', '${file.id}'));
     }
     // Internet HP yang lambat butuh waktu lebih untuk mengirim file.
     return _send(request, timeout * 4);

@@ -4,8 +4,9 @@ import '../features/leave/domain/leave_request.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
 import '../features/performance/domain/performance.dart';
+import '../features/plan/domain/plan.dart';
 import '../features/ticket/domain/ticket.dart';
-import '../features/visit/domain/visit.dart';
+import '../shared/models/attachment.dart';
 import 'api_client.dart';
 import 'employee_services.dart';
 import 'json.dart';
@@ -33,18 +34,26 @@ class ApiServices implements EmployeeServices {
     required TicketCategory category,
     required String subject,
     required String body,
+    List<NewFile> files = const [],
   }) async => _ticket(
-    await _api.request(
-      'POST',
+    await _api.upload(
       'tickets',
-      body: {'category': category.name, 'subject': subject, 'body': body},
+      fields: {'category': category.name, 'subject': subject, 'body': body},
+      attachments: files,
     ) as Json,
   );
 
   @override
-  Future<Ticket> replyTicket(int id, String body) async => _ticket(
-    await _api.request('POST', 'tickets/$id/messages', body: {'body': body})
-        as Json,
+  Future<Ticket> replyTicket(
+    int id,
+    String body, {
+    List<NewFile> files = const [],
+  }) async => _ticket(
+    await _api.upload(
+      'tickets/$id/messages',
+      fields: {'body': body},
+      attachments: files,
+    ) as Json,
   );
 
   Ticket _ticket(Json json) => Ticket(
@@ -63,6 +72,7 @@ class ApiServices implements EmployeeServices {
             isMine: message['isMine']! as bool,
             body: message['body']! as String,
             sentAt: jsonTime(message['sentAt']),
+            files: jsonAttachments(message, _api),
           ),
     ],
   );
@@ -148,69 +158,115 @@ class ApiServices implements EmployeeServices {
   ];
 
   @override
-  Future<List<Visit>> visits() async =>
-      _visits(await _api.request('GET', 'visits'));
+  Future<List<Plan>> plans() async =>
+      _plans(await _api.request('GET', 'plans'));
 
   @override
-  Future<List<Visit>> planVisit(VisitDraft draft) async => _visits(
-    await _api.request(
-      'POST',
-      'visits',
-      body: {
+  Future<List<Plan>> savePlan(PlanDraft draft, {int? id}) async => _plans(
+    await _api.upload(
+      id == null ? 'plans' : 'plans/$id',
+      fields: {
         'date': jsonDate(draft.date),
-        'client': draft.client,
-        'address': draft.address,
-        'purpose': draft.purpose,
+        'time': ?draft.time,
+        'category': draft.category.name,
+        'title': draft.title,
+        'place': ?draft.place,
+        'note': ?draft.note,
       },
+      attachments: draft.files,
+      kept: draft.kept,
     ),
   );
 
   @override
-  Future<List<Visit>> reportVisit(
+  Future<List<Plan>> setPlanDone(
     int id, {
     required bool isDone,
-    required String result,
-  }) async => _visits(
+    String? result,
+  }) async => _plans(
     await _api.request(
       'POST',
-      'visits/$id',
-      body: {'status': isDone ? 'done' : 'cancelled', 'result': result},
+      'plans/$id/status',
+      body: {'status': isDone ? 'done' : 'planned', 'result': result},
     ),
   );
 
-  List<Visit> _visits(Object? response) => [
-    for (final json in jsonList(response, 'visits'))
-      Visit(
+  @override
+  Future<List<Plan>> deletePlan(int id) async =>
+      _plans(await _api.request('DELETE', 'plans/$id'));
+
+  List<Plan> _plans(Object? response) => [
+    for (final json in jsonList(response, 'plans'))
+      Plan(
         id: json['id']! as int,
         date: jsonTime(json['date']),
-        client: json['client']! as String,
-        address: json['address']! as String,
-        purpose: json['purpose']! as String,
-        status: VisitStatus.values.byName(json['status']! as String),
+        time: json['time'] as String?,
+        category: PlanCategory.values.byName(json['category']! as String),
+        title: json['title']! as String,
+        place: json['place'] as String?,
+        note: json['note'] as String?,
+        isDone: json['status'] == 'done',
         result: json['result'] as String?,
+        files: jsonAttachments(json, _api),
       ),
   ];
 
   @override
-  Future<List<PerformanceMonth>> performance() async => [
-    for (final json in jsonList(
-      await _api.request('GET', 'performance'),
-      'months',
-    ))
-      PerformanceMonth(
-        period: _month(json['period']),
-        score: json['score']! as int,
-        targets: [
-          for (final target in jsonList(json, 'targets'))
-            PerformanceTarget(
-              name: target['name']! as String,
-              unit: target['unit']! as String,
-              target: target['target']! as int,
-              actual: target['actual']! as int,
-            ),
-        ],
-      ),
-  ];
+  Future<PerformanceOverview> performance() async =>
+      _performance(await _api.request('GET', 'performance'));
+
+  @override
+  Future<PerformanceOverview> sendReport(PerformanceReportDraft draft) async =>
+      _performance(
+        await _api.upload(
+          'performance/reports',
+          fields: {
+            if (draft.target case final target?) 'targetId': '${target.id}',
+            if (draft.amount case final amount?) 'amount': '$amount',
+            'title': ?draft.title,
+            'note': draft.note,
+          },
+          attachments: draft.files,
+        ),
+      );
+
+  @override
+  Future<PerformanceOverview> withdrawReport(int id) async =>
+      _performance(await _api.request('DELETE', 'performance/reports/$id'));
+
+  PerformanceOverview _performance(Object? response) => PerformanceOverview(
+    months: [
+      for (final json in jsonList(response, 'months'))
+        PerformanceMonth(
+          period: _month(json['period']),
+          score: json['score']! as int,
+          targets: [
+            for (final target in jsonList(json, 'targets'))
+              PerformanceTarget(
+                id: target['id']! as int,
+                name: target['name']! as String,
+                unit: target['unit']! as String,
+                target: target['target']! as int,
+                actual: target['actual']! as int,
+              ),
+          ],
+        ),
+    ],
+    reports: [
+      for (final json in jsonList(response, 'reports'))
+        PerformanceReport(
+          id: json['id']! as int,
+          title: json['title']! as String,
+          note: json['note']! as String,
+          status: LeaveStatus.values.byName(json['status']! as String),
+          submittedAt: jsonTime(json['submittedAt']),
+          unit: json['unit'] as String?,
+          amount: json['amount'] as int?,
+          reviewNote: json['reviewNote'] as String?,
+          files: jsonAttachments(json, _api),
+        ),
+    ],
+  );
 
   static DateTime _month(Object? value) => jsonTime('$value-01');
 }
