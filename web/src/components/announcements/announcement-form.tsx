@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { saveAnnouncementAction } from "@/app/(admin)/pengumuman/actions";
-import { BrandArc } from "@/components/ui/brand-arc";
+import { BrandPattern } from "@/components/ui/brand-pattern";
 import { DateField } from "@/components/ui/date-field";
 import { CheckField, TextAreaField, TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import { PhoneFrame } from "@/components/ui/phone-frame";
 import { buttons, panel } from "@/components/ui/styles";
 import { TimeField } from "@/components/ui/time-field";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -53,7 +54,7 @@ export function AnnouncementForm({
   ];
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
       <form
         method="post"
         onSubmit={(event) => {
@@ -123,7 +124,7 @@ export function AnnouncementForm({
             {options.map(({ value, label }) => (
               <label
                 key={value}
-                className="flex h-12 cursor-pointer items-center gap-2.5 rounded-2xl bg-field px-4 text-[15px] font-semibold has-checked:bg-accent has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-accent"
+                className="flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-field px-4 text-[15px] font-semibold has-checked:bg-highlight has-focus-visible:outline-3 has-focus-visible:outline-primary"
               >
                 <input
                   type="radio"
@@ -203,39 +204,36 @@ function Preview({
   allowComments: boolean;
 }) {
   return (
-    <section aria-label="Pratinjau di aplikasi" className="grid gap-3">
-      <p className="text-[15px] text-muted">Pratinjau di aplikasi</p>
-      <div className="overflow-hidden rounded-[32px] bg-surface">
-        <div className="relative overflow-hidden px-6 pt-24 pb-7 text-white">
-          <BrandArc
-            className="-top-10 -right-20 w-64 blur-md"
-          />
-          <p className="relative text-[28px] leading-8 font-bold tracking-tight wrap-break-word">
-            {title || "Judul pengumuman"}
-          </p>
-        </div>
-        <div className="glass-panel rounded-t-[28px] p-6">
-          <p className="min-h-32 text-[15px] leading-6 wrap-break-word whitespace-pre-line">
-            {body || "Isi pengumuman tampil di sini."}
-          </p>
-          {(allowLikes || allowComments) && (
-            <div className="mt-4 flex gap-5 text-sm font-semibold">
+    <section aria-label="Pratinjau di aplikasi" className="xl:sticky xl:top-7">
+      <PhoneFrame label="Begini tampilannya di aplikasi">
+        <div className="flex h-full flex-col bg-deep">
+          <div className="relative h-32 shrink-0">
+            <BrandPattern seed={31} columns={6} rows={3} />
+          </div>
+          <div className="relative -mt-5 min-h-0 flex-1 thin-scroll overflow-y-auto rounded-t-[28px] bg-canvas p-5">
+            <p className="font-display text-2xl leading-7 font-bold tracking-tight wrap-break-word">
+              {title || "Judul pengumuman"}
+            </p>
+            <p className="mt-3 min-h-28 text-sm leading-6 wrap-break-word whitespace-pre-line">
+              {body || "Isi pengumuman tampil di sini."}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
               {allowLikes && (
-                <span className="flex items-center gap-1.5 text-like">
+                <span className="flex h-11 items-center gap-2 rounded-full bg-surface px-4">
                   <Icon name="heart" size={20} />
                   Suka
                 </span>
               )}
               {allowComments && (
-                <span className="flex items-center gap-1.5">
+                <span className="flex h-11 items-center gap-2 rounded-full bg-surface px-4">
                   <Icon name="comment" size={20} />
                   Komentar
                 </span>
               )}
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      </PhoneFrame>
     </section>
   );
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { invalid, text } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query, transaction } from "../db";
-import { readTimezone, readWorkHours } from "../schedule";
+import { readTheme, readTimezone, readWorkHours } from "../schedule";
 import { addDays, isDate, localDate } from "../time";
 import { removeUpload, saveUpload } from "../uploads";
 
@@ -88,6 +88,13 @@ export async function saveLogo(user: CurrentUser, file: unknown) {
     if (path) await discard(path);
     throw error;
   }
+}
+
+export async function saveTheme(user: CurrentUser, form: FormData) {
+  await execute("UPDATE companies SET theme = ? WHERE id = ?", [
+    readTheme(form),
+    user.companyId,
+  ]);
 }
 
 const discard = (path: string) =>

@@ -55,7 +55,7 @@ export function RegulationForm() {
       }}
     >
       <div>
-        <h2 className="text-[19px] font-bold">Tambah dokumen</h2>
+        <h2 className="font-display text-[21px] leading-7 font-bold">Tambah dokumen</h2>
         <p className="mt-0.5 text-[15px] text-muted">
           Semua karyawan bisa membukanya di aplikasi.
         </p>
@@ -75,9 +75,9 @@ export function RegulationForm() {
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className="grid min-h-32 place-items-center gap-2 rounded-[22px] border-2 border-dashed border-segment bg-row px-4 py-5 text-center transition hover:border-accent hover:bg-segment"
+        className="grid min-h-32 place-items-center gap-2 rounded-[22px] border-2 border-dashed border-line bg-field px-4 py-5 text-center transition hover:border-primary hover:bg-tint"
       >
-        <span className="text-silver">
+        <span className="text-primary">
           <Icon name="document" size={32} />
         </span>
         <span className="min-w-0 max-w-full">
@@ -124,7 +124,7 @@ export function RegulationList({
   );
   return (
     <section className={panel}>
-      <h2 className="mb-3 text-[19px] font-bold">Dokumen</h2>
+      <h2 className="mb-3 font-display text-[21px] leading-7 font-bold">Dokumen</h2>
       {regulations.length === 0 && (
         <p className="py-8 text-center text-muted">
           Belum ada dokumen peraturan.
@@ -134,9 +134,9 @@ export function RegulationList({
         {regulations.map((regulation) => (
           <li
             key={regulation.id}
-            className="flex flex-wrap items-center gap-3 rounded-2xl bg-row p-3"
+            className="flex flex-wrap items-center gap-3 rounded-2xl bg-field p-3"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-navy text-silver">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tint text-primary">
               <Icon name="document" size={24} />
             </span>
             <p className="min-w-0 flex-1 basis-40">

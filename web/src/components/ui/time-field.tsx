@@ -51,7 +51,7 @@ export function TimeField({
       error={error}
       frameRef={frame}
       action={
-        <span className="text-silver">
+        <span className="text-primary">
           <Icon name="clock" size={20} />
         </span>
       }
@@ -190,7 +190,7 @@ function Column({
         aria-label={label}
         aria-activedescendant={`${id}-${value}`}
         onKeyDown={onKeyDown}
-        className="relative thin-scroll max-h-56 min-h-0 overflow-y-auto overscroll-contain rounded-[14px] bg-field p-1 outline-none focus:ring-2 focus:ring-accent focus:ring-inset"
+        className="relative thin-scroll max-h-56 min-h-0 overflow-y-auto overscroll-contain rounded-[14px] bg-field p-1 outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
       >
         {Array.from({ length: count }, (_, index) => (
           <li
@@ -201,8 +201,8 @@ function Column({
             onClick={() => choose(index)}
             className={`grid h-10 cursor-pointer place-items-center rounded-xl text-base ${
               index === value
-                ? "bg-accent font-bold text-ink"
-                : "font-medium hover:bg-segment"
+                ? "bg-highlight font-bold text-content"
+                : "font-medium hover:bg-tint"
             }`}
           >
             {pad(index)}

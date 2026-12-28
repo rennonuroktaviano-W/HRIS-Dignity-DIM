@@ -1,5 +1,9 @@
 import { ownerLogoutAction } from "@/app/pemilik/masuk/actions";
-import { AppShell } from "@/components/layout/app-shell";
+import {
+  AppShell,
+  DignityMark,
+  ShellBrand,
+} from "@/components/layout/app-shell";
 import { LogoutButton } from "@/components/layout/logout-button";
 import { NavLinks } from "@/components/layout/nav-links";
 import { requireOwner } from "@/lib/server/owner/session";
@@ -7,20 +11,33 @@ import { requireOwner } from "@/lib/server/owner/session";
 export default function OwnerLayout({ children }: LayoutProps<"/">) {
   return (
     <AppShell
+      isOwner
+      brand={
+        <ShellBrand
+          logo={
+            <span className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-surface">
+              <DignityMark className="size-8" />
+            </span>
+          }
+          name="Dignity HRIS"
+          caption="Panel pemilik"
+        />
+      }
       menu={
         <NavLinks
+          isOnDeep
           items={[
             {
               href: "/pemilik/klien",
               label: "Perusahaan",
               short: "Perusahaan",
-              icon: "briefcase",
+              icon: "building",
             },
             {
               href: "/pemilik/hr",
               label: "Akun HR",
               short: "Akun HR",
-              icon: "user",
+              icon: "users",
             },
             {
               href: "/pemilik/pin",
@@ -46,7 +63,7 @@ async function Account() {
   return (
     <div className="min-w-0">
       <p className="truncate text-sm font-bold">{owner.name}</p>
-      <p className="truncate text-[13px] text-muted">Superadmin</p>
+      <p className="truncate text-[13px] text-on-deep">Superadmin</p>
     </div>
   );
 }

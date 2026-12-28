@@ -58,6 +58,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/012_dokumen_karyawan.sql` membuat tabel `employee_documents` untuk dokumen pribadi karyawan.
 
+`database/013_warna_perusahaan.sql` menambah kolom `theme` di `companies` untuk warna aplikasi setiap perusahaan.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -73,6 +75,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 
 | Alamat | Fungsi |
 | --- | --- |
+| `/beranda` | Absen hari ini, pengajuan yang perlu dicek, dan kehadiran minggu lalu |
 | `/karyawan` | Daftar, pencarian, dan menu kelola karyawan |
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
@@ -91,7 +94,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/layanan/kunjungan` | Rencana dan hasil kunjungan ke nasabah |
 | `/layanan/kinerja` | Target dan pencapaian karyawan setiap bulan |
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
-| `/kantor` | Logo dan profil perusahaan |
+| `/kantor` | Warna aplikasi, logo, dan profil perusahaan |
 | `/kantor/peraturan` | Unggah dan hapus dokumen peraturan (PDF, paling besar 8 MB) |
 | `/kantor/titik` | Titik kantor dan jarak absen |
 | `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
@@ -105,7 +108,7 @@ Masuk di `/pemilik` memakai PIN 4 angka. Sesinya terpisah dari HR dan berlaku 12
 | Alamat | Fungsi |
 | --- | --- |
 | `/pemilik/klien` | Daftar dan pencarian perusahaan klien |
-| `/pemilik/klien/tambah` | Buat perusahaan klien |
+| `/pemilik/klien/tambah` | Buat perusahaan klien dan pilih warna awalnya |
 | `/pemilik/klien/{id}` | Detail, reset password HR, nonaktifkan atau hapus permanen |
 | `/pemilik/hr` | Daftar akun HR semua perusahaan dan reset password |
 | `/pemilik/hr/tambah` | Buat akun HR untuk satu perusahaan |

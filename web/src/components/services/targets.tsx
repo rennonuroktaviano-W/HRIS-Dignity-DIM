@@ -53,7 +53,7 @@ export function TargetForm({
         run(employeeId, period, new FormData(event.currentTarget));
       }}
     >
-      <h2 className="text-[19px] font-bold">Tambah target</h2>
+      <h2 className="font-display text-[21px] leading-7 font-bold">Tambah target</h2>
       <ComboField
         label="Nama target"
         name="name"
@@ -95,7 +95,7 @@ export function TargetRow({ target }: { target: PerformanceTarget }) {
     setIsDeleting(false),
   );
   return (
-    <li className="grid gap-4 rounded-[20px] bg-row p-4">
+    <li className="grid gap-4 rounded-[20px] bg-field p-4 *:[--field:var(--canvas)]">
       <div>
         <b className="block wrap-break-word">{target.name}</b>
         <ProgressBar

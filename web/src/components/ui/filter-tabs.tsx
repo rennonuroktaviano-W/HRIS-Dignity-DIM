@@ -14,14 +14,14 @@ export function FilterTabs({
           key={item.label}
           href={item.href}
           aria-current={item.isActive ? "true" : undefined}
-          className={`inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-[15px] font-semibold transition ${
+          className={`inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition ${
             item.isActive
-              ? "bg-accent text-ink"
-              : "glass hover:bg-field"
+              ? "bg-deep text-white"
+              : "bg-canvas hover:bg-tint"
           }`}
         >
           {item.label}
-          <span className={item.isActive ? "text-ink/70" : "text-muted"}>
+          <span className={item.isActive ? "text-highlight" : "text-muted"}>
             {item.count}
           </span>
         </Link>

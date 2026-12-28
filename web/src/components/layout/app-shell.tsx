@@ -1,47 +1,89 @@
 import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
-import { BrandArc } from "@/components/ui/brand-arc";
 
-/** Kerangka halaman admin: menu di samping, isi di kanan. */
+/** Kerangka panel: menu di samping, isi di lembar putih. */
 export function AppShell({
+  brand,
   menu,
   account,
   logout,
+  isOwner = false,
   children,
 }: {
+  brand: ReactNode;
   menu: ReactNode;
   account: ReactNode;
   logout: ReactNode;
+  /** Panel pemilik memakai bingkai gelap, supaya beda dari panel HR. */
+  isOwner?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-1 flex-col lg:flex-row">
-      <aside className="relative flex shrink-0 flex-col gap-4 glass overflow-hidden p-4 lg:sticky lg:top-0 lg:h-dvh lg:w-62 lg:gap-7 lg:py-6">
-        <BrandArc className="-bottom-28 -left-10 hidden w-[330px] max-w-none opacity-50 blur-md lg:block" />
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="rounded-[18px] bg-white px-4 py-3 lg:w-full">
-            <Image
-              src="/images/logo.png"
-              alt="Dignity HRIS"
-              width={784}
-              height={227}
-              priority
-              className="h-auto w-28 lg:w-34"
-            />
-          </div>
+    <div
+      className={`flex flex-1 flex-col lg:flex-row ${isOwner ? "bg-deep text-white" : "bg-canvas"}`}
+    >
+      <aside className="flex shrink-0 flex-col gap-3 px-4 pt-4 lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:gap-6 lg:py-6">
+        <div className="flex items-center justify-between gap-3 lg:px-1.5">
+          <Suspense fallback={<div className="h-11" />}>{brand}</Suspense>
           <div className="lg:hidden">{logout}</div>
         </div>
         <Suspense fallback={<div className="h-14 lg:h-64" />}>{menu}</Suspense>
-        <div className="relative mt-auto hidden items-center justify-between gap-2 rounded-[18px] bg-field p-3 pl-4 lg:flex">
-          <Suspense fallback={<div className="h-10" />}>{account}</Suspense>
+        <div
+          className={`mt-auto hidden items-center justify-between gap-2 rounded-[22px] p-2.5 lg:flex ${isOwner ? "bg-deep-light pl-4" : "bg-surface"}`}
+        >
+          <Suspense fallback={<div className="h-11" />}>{account}</Suspense>
           {logout}
         </div>
+        {!isOwner && (
+          <p className="hidden items-center gap-2 px-1.5 text-[13px] text-muted lg:flex">
+            <DignityMark className="size-6" />
+            Dignity HRIS
+          </p>
+        )}
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-9">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6">
-          {children}
+      <main className="flex min-w-0 flex-1 flex-col p-2 sm:p-3 lg:pl-0">
+        <div className="flex-1 rounded-[28px] bg-surface px-4 py-6 text-content sm:px-7 sm:py-7 lg:rounded-[32px] lg:px-8">
+          <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6">
+            {children}
+          </div>
         </div>
       </main>
+    </div>
+  );
+}
+
+/** Huruf D dari logo Dignity, tanpa tulisannya. */
+export const DignityMark = ({ className }: { className: string }) => (
+  <span className={`block shrink-0 overflow-hidden ${className}`}>
+    <Image
+      src="/images/logo.png"
+      alt=""
+      width={784}
+      height={227}
+      className="h-full w-auto max-w-none"
+    />
+  </span>
+);
+
+/** Nama di puncak menu. */
+export function ShellBrand({
+  logo,
+  name,
+  caption,
+}: {
+  logo: ReactNode;
+  name: string;
+  caption: string;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      {logo}
+      <p className="min-w-0">
+        <b className="block truncate text-base leading-5" title={name}>
+          {name}
+        </b>
+        <span className="block text-[13px] opacity-75">{caption}</span>
+      </p>
     </div>
   );
 }

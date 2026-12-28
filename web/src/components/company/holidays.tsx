@@ -36,7 +36,7 @@ export function Holidays({
   return (
     <section className={`${panel} grid gap-5`}>
       <div>
-        <h2 className="text-[19px] font-bold">Hari libur</h2>
+        <h2 className="font-display text-[21px] leading-7 font-bold">Hari libur</h2>
         <p className="mt-0.5 text-[15px] text-muted">
           Tidak dihitung sebagai hari kerja di rekap absen dan pengajuan cuti
           baru. Sabtu dan Minggu sudah libur otomatis.
@@ -113,7 +113,7 @@ function HolidayYear({
         {holidays.map(({ date, name }) => (
           <li
             key={date}
-            className="flex items-center justify-between gap-4 rounded-2xl bg-row py-2 pr-2 pl-4"
+            className="flex items-center justify-between gap-4 rounded-2xl bg-field py-2 pr-2 pl-4"
           >
             <p className="min-w-0">
               <b className="block text-[15px] wrap-break-word">{name}</b>

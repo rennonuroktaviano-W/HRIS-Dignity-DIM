@@ -7,6 +7,7 @@ import {
   saveLogo,
   saveProfile,
   saveSchedule,
+  saveTheme,
 } from "@/lib/server/admin/company";
 import { readId } from "@/lib/server/admin/id";
 import { saveOffice } from "@/lib/server/admin/offices";
@@ -33,6 +34,10 @@ export async function saveProfileAction(form: FormData) {
 /** Tanpa file berarti logonya dihapus. */
 export async function saveLogoAction(form: FormData) {
   return runHrAction((user) => saveLogo(user, form.get("logo")));
+}
+
+export async function saveThemeAction(form: FormData) {
+  return runHrAction((user) => saveTheme(user, form));
 }
 
 export async function saveScheduleAction(form: FormData) {

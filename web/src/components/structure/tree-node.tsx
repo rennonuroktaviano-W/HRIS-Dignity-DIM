@@ -1,9 +1,9 @@
 import { memo, type ReactNode } from "react";
 import { CompanyLogo } from "@/components/company/company-logo";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { Icon } from "@/components/ui/icon";
 import type { OrgPerson } from "@/types/structure";
 import { BOARD, type OrgNode, type PlacedNode } from "@/utils/org-tree";
-import { Avatar } from "./avatar";
 
 type Company = { name: string; logo: string | null };
 type Open = (person?: OrgPerson) => void;
@@ -56,7 +56,7 @@ export const TreeNode = memo(function TreeNode({
         />
       )}
       {node.kind === "loose" && (
-        <div className="grid size-full place-content-center rounded-[22px] border-2 border-dashed border-steel bg-canvas text-center">
+        <div className="grid size-full place-content-center rounded-[22px] border-2 border-dashed border-primary bg-canvas text-center">
           <b className="text-sm">Belum masuk divisi</b>
           <span className="text-xs text-muted">{node.size} orang</span>
         </div>
@@ -69,7 +69,7 @@ export const TreeNode = memo(function TreeNode({
           type="button"
           aria-haspopup="dialog"
           onClick={() => open()}
-          className="flex size-full items-center gap-3 rounded-[22px] bg-slate px-3.5 text-left hover:bg-[#4a5160]"
+          className={`flex size-full items-center gap-3 ${leaf} border-2 border-primary bg-tint px-3.5 text-left hover:bg-line`}
         >
           <Icon name="building" size={26} />
           <span className="min-w-0">
@@ -87,7 +87,7 @@ export const TreeNode = memo(function TreeNode({
           person={node.person}
           isSelected={node.person.id === selected}
           onOpen={open}
-          className="size-full rounded-[22px]"
+          className={`size-full border border-line ${leaf}`}
         />
       )}
       {node.children.length > 0 && node.kind !== "board" && (
@@ -96,7 +96,7 @@ export const TreeNode = memo(function TreeNode({
           onClick={() => onToggle(node.key)}
           aria-expanded={!isCollapsed}
           aria-label={`${isCollapsed ? "Buka" : "Tutup"} cabang ${labelOf(node)}, ${node.size} orang`}
-          className="absolute -bottom-5 left-1/2 h-7 min-w-12 -translate-x-1/2 rounded-full border-2 border-canvas bg-accent px-2.5 text-[13px] font-bold text-ink hover:bg-silver"
+          className="absolute -bottom-5 left-1/2 h-7 min-w-12 -translate-x-1/2 rounded-full border-2 border-canvas bg-primary px-2.5 text-[13px] font-bold text-white hover:bg-deep"
         >
           {isCollapsed ? `+${node.size}` : node.size}
         </button>
@@ -104,6 +104,9 @@ export const TreeNode = memo(function TreeNode({
     </li>
   );
 });
+
+/** Sudut kartu yang berbentuk daun. */
+const leaf = "rounded-[24px_8px_24px_8px]";
 
 /** Puncak pohon. CEO di baris atas, Direktur di bawahnya. */
 function Board({
@@ -126,7 +129,7 @@ function Board({
             person={person}
             isSelected={person.id === selected}
             onOpen={onOpen}
-            className="size-full rounded-[18px]"
+            className={`size-full ${leaf}`}
           />
         </li>
       ))}
@@ -135,7 +138,7 @@ function Board({
   return (
     <div
       style={{ padding: BOARD.padding }}
-      className="size-full rounded-[32px] bg-linear-to-br from-accent to-silver text-ink"
+      className="size-full rounded-[40px_14px_40px_14px] bg-highlight text-content"
     >
       <div
         style={{ height: BOARD.header }}
@@ -158,14 +161,14 @@ function Board({
         <div
           aria-hidden="true"
           style={{ height: BOARD.link }}
-          className="mx-auto w-1 bg-ink"
+          className="mx-auto w-1 bg-primary"
         />
       )}
       {directors.length > 0 && row(directors)}
       {ceos.length + directors.length === 0 && (
         <p
           style={{ height: BOARD.seat.height }}
-          className="grid place-items-center rounded-[18px] border-2 border-dashed border-ink px-4 text-center text-sm font-semibold"
+          className="grid place-items-center rounded-[18px] border-2 border-dashed border-content px-4 text-center text-sm font-semibold"
         >
           Belum ada CEO atau Direktur. Atur tingkatnya di tombol Jabatan.
         </p>
@@ -193,14 +196,16 @@ function Division({
 }) {
   const { division, head } = node;
   return (
-    <div className="flex size-full flex-col rounded-[24px] border-2 border-steel bg-navy p-1.5">
+    <div className="flex size-full flex-col rounded-[28px_10px_28px_10px] bg-deep p-1.5 text-white">
       <button
         type="button"
         aria-haspopup="dialog"
         onClick={() => onOpen()}
-        className="flex min-h-0 flex-1 items-center gap-2.5 rounded-[16px] px-2.5 text-left hover:bg-navy-light"
+        className="flex min-h-0 flex-1 items-center gap-2.5 rounded-[16px] px-2.5 text-left hover:bg-deep-light"
       >
-        <Icon name="tree" size={24} />
+        <span className="text-highlight">
+          <Icon name="tree" size={24} />
+        </span>
         <span className="min-w-0">
           <span className="block text-xs">
             Divisi{node.size === 0 && ", masih kosong"}
@@ -214,14 +219,14 @@ function Division({
           note="Head divisi"
           isSelected={head.id === selected}
           onOpen={onOpen}
-          className="h-15 rounded-[18px]"
+          className={`h-15 ${leaf}`}
         />
       ) : (
         <button
           type="button"
           aria-haspopup="dialog"
           onClick={() => onOpen()}
-          className="h-15 rounded-[18px] border-2 border-dashed border-steel text-sm font-semibold hover:bg-navy-light"
+          className="h-15 rounded-[24px_8px_24px_8px] border-2 border-dashed border-on-deep text-sm font-semibold hover:bg-deep-light"
         >
           Pilih head divisi
         </button>
@@ -250,9 +255,9 @@ function Seat({
       data-person={person.id}
       aria-haspopup="dialog"
       onClick={() => onOpen(person)}
-      className={`flex items-center gap-2.5 bg-surface px-3 text-left text-content hover:bg-slate ${className} ${isSelected ? "ring-4 ring-navy-bright outline-3 outline-accent" : ""}`}
+      className={`flex items-center gap-2.5 bg-surface px-3 text-left text-content hover:bg-highlight-soft ${className} ${isSelected ? "ring-4 ring-primary" : ""}`}
     >
-      <Avatar id={person.id} name={person.name} />
+      <PersonAvatar name={person.name} />
       <span className="min-w-0">
         <b className="line-clamp-2 text-sm leading-[17px]">{person.name}</b>
         <span className="block truncate text-xs text-muted">

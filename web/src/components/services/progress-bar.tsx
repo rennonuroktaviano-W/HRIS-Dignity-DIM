@@ -14,10 +14,10 @@ export function ProgressBar({
       </span>
       <span
         aria-hidden="true"
-        className="block h-2.5 overflow-hidden rounded-full bg-segment"
+        className="block h-2.5 overflow-hidden rounded-full bg-tint"
       >
         <span
-          className={`block h-full rounded-full ${percent >= 100 ? "bg-success" : "bg-accent"}`}
+          className={`block h-full rounded-full ${percent >= 100 ? "bg-success" : "bg-primary"}`}
           style={{ width: `${Math.min(100, percent)}%` }}
         />
       </span>

@@ -1,9 +1,10 @@
 import "server-only";
 import type { PoolConnection } from "mysql2/promise";
 import type { Client } from "@/types/admin";
+import type { ThemeName } from "@/utils/themes";
 import { ApiError, invalid, text } from "../api";
 import { execute, isDuplicate, query, transaction } from "../db";
-import { readTimezone, readWorkHours } from "../schedule";
+import { readTheme, readTimezone, readWorkHours } from "../schedule";
 import { toLocal } from "../time";
 import { removeUpload } from "../uploads";
 import { paginate, searchPattern } from "../list";
@@ -25,15 +26,16 @@ export async function listClients(search: string, pageInput: number) {
     id: number;
     name: string;
     code: string;
+    theme: ThemeName;
+    logoPath: string | null;
     is_active: number;
     employees: number;
-    hr: string | null;
+    hr: number;
   }>(
-    `SELECT c.id, c.name, c.code, c.is_active,
+    `SELECT c.id, c.name, c.code, c.theme, c.logo_path AS logoPath, c.is_active,
             (SELECT COUNT(*) FROM employees e
              WHERE e.company_id = c.id AND e.is_active) AS employees,
-            (SELECT GROUP_CONCAT(a.login_name ORDER BY a.login_name SEPARATOR ', ')
-             FROM admins a WHERE a.company_id = c.id) AS hr
+            (SELECT COUNT(*) FROM admins a WHERE a.company_id = c.id) AS hr
      FROM companies c WHERE c.name LIKE ? OR c.code LIKE ?
      ORDER BY c.is_active DESC, c.name, c.id
      ${limit}`,
@@ -56,6 +58,8 @@ export async function findClient(id: number) {
     id: number;
     name: string;
     code: string;
+    theme: ThemeName;
+    logo_path: string | null;
     timezone: string;
     work_start: string;
     work_end: string;
@@ -65,7 +69,7 @@ export async function findClient(id: number) {
     offices: number;
     last_login_at: Date | null;
   }>(
-    `SELECT c.id, c.name, c.code, c.timezone, c.work_start, c.work_end,
+    `SELECT c.id, c.name, c.code, c.theme, c.logo_path, c.timezone, c.work_start, c.work_end,
             c.is_active, c.created_at,
             (SELECT COUNT(*) FROM employees e
              WHERE e.company_id = c.id AND e.is_active) AS employees,
@@ -93,6 +97,8 @@ export async function findClient(id: number) {
     id: row.id,
     name: row.name,
     code: row.code,
+    theme: row.theme,
+    logoPath: row.logo_path,
     timezone: row.timezone,
     workStart: row.work_start.slice(0, 5),
     workEnd: row.work_end.slice(0, 5),
@@ -119,6 +125,7 @@ function readClient(form: FormData): Omit<Client, "id"> {
     name: text(form.get("name"), "Isi nama perusahaan", 150),
     code,
     ...readWorkHours(form),
+    theme: readTheme(form),
   };
 }
 
@@ -144,9 +151,16 @@ export async function createClient(form: FormData): Promise<number> {
   return transaction(async (db) => {
     await checkCode(client.code, 0, db);
     const { insertId } = await execute(
-      `INSERT INTO companies (code, name, timezone, work_start, work_end)
-       VALUES (?, ?, ?, ?, ?)`,
-      [client.code, client.name, timezone, client.workStart, client.workEnd],
+      `INSERT INTO companies (code, name, timezone, work_start, work_end, theme)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        client.code,
+        client.name,
+        timezone,
+        client.workStart,
+        client.workEnd,
+        client.theme,
+      ],
       db,
     );
     return insertId;
@@ -164,9 +178,16 @@ export async function updateClient(id: number, form: FormData) {
     if (!found) throw notFound();
     await checkCode(client.code, id, db);
     await execute(
-      `UPDATE companies SET code = ?, name = ?, work_start = ?, work_end = ?
-       WHERE id = ?`,
-      [client.code, client.name, client.workStart, client.workEnd, id],
+      `UPDATE companies SET code = ?, name = ?, work_start = ?, work_end = ?,
+         theme = ? WHERE id = ?`,
+      [
+        client.code,
+        client.name,
+        client.workStart,
+        client.workEnd,
+        client.theme,
+        id,
+      ],
       db,
     );
   }).catch(explainDuplicate);

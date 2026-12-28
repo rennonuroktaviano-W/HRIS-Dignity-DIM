@@ -1,4 +1,5 @@
 import "server-only";
+import { THEME_NAMES } from "@/utils/themes";
 import { choice, invalid } from "./api";
 
 const TIMEZONES = ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"] as const;
@@ -16,6 +17,10 @@ export function readWorkHours(form: FormData) {
   if (workEnd <= workStart) throw invalid("Jam pulang harus setelah jam masuk");
   return { workStart, workEnd };
 }
+
+/** Warna aplikasi perusahaan. */
+export const readTheme = (form: FormData) =>
+  choice(form.get("theme"), THEME_NAMES, "Pilih warna aplikasi");
 
 export const readTimezone = (form: FormData) =>
   choice(form.get("timezone"), TIMEZONES, "Pilih zona waktu");

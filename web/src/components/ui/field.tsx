@@ -13,6 +13,7 @@ import {
   isFirstInvalid,
   type NativeField,
 } from "@/utils/native-input";
+import { Icon, type IconName } from "./icon";
 
 export const control =
   "block h-6 w-full bg-transparent text-left text-base font-semibold text-content outline-none placeholder:font-normal placeholder:text-muted";
@@ -45,6 +46,7 @@ export function Frame({
   hint,
   error,
   frameRef,
+  icon,
   action,
   children,
 }: {
@@ -53,6 +55,7 @@ export function Frame({
   hint?: string;
   error?: string;
   frameRef?: Ref<HTMLDivElement>;
+  icon?: IconName;
   /** Tombol atau ikon di sisi kanan. */
   action?: ReactNode;
   children: ReactNode;
@@ -61,10 +64,15 @@ export function Frame({
     <div className="min-w-0">
       <div
         ref={frameRef}
-        className={`relative flex items-center gap-2 rounded-[18px] border-2 px-4 py-2 transition focus-within:border-accent focus-within:bg-segment has-[input:disabled]:opacity-60 ${
+        className={`relative flex items-center gap-2 rounded-[20px] border-2 px-4 py-2 transition focus-within:border-primary has-[input:disabled]:opacity-60 ${
           error ? "border-danger bg-danger-soft" : "border-transparent bg-field"
         }`}
       >
+        {icon && (
+          <span className="mr-1 text-primary">
+            <Icon name={icon} />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <label
             id={`${id}-label`}
@@ -99,14 +107,18 @@ export function Frame({
 export function TextField({
   label,
   hint,
+  icon,
   action,
   onChange,
   ...input
-}: FieldProps & ComponentProps<"input"> & { action?: ReactNode }) {
+}: FieldProps & ComponentProps<"input"> & {
+    icon?: IconName;
+    action?: ReactNode;
+  }) {
   const id = useId();
   const { error, clearError, showInvalid } = useFieldError();
   return (
-    <Frame id={id} label={label} hint={hint} error={error} action={action}>
+    <Frame id={id} label={label} hint={hint} error={error} icon={icon} action={action}>
       <input
         id={id}
         aria-describedby={error || hint ? `${id}-hint` : undefined}
@@ -159,7 +171,7 @@ export function CheckField({
   ...input
 }: FieldProps & ComponentProps<"input">) {
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-[18px] border-2 border-transparent bg-field px-4 py-2.5 transition hover:bg-segment has-checked:border-accent has-checked:bg-segment has-disabled:cursor-not-allowed has-disabled:opacity-60">
+    <label className="flex cursor-pointer items-center gap-4 rounded-[20px] border-2 border-transparent bg-field px-4 py-2.5 transition hover:border-line has-checked:border-primary has-disabled:cursor-not-allowed has-disabled:opacity-60">
       <input type="checkbox" className="size-6" {...input} />
       <span>
         <span className="block text-[15px] font-semibold">{label}</span>

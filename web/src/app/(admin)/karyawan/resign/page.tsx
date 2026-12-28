@@ -5,7 +5,7 @@ import { FilterTabs } from "@/components/ui/filter-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import { listResign, type ResignFilter } from "@/lib/server/admin/resign";
 import { requireHr } from "@/lib/server/admin/session";
 
@@ -57,8 +57,8 @@ export default async function ResignPage({
           isActive: result.filter === value,
         }))}
       />
-      <section className={panel}>
-        <Form action="/karyawan/resign" className="mb-3 flex gap-2">
+      <section>
+        <Form action="/karyawan/resign" className="mb-4 flex gap-2">
           {result.filter && (
             <input type="hidden" name="status" value={result.filter} />
           )}
@@ -70,7 +70,7 @@ export default async function ResignPage({
         {result.rows.length > 0 ? (
           <ResignList rows={result.rows} />
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             {search || result.filter
               ? "Tidak ada pengajuan yang cocok."
               : "Belum ada pengajuan resign."}

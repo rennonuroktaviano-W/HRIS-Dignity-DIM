@@ -16,12 +16,12 @@ export default async function EditClientPage({
   const id = parseId((await params).id);
   const client = id && (await findClient(id));
   if (!client) notFound();
-  const { name, code, workStart, workEnd } = client;
+  const { name, code, workStart, workEnd, theme } = client;
   return (
     <>
       <PageHeader title="Ubah perusahaan" backHref={`/pemilik/klien/${client.id}`} />
       <FreshOnReturn>
-        <ClientForm client={{ id: client.id, name, code, workStart, workEnd }} />
+        <ClientForm client={{ id: client.id, name, code, workStart, workEnd, theme }} />
       </FreshOnReturn>
     </>
   );

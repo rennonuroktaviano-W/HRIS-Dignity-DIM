@@ -26,6 +26,7 @@ export function ProfileForm({ profile }: { profile: CompanyProfile }) {
       <div className="grid items-start gap-3 sm:grid-cols-2">
         <TextField
           label="Nama perusahaan"
+          icon="building"
           name="name"
           defaultValue={profile.name}
           maxLength={150}
@@ -33,6 +34,7 @@ export function ProfileForm({ profile }: { profile: CompanyProfile }) {
         />
         <TextField
           label="Kode perusahaan"
+          icon="lock"
           name="code"
           defaultValue={profile.code}
           hint="Hanya bisa diganti tim Dignity."
@@ -40,6 +42,7 @@ export function ProfileForm({ profile }: { profile: CompanyProfile }) {
         />
         <TextField
           label="Bidang usaha"
+          icon="briefcase"
           name="industry"
           defaultValue={profile.industry ?? ""}
           placeholder="Contoh: Konstruksi"
@@ -47,6 +50,7 @@ export function ProfileForm({ profile }: { profile: CompanyProfile }) {
         />
         <TextField
           label="NPWP"
+          icon="document"
           name="taxId"
           defaultValue={profile.taxId ?? ""}
           inputMode="numeric"
@@ -55,6 +59,7 @@ export function ProfileForm({ profile }: { profile: CompanyProfile }) {
         />
         <TextField
           label="Telepon"
+          icon="phone"
           name="phone"
           type="tel"
           defaultValue={profile.phone ?? ""}
@@ -63,6 +68,7 @@ export function ProfileForm({ profile }: { profile: CompanyProfile }) {
         />
         <TextField
           label="Email"
+          icon="mail"
           name="email"
           type="email"
           defaultValue={profile.email ?? ""}

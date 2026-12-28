@@ -33,7 +33,7 @@ export function ScheduleForm({
       className={`${panel} grid gap-4`}
     >
       <div>
-        <h2 className="text-[19px] font-bold">Jam kerja</h2>
+        <h2 className="font-display text-[21px] leading-7 font-bold">Jam kerja</h2>
         <p className="mt-0.5 text-[15px] text-muted">
           Senin sampai Jumat. Absen setelah jam masuk tercatat terlambat. Absen
           yang sudah masuk tidak berubah.

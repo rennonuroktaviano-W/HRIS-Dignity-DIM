@@ -7,7 +7,7 @@ import { FilterTabs } from "@/components/ui/filter-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import { listLeave } from "@/lib/server/admin/leave";
 import { requireHr } from "@/lib/server/admin/session";
 import type { ReviewStatus } from "@/types/admin";
@@ -56,8 +56,8 @@ export default async function LeavePage({ searchParams }: PageProps<"/cuti">) {
           isActive: result.status === filter,
         }))}
       />
-      <section className={panel}>
-        <Form action="/cuti" className="mb-3 flex gap-2">
+      <section>
+        <Form action="/cuti" className="mb-4 flex gap-2">
           {result.status && (
             <input type="hidden" name="status" value={result.status} />
           )}
@@ -69,7 +69,7 @@ export default async function LeavePage({ searchParams }: PageProps<"/cuti">) {
         {result.rows.length > 0 ? (
           <LeaveList rows={result.rows} />
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             {search || result.status
               ? "Tidak ada pengajuan yang cocok."
               : "Belum ada pengajuan cuti atau izin."}

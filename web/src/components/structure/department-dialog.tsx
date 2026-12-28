@@ -97,7 +97,7 @@ export function DepartmentDialog({
         </div>
       </form>
       {department && (
-        <div className="grid border-t border-segment pt-5">
+        <div className="grid border-t border-line pt-5">
           <DeleteUnit
             label="Hapus departemen"
             warning="Anggotanya tidak terhapus dan tetap di divisi yang sama."

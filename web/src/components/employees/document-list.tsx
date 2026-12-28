@@ -14,7 +14,7 @@ export function DocumentList({ documents }: { documents: EmployeeDocument[] }) {
   ][];
   return (
     <section id="dokumen" className={`${panel} scroll-mt-5`}>
-      <h2 className="text-[19px] font-bold">Dokumen</h2>
+      <h2 className="font-display text-[21px] leading-7 font-bold">Dokumen</h2>
       <p className="mt-0.5 mb-3.5 text-[15px] text-muted">
         Diunggah karyawan dari aplikasi.
       </p>
@@ -48,11 +48,11 @@ function DocumentRow({
   document?: EmployeeDocument;
 }) {
   return (
-    <li className="flex min-h-18 flex-wrap items-center gap-3 rounded-2xl bg-row p-3">
+    <li className="flex min-h-18 flex-wrap items-center gap-3 rounded-2xl bg-field p-3">
       <span
-        className={`grid size-12 shrink-0 place-items-center rounded-2xl text-silver ${document ? "bg-navy" : "bg-field"}`}
+        className={`grid size-12 shrink-0 place-items-center rounded-2xl ${document ? "bg-success-soft text-success" : "bg-tint text-muted"}`}
       >
-        <Icon name="document" />
+        <Icon name={document ? "check" : "document"} />
       </span>
       <div className="min-w-0 flex-1 basis-40">
         <b className="block text-[15px] wrap-break-word">{label}</b>

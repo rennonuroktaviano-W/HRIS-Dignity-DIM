@@ -21,7 +21,7 @@ export function ProofCard({
   return (
     <section className={`${panel} grid content-start gap-5`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[19px] font-bold">{title}</h2>
+        <h2 className="font-display text-[21px] leading-7 font-bold">{title}</h2>
         {outside ? (
           <Tag tone={REVIEW[outside.review].tone}>
             {REVIEW[outside.review].label}

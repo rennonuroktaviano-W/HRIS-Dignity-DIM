@@ -91,7 +91,7 @@ function PositionRow({ position }: { position: OrgPosition }) {
   const save = useServerAction(savePositionAction, () => setDraft(null));
   const remove = useServerAction(deletePositionAction);
   return (
-    <li className="rounded-2xl bg-row py-2 pr-2 pl-4">
+    <li className="rounded-2xl bg-field py-2 pr-2 pl-4">
       {draft === null ? (
         <div className="flex items-center gap-1">
           <p className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ function PositionRow({ position }: { position: OrgPosition }) {
             type="button"
             onClick={() => setDraft(position.name)}
             aria-label={`Ubah ${position.name}`}
-            className={`${linkStyle} text-silver hover:bg-segment`}
+            className={`${linkStyle} text-primary hover:bg-tint`}
           >
             Ubah
           </button>
@@ -136,7 +136,7 @@ function PositionRow({ position }: { position: OrgPosition }) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             aria-label={`Nama baru ${position.name}`}
-            className="h-12 min-w-0 rounded-[18px] border border-segment bg-field px-4 font-semibold"
+            className="h-12 min-w-0 rounded-[18px] border border-line bg-field px-4 font-semibold"
           />
           <SelectField
             label="Tingkat"
@@ -149,7 +149,7 @@ function PositionRow({ position }: { position: OrgPosition }) {
           <button
             type="submit"
             disabled={save.isPending || !draft.trim()}
-            className={`${linkStyle} text-silver hover:bg-segment`}
+            className={`${linkStyle} text-primary hover:bg-tint`}
           >
             Simpan
           </button>
@@ -159,7 +159,7 @@ function PositionRow({ position }: { position: OrgPosition }) {
               setDraft(null);
               setLevel(String(position.boardLevel ?? 0));
             }}
-            className={`${linkStyle} hover:bg-segment`}
+            className={`${linkStyle} hover:bg-tint`}
           >
             Batal
           </button>

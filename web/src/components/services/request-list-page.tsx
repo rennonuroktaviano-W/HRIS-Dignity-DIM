@@ -1,11 +1,13 @@
 import Form from "next/form";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PersonAvatar } from "@/components/ui/person-avatar";
+import { ServiceTabs } from "./service-tabs";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 
 const columns =
   "lg:grid-cols-[1.4fr_1.4fr_1fr_0.9fr] lg:items-center lg:gap-4";
@@ -55,7 +57,8 @@ export function RequestListPage<F extends string>({
   ];
   return (
     <>
-      <PageHeader title={title} description={description} backHref="/layanan" />
+      <PageHeader title={title} description={description} />
+      <ServiceTabs />
       <FilterTabs
         label="Saring status"
         items={tabs.map(([value, label]) => ({
@@ -65,8 +68,8 @@ export function RequestListPage<F extends string>({
           isActive: result.filter === value,
         }))}
       />
-      <section className={panel}>
-        <Form action={path} className="mb-3 flex gap-2">
+      <section>
+        <Form action={path} className="mb-4 flex gap-2">
           {result.filter && (
             <input type="hidden" name="status" value={result.filter} />
           )}
@@ -76,28 +79,29 @@ export function RequestListPage<F extends string>({
           </button>
         </Form>
         {rows.length > 0 ? (
-          <>
+          <div className={list.frame}>
             <div
               aria-hidden="true"
-              className={`hidden h-9 px-4 text-[13px] text-muted lg:grid ${columns}`}
+              className={`${list.head} ${columns}`}
             >
               {headings.map((heading) => (
                 <span key={heading}>{heading}</span>
               ))}
             </div>
-            <ul>
+            <ul className={list.body}>
               {rows.map((row) => (
-                <li key={row.id} className="group">
+                <li key={row.id}>
                   <Link
                     href={`${path}/${row.id}`}
-                    className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
+                    className={`grid gap-1 ${list.row} ${columns}`}
                   >
-                    <span className="min-w-0">
-                      <b className="block font-bold wrap-break-word">
-                        {row.name}
-                      </b>
-                      <span className="block text-[13px] text-muted">
-                        {row.position}
+                    <span className="flex min-w-0 items-center gap-3">
+                      <PersonAvatar name={row.name} />
+                      <span className="min-w-0">
+                        <b className="block font-bold wrap-break-word">{row.name}</b>
+                        <span className="block text-[13px] text-muted">
+                          {row.position}
+                        </span>
                       </span>
                     </span>
                     {row.cells.map((cell, index) => (
@@ -109,9 +113,9 @@ export function RequestListPage<F extends string>({
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             {result.search || result.filter
               ? "Tidak ada data yang cocok."
               : empty}

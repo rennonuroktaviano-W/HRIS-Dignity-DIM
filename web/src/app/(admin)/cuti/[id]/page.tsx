@@ -40,7 +40,7 @@ export default async function LeaveDetailPage({
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <section className={`${panel} grid gap-5`}>
-          <h2 className="text-[19px] font-bold">Pengajuan</h2>
+          <h2 className="font-display text-[21px] leading-7 font-bold">Pengajuan</h2>
           <Facts
             rows={[
               ["Jenis", type],
@@ -82,7 +82,7 @@ export default async function LeaveDetailPage({
           </Link>
         </section>
         <section className={`${panel} grid gap-5`}>
-          <h2 className="text-[19px] font-bold">Foto lampiran</h2>
+          <h2 className="font-display text-[21px] leading-7 font-bold">Foto lampiran</h2>
           {leave.hasPhoto ? (
             <Photo
               src={`/cuti/foto/${leave.id}`}

@@ -7,6 +7,7 @@ import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { listQuotas } from "@/lib/server/admin/quotas";
 import { invalidMessage } from "@/utils/native-input";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 type Row = Awaited<ReturnType<typeof listQuotas>>["rows"][number];
 
@@ -31,11 +32,14 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
   ];
   return (
     <li
-      className={`grid gap-3 rounded-2xl px-4 py-3 text-[15px] leading-[21px] odd:bg-row ${quotaColumns}`}
+      className={`grid gap-3 px-5 py-3 text-[15px] leading-[21px] ${quotaColumns}`}
     >
-      <div className="min-w-0">
-        <b className="block wrap-break-word">{row.name}</b>
-        <span className="block text-[13px] text-muted">{row.position}</span>
+      <div className="flex min-w-0 items-center gap-3">
+        <PersonAvatar name={row.name} />
+        <p className="min-w-0">
+          <b className="block wrap-break-word">{row.name}</b>
+          <span className="block text-[13px] text-muted">{row.position}</span>
+        </p>
       </div>
       <dl className="grid grid-cols-3 gap-3 lg:contents">
         {facts.map((fact) => (
@@ -72,7 +76,7 @@ export function QuotaRow({ row, year }: { row: Row; year: number }) {
               setIsSaved(false);
             }}
             aria-label={`Jatah cuti ${row.name}`}
-            className="h-12 w-20 rounded-2xl border border-segment bg-field px-3 text-center text-base font-bold outline-none focus:border-accent focus:ring-2 focus:ring-accent"
+            className="h-12 w-20 rounded-2xl border border-transparent bg-field px-3 text-center text-base font-bold outline-none focus:border-primary focus:ring-2 focus:ring-primary"
           />
           <span className="text-muted">hari</span>
           <button

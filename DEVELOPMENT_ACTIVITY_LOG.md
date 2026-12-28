@@ -1095,3 +1095,43 @@ Semua layar aplikasi memakai desain terang yang sudah disetujui, dengan beranda 
 
 **Commit terkait:**
 - Menerapkan desain terang baru di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tampilan baru web admin dan warna perusahaan
+
+**Ringkasan:**
+Panel HR dan panel pemilik memakai desain terang yang sama dengan aplikasi karyawan. HR punya beranda, dan setiap perusahaan bisa memilih warnanya.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Beranda HR berisi absen hari ini, pengajuan yang perlu dicek, kehadiran minggu lalu, dan pengumuman terakhir.
+- [x] Pilihan lima warna aplikasi di Kantor, lengkap dengan contoh tampilan di HP.
+- [x] Pilihan warna awal saat pemilik membuat atau mengubah perusahaan.
+- [x] Kartu perusahaan di panel pemilik memakai warna dan logo perusahaannya.
+
+#### UI Update
+- [x] Tema terang di semua halaman HR, pemilik, login, dan layar PIN.
+- [x] Gambar wajah sederhana di daftar karyawan.
+- [x] Pohon struktur memakai warna perusahaan dengan kartu berbentuk daun.
+- [x] Tab layanan menggantikan halaman menu Layanan.
+- [x] Tombol tambah, edit, dan resign pindah ke atas halaman Karyawan.
+
+#### Logic Update
+- [x] HR masuk ke beranda setelah login.
+- [x] Panel HR ikut berubah warna setelah pilihan disimpan.
+
+#### Backend Update
+- [x] API login dan profil mengirim warna perusahaan ke aplikasi karyawan.
+- [x] Logo klien hanya bisa dibuka pemilik yang sudah masuk.
+
+#### Database Update
+- [x] Kolom `theme` di `companies` lewat `013_warna_perusahaan.sql`, sudah dipasang di `hris_v2`.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menerapkan desain terang baru di web admin

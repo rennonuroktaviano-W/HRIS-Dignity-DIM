@@ -46,8 +46,8 @@ export default async function TicketPage({
               <p
                 className={`w-fit max-w-full rounded-[20px] px-4 py-3 text-[15px] leading-6 wrap-break-word whitespace-pre-line ${
                   message.isHr
-                    ? "ml-auto rounded-tr-md bg-accent text-ink"
-                    : "rounded-tl-md bg-field"
+                    ? "ml-auto rounded-br-md bg-deep text-white"
+                    : "rounded-bl-md bg-field"
                 }`}
               >
                 {message.body}
@@ -56,7 +56,7 @@ export default async function TicketPage({
           ))}
         </ul>
         {ticket.status === "closed" ? (
-          <p className="border-t border-segment pt-5 text-muted">
+          <p className="border-t border-line pt-5 text-muted">
             Tiket ini sudah selesai. Karyawan bisa membuat tiket baru.
           </p>
         ) : (

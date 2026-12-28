@@ -3,14 +3,15 @@ import { PayslipRow } from "@/components/services/payslip-row";
 import { PeriodSearch } from "@/components/services/period-search";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
-import { panel } from "@/components/ui/styles";
+import { list } from "@/components/ui/styles";
 import { listCompanyPayslips } from "@/lib/server/admin/payslips";
 import { readListInput } from "@/lib/server/admin/requests";
 import { requireHr } from "@/lib/server/admin/session";
 import { periodOptions, pickPeriod } from "@/lib/server/periods";
 import { longMonth } from "@/utils/format";
+import { ServiceTabs } from "@/components/services/service-tabs";
 
-export const metadata: Metadata = { title: "Pay slip" };
+export const metadata: Metadata = { title: "Slip gaji" };
 
 const PATH = "/layanan/slip-gaji";
 
@@ -25,11 +26,11 @@ export default async function PayslipsPage({
   return (
     <>
       <PageHeader
-        title="Pay slip"
+        title="Slip gaji"
         description={`${longMonth(period)}, ${result.filled} dari ${result.total} karyawan sudah ada slipnya`}
-        backHref="/layanan"
       />
-      <section className={panel}>
+      <ServiceTabs />
+      <section>
         <PeriodSearch
           path={PATH}
           period={period}
@@ -41,11 +42,11 @@ export default async function PayslipsPage({
           miliknya sendiri.
         </p>
         {result.rows.length === 0 && (
-          <p className="py-8 text-center text-muted">
+          <p className={list.empty}>
             Tidak ada karyawan yang cocok.
           </p>
         )}
-        <ul className="grid gap-2">
+        <ul className={`${list.frame} ${list.body} empty:hidden`}>
           {result.rows.map((row) => (
             <PayslipRow
               key={`${row.employeeId}-${period}`}

@@ -9,6 +9,7 @@ import {
   WorkOutsideSwitch,
 } from "@/components/employees/employee-actions";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
+import { Icon } from "@/components/ui/icon";
 import { IdCard } from "@/components/ui/id-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { buttons, panel } from "@/components/ui/styles";
@@ -49,18 +50,26 @@ export default async function EmployeePage({
     <>
       <PageHeader
         title={employee.name}
-        description={employee.position}
+        description={`NIK ${employee.number}`}
         backHref="/karyawan"
       >
-        {employee.isHr && <Tag tone="brand">HR</Tag>}
-        <Tag tone={employee.isActive ? "success" : "neutral"}>
-          {employee.isActive ? "Aktif" : "Nonaktif"}
-        </Tag>
+        <Link
+          href={`/karyawan/${employee.id}/ubah`}
+          className={buttons.primary}
+        >
+          <Icon name="edit" size={20} />
+          Ubah data
+        </Link>
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-[334px_minmax(0,1fr)]">
-        <section className="grid gap-9 overflow-hidden glass rounded-[26px] px-6 py-9">
-          <IdCard name={employee.name} code={employee.companyCode} />
-          <dl className="grid gap-3 text-[15px]">
+        <section className="grid gap-4">
+          <IdCard name={employee.name} text={employee.position}>
+            {employee.isHr && <Tag tone="info">HR</Tag>}
+            <Tag tone={employee.isActive ? "brand" : "neutral"}>
+              {employee.isActive ? "Aktif" : "Nonaktif"}
+            </Tag>
+          </IdCard>
+          <dl className={`${panel} grid gap-3 text-[15px]`}>
             {facts.map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4">
                 <dt className="shrink-0 text-muted">{label}</dt>
@@ -70,12 +79,6 @@ export default async function EmployeePage({
               </div>
             ))}
           </dl>
-          <Link
-            href={`/karyawan/${employee.id}/ubah`}
-            className={buttons.soft}
-          >
-            Ubah data
-          </Link>
         </section>
         <div className="grid gap-4">
           {isSelf ? (
@@ -113,11 +116,11 @@ export default async function EmployeePage({
             />
           </Row>
           <section className={panel}>
-            <h2 className="text-[19px] font-bold">Bulan ini</h2>
+            <h2 className="font-display text-[21px] leading-7 font-bold">Bulan ini</h2>
             <dl className="mt-3.5 grid grid-cols-3 gap-3">
-              <Stat label="Hadir" value={summary.present} tone="bg-accent text-ink" />
-              <Stat label="Terlambat" value={summary.late} tone="bg-navy-bright" />
-              <Stat label="Sisa cuti" value={summary.leaveLeft} tone="bg-segment" />
+              <Stat label="Hadir" value={summary.present} tone="bg-highlight text-content" />
+              <Stat label="Terlambat" value={summary.late} tone="bg-warning-soft text-warning" />
+              <Stat label="Sisa cuti" value={summary.leaveLeft} tone="bg-surface" />
             </dl>
           </section>
           <DocumentList documents={documents} />
@@ -153,7 +156,7 @@ function Row({
       className={`${panel} flex flex-wrap items-center justify-between gap-x-5 gap-y-4`}
     >
       <div className="min-w-0 flex-1 basis-52">
-        <h2 className="text-[19px] font-bold">{title}</h2>
+        <h2 className="font-display text-[21px] leading-7 font-bold">{title}</h2>
         <p className="mt-0.5 text-[15px] text-muted">{text}</p>
       </div>
       {children}
@@ -173,7 +176,7 @@ function Stat({
   return (
     <div className={`flex flex-col-reverse rounded-3xl px-4 py-4 sm:px-5 ${tone}`}>
       <dt className="text-sm sm:text-[15px]">{label}</dt>
-      <dd className="text-[34px] leading-10 font-bold tracking-tight sm:text-[40px] sm:leading-[46px]">
+      <dd className="font-display text-[34px] leading-10 font-bold tracking-tight sm:text-[40px] sm:leading-[46px]">
         {value}
       </dd>
     </div>

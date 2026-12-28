@@ -4,7 +4,7 @@ import { RecapTable } from "@/components/attendance/recap-table";
 import { SelectField } from "@/components/ui/select-field";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons } from "@/components/ui/styles";
 import { monthlyRecap } from "@/lib/server/admin/recap";
 import { requireHr } from "@/lib/server/admin/session";
 import { longDate, longMonth } from "@/utils/format";
@@ -34,7 +34,7 @@ export default async function RecapPage({
           Unduh Excel
         </a>
       </PageHeader>
-      <section className={panel}>
+      <section>
         <Form action="/absen/rekap" className="mb-4 flex items-center gap-2">
           <div className="w-52">
             <SelectField

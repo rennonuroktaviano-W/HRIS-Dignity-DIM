@@ -2,16 +2,17 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { ownerLoginAction } from "@/app/pemilik/masuk/actions";
+import { DignityMark } from "@/components/layout/app-shell";
+import { BrandPattern } from "@/components/ui/brand-pattern";
 import { Icon } from "@/components/ui/icon";
 import { useServerAction } from "@/hooks/use-server-action";
-import { LoginFrame } from "./login-frame";
 
 const LENGTH = 4;
 const ERASE = "Backspace";
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", ERASE];
 
 const keyStyle =
-  "grid aspect-square w-full touch-manipulation place-items-center rounded-full text-[28px] font-bold transition duration-150 select-none active:scale-90 disabled:opacity-50";
+  "grid h-17 w-full touch-manipulation place-items-center rounded-[24px] font-display text-[28px] font-bold transition duration-150 select-none active:scale-90 disabled:opacity-50";
 
 /** Login pemilik: PIN langsung dikirim begitu angka keempat ditekan. */
 export function PinScreen() {
@@ -71,66 +72,70 @@ export function PinScreen() {
   }, []);
 
   return (
-    <LoginFrame
-      card={{ name: "Dignity", code: "PEMILIK" }}
-      title="Masukkan PIN"
-      description="Khusus pemilik Dignity"
-      help="HR perusahaan masuk lewat halaman admin"
-      isCompact
-    >
-      <div
-        className={`flex justify-center gap-5 py-3 ${hasFailed ? "animate-shake" : ""}`}
-      >
-        {Array.from({ length: LENGTH }, (_, index) => (
-          <span
-            key={index}
-            className={`size-5 rounded-full border-2 transition duration-200 ${
-              index < pin.length
-                ? "scale-110 border-accent bg-accent"
-                : hasFailed
-                  ? "border-danger"
-                  : "border-steel"
-            } ${isLocked ? "animate-pulse" : ""}`}
-          />
-        ))}
+    <main className="relative grid flex-1 place-items-center overflow-hidden bg-deep p-4 text-white">
+      <BrandPattern seed={5} columns={24} rows={16} gaps={0.12} isQuiet />
+      <div className="relative w-full max-w-[360px] animate-rise rounded-[40px] bg-deep px-7 py-9 text-center">
+        <span className="mx-auto mb-5 grid size-16 place-items-center rounded-[22px] bg-surface">
+          <DignityMark className="size-11" />
+        </span>
+        <h1 className="font-display text-[32px] leading-10 font-bold tracking-tight">
+          Masukkan PIN
+        </h1>
+        <p className="text-[15px] text-on-deep">Empat angka untuk membuka panel</p>
+        <div
+          className={`flex justify-center gap-5 py-3 ${hasFailed ? "animate-shake" : ""}`}
+        >
+          {Array.from({ length: LENGTH }, (_, index) => (
+            <span
+              key={index}
+              className={`size-5 rounded-full border-2 transition duration-200 ${
+                index < pin.length
+                  ? "scale-110 border-highlight bg-highlight"
+                  : hasFailed
+                    ? "border-danger-soft"
+                    : "border-on-deep"
+              } ${isLocked ? "animate-pulse" : ""}`}
+            />
+          ))}
+        </div>
+        <p role="status" className="sr-only">
+          {isLocked ? "Memeriksa PIN" : `${pin.length} dari ${LENGTH} angka terisi`}
+        </p>
+        <p
+          role="alert"
+          className="grid min-h-12 place-items-center text-center text-sm font-semibold text-danger-soft"
+        >
+          {hasFailed && error}
+        </p>
+        <div
+          role="group"
+          aria-label="Tombol PIN"
+          className="mx-auto grid grid-cols-3 gap-3"
+        >
+          {KEYS.map((key) =>
+            key === "" ? (
+              <span key="kosong" />
+            ) : (
+              <button
+                key={key}
+                type="button"
+                disabled={isLocked || (key === ERASE && pin === "")}
+                aria-label={key === ERASE ? "Hapus angka terakhir" : undefined}
+                onClick={() => press(key)}
+                className={`${keyStyle} ${
+                  key === ERASE
+                    ? "text-on-deep hover:bg-deep-light"
+                    : typed === key
+                      ? "scale-90 bg-highlight text-content"
+                      : "bg-deep-light hover:bg-primary active:bg-highlight active:text-content"
+                }`}
+              >
+                {key === ERASE ? <Icon name="erase" size={28} /> : key}
+              </button>
+            ),
+          )}
+        </div>
       </div>
-      <p role="status" className="sr-only">
-        {isLocked ? "Memeriksa PIN" : `${pin.length} dari ${LENGTH} angka terisi`}
-      </p>
-      <p
-        role="alert"
-        className="grid min-h-12 place-items-center text-center text-sm text-danger"
-      >
-        {hasFailed && error}
-      </p>
-      <div
-        role="group"
-        aria-label="Tombol PIN"
-        className="mx-auto grid max-w-[288px] grid-cols-3 gap-x-6 gap-y-3.5"
-      >
-        {KEYS.map((key) =>
-          key === "" ? (
-            <span key="kosong" />
-          ) : (
-            <button
-              key={key}
-              type="button"
-              disabled={isLocked || (key === ERASE && pin === "")}
-              aria-label={key === ERASE ? "Hapus angka terakhir" : undefined}
-              onClick={() => press(key)}
-              className={`${keyStyle} ${
-                key === ERASE
-                  ? "text-muted hover:bg-field"
-                  : typed === key
-                    ? "scale-90 bg-accent text-ink"
-                    : "bg-field hover:bg-segment active:bg-accent active:text-ink"
-              }`}
-            >
-              {key === ERASE ? <Icon name="erase" size={28} /> : key}
-            </button>
-          ),
-        )}
-      </div>
-    </LoginFrame>
+    </main>
   );
 }

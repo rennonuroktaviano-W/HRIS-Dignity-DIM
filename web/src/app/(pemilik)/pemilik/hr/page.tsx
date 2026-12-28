@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import { listHr } from "@/lib/server/owner/hr";
 import { requireOwner } from "@/lib/server/owner/session";
 
@@ -35,8 +35,8 @@ export default async function HrPage({
           Buat akun HR
         </Link>
       </PageHeader>
-      <section className={panel}>
-        <Form action="/pemilik/hr" className="mb-3 flex gap-2">
+      <section>
+        <Form action="/pemilik/hr" className="mb-4 flex gap-2">
           <SearchField label="Cari nama atau perusahaan" value={search} />
           <button type="submit" className={buttons.soft}>
             Cari
@@ -45,7 +45,7 @@ export default async function HrPage({
         {result.accounts.length > 0 ? (
           <HrList accounts={result.accounts} />
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             {search ? "Tidak ada akun yang cocok." : "Belum ada akun HR."}
           </p>
         )}

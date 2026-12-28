@@ -1,3 +1,5 @@
+import type { ThemeName } from "@/utils/themes";
+
 export type ActionResult<T extends object = object> =
   | ({ ok: true } & T)
   | { ok: false; error: string };
@@ -106,6 +108,7 @@ export type Client = {
   code: string;
   workStart: string;
   workEnd: string;
+  theme: ThemeName;
 };
 
 /** Profil perusahaan yang diisi HR. */
@@ -118,4 +121,5 @@ export type CompanyProfile = {
   email: string | null;
   website: string | null;
   address: string | null;
+  theme: ThemeName;
 };

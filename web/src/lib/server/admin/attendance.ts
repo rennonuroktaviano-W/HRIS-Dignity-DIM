@@ -73,13 +73,7 @@ function toRow(user: CurrentUser, row: DayRow) {
 export type AttendanceRow = ReturnType<typeof toRow>;
 
 /** Semua karyawan pada satu tanggal, termasuk yang belum absen. */
-export async function dailyAttendance(
-  user: CurrentUser,
-  filter: { date: unknown; search: string; status: unknown; page: number },
-) {
-  const today = localDate(new Date(), user.timezone);
-  const date =
-    isDate(filter.date) && filter.date <= today ? filter.date : today;
+export async function attendanceOn(user: CurrentUser, date: string) {
   const [rows, [holiday]] = await Promise.all([
     query<DayRow>(
       `SELECT ${DAY_COLUMNS},
@@ -102,6 +96,22 @@ export async function dailyAttendance(
       everyone.filter((row) => row.status === status).length,
     ]),
   ) as Record<DayStatus, number>;
+  return {
+    everyone,
+    counts,
+    dayOff: holiday?.name ?? (isWeekend(date) ? "Akhir pekan" : null),
+  };
+}
+
+/** Daftar satu tanggal dengan saringan dan halaman. */
+export async function dailyAttendance(
+  user: CurrentUser,
+  filter: { date: unknown; search: string; status: unknown; page: number },
+) {
+  const today = localDate(new Date(), user.timezone);
+  const date =
+    isDate(filter.date) && filter.date <= today ? filter.date : today;
+  const { everyone, counts, dayOff } = await attendanceOn(user, date);
 
   const status = DAY_STATUSES.find((value) => value === filter.status) ?? null;
   const search = filter.search.toLowerCase();
@@ -115,7 +125,7 @@ export async function dailyAttendance(
   return {
     date,
     today,
-    dayOff: holiday?.name ?? (isWeekend(date) ? "Akhir pekan" : null),
+    dayOff,
     counts,
     status,
     page,

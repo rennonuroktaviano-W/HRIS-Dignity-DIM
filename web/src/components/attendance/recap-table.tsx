@@ -13,15 +13,15 @@ const COLUMNS = [
 
 export function RecapTable({ rows }: { rows: Recap["rows"] }) {
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Rekap absen">
+    <div className="overflow-x-auto rounded-[24px] border border-line" tabIndex={0} role="region" aria-label="Rekap absen">
       <table className="w-full min-w-[820px] text-[15px]">
         <thead>
           <tr className="text-[13px] text-muted">
-            <th scope="col" className="px-4 py-2 text-left font-normal">
+            <th scope="col" className="px-5 py-3 text-left font-normal">
               Nama
             </th>
             {COLUMNS.map(([key, label]) => (
-              <th key={key} scope="col" className="px-3 py-2 text-right font-normal">
+              <th key={key} scope="col" className="px-3 py-3 text-right last:pr-5 font-normal">
                 {label}
               </th>
             ))}
@@ -29,10 +29,10 @@ export function RecapTable({ rows }: { rows: Recap["rows"] }) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="odd:bg-row">
+            <tr key={row.id} className="border-t border-line transition hover:bg-canvas">
               <th
                 scope="row"
-                className="rounded-l-2xl px-4 py-3 text-left font-normal"
+                className="px-5 py-3 text-left font-normal"
               >
                 <Link
                   href={`/karyawan/${row.id}`}
@@ -48,7 +48,7 @@ export function RecapTable({ rows }: { rows: Recap["rows"] }) {
               {COLUMNS.map(([key]) => (
                 <td
                   key={key}
-                  className={`px-3 py-3 text-right tabular-nums last:rounded-r-2xl ${row[key] ? "font-semibold" : "text-muted"}`}
+                  className={`px-3 py-3 text-right tabular-nums last:pr-5 ${row[key] ? "font-semibold" : "text-muted"}`}
                 >
                   {row[key]}
                 </td>

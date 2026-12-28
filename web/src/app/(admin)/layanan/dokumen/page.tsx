@@ -5,10 +5,12 @@ import { ProgressBar } from "@/components/services/progress-bar";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import { listCompanyDocuments } from "@/lib/server/admin/documents";
 import { readListInput } from "@/lib/server/admin/requests";
 import { requireHr } from "@/lib/server/admin/session";
+import { PersonAvatar } from "@/components/ui/person-avatar";
+import { ServiceTabs } from "@/components/services/service-tabs";
 
 export const metadata: Metadata = { title: "Dokumen karyawan" };
 
@@ -25,31 +27,34 @@ export default async function DocumentsPage({
       <PageHeader
         title="Dokumen karyawan"
         description="Diunggah karyawan dari aplikasi"
-        backHref="/layanan"
       />
-      <section className={panel}>
-        <Form action={PATH} className="mb-3 flex gap-2">
+      <ServiceTabs />
+      <section>
+        <Form action={PATH} className="mb-4 flex gap-2">
           <SearchField label="Cari nama atau NIK" value={input.search} />
           <button type="submit" className={buttons.soft}>
             Cari
           </button>
         </Form>
         {result.rows.length === 0 && (
-          <p className="py-8 text-center text-muted">
+          <p className={list.empty}>
             Tidak ada karyawan yang cocok.
           </p>
         )}
-        <ul>
+        <ul className={`${list.frame} ${list.body} empty:hidden`}>
           {result.rows.map((row) => (
-            <li key={row.id} className="group">
+            <li key={row.id}>
               <Link
                 href={`/karyawan/${row.id}#dokumen`}
-                className="grid min-h-17 items-center gap-x-6 gap-y-2 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment md:grid-cols-2"
+                className={`grid items-center gap-x-6 gap-y-2 md:grid-cols-2 ${list.row}`}
               >
-                <span className="min-w-0">
-                  <b className="block font-bold wrap-break-word">{row.name}</b>
-                  <span className="block text-[13px] text-muted">
-                    NIK {row.number}
+                <span className="flex min-w-0 items-center gap-3">
+                  <PersonAvatar name={row.name} />
+                  <span className="min-w-0">
+                    <b className="block font-bold wrap-break-word">{row.name}</b>
+                    <span className="block text-[13px] text-muted">
+                      NIK {row.number}
+                    </span>
                   </span>
                 </span>
                 <ProgressBar

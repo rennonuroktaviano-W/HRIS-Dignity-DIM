@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import { logoutAction } from "@/app/login/actions";
 import { CompanyLogo } from "@/components/company/company-logo";
 import { AdminNav } from "@/components/layout/admin-nav";
-import { AppShell } from "@/components/layout/app-shell";
+import { AppShell, ShellBrand } from "@/components/layout/app-shell";
 import { LogoutButton } from "@/components/layout/logout-button";
+import { AppTheme } from "@/components/ui/app-theme";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { findEmployee } from "@/lib/server/admin/employees";
 import { pendingCounts } from "@/lib/server/admin/review";
 import { requireHr } from "@/lib/server/admin/session";
@@ -11,13 +14,44 @@ import { logoUrl } from "@/utils/logo";
 
 export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
-    <AppShell
-      menu={<Menu />}
-      account={<Account />}
-      logout={<LogoutButton action={logoutAction} loginPath="/login" />}
-    >
-      {children}
-    </AppShell>
+    <>
+      <Suspense fallback={<AppTheme name="menunggu" />}>
+        <CompanyTheme />
+      </Suspense>
+      <AppShell
+        brand={<Brand />}
+        menu={<Menu />}
+        account={<Account />}
+        logout={<LogoutButton action={logoutAction} loginPath="/login" />}
+      >
+        {children}
+      </AppShell>
+    </>
+  );
+}
+
+async function findCompany() {
+  return findCompanyProfile((await requireHr()).companyId);
+}
+
+async function CompanyTheme() {
+  return <AppTheme name={(await findCompany()).theme} />;
+}
+
+async function Brand() {
+  const { name, logoPath } = await findCompany();
+  return (
+    <ShellBrand
+      logo={
+        <CompanyLogo
+          src={logoUrl(logoPath)}
+          name={name}
+          className="size-11 rounded-[15px]"
+        />
+      }
+      name={name}
+      caption="Panel HR"
+    />
   );
 }
 
@@ -27,23 +61,19 @@ async function Menu() {
 
 async function Account() {
   const user = await requireHr();
-  const [employee, company] = await Promise.all([
-    findEmployee(user, user.employeeId),
-    findCompanyProfile(user.companyId),
-  ]);
+  const employee = await findEmployee(user, user.employeeId);
+  const name = employee?.name ?? "HR";
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <CompanyLogo
-        src={logoUrl(company.logoPath)}
-        name={company.name}
-        className="size-10 rounded-xl"
-      />
-      <div className="min-w-0">
-        <p className="truncate text-sm font-bold">{employee?.name}</p>
-        <p title={company.name} className="truncate text-[13px] text-muted">
-          {company.name}
-        </p>
-      </div>
+      <PersonAvatar name={name} />
+      <p className="min-w-0">
+        <b className="block truncate text-sm" title={name}>
+          {name}
+        </b>
+        <span className="block truncate text-[13px] text-muted">
+          {employee?.position}
+        </span>
+      </p>
     </div>
   );
 }

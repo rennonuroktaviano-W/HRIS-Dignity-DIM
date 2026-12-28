@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { saveLogoAction } from "@/app/(admin)/kantor/actions";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, heading, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import { CompanyLogo } from "./company-logo";
 
@@ -49,16 +49,19 @@ export function LogoForm({ src, name }: { src: string | null; name: string }) {
   }
 
   return (
-    <section className={`${panel} grid justify-items-center gap-4 text-center`}>
+    <section className={`${panel} flex flex-wrap items-center gap-5`}>
       <CompanyLogo
         src={src}
         name={name}
-        className="size-44 rounded-3xl border-2 border-segment p-4"
+        className="size-28 rounded-[28px] p-3"
       />
-      <p className="text-sm text-muted">
-        Tampil di web admin dan aplikasi karyawan. Paling bagus PNG dengan latar
-        transparan.
-      </p>
+      <div className="min-w-0 flex-1 basis-56">
+        <h2 className={heading}>Logo perusahaan</h2>
+        <p className="text-[15px] text-muted">
+          Tampil di web admin dan aplikasi karyawan. Paling bagus PNG dengan
+          latar transparan.
+        </p>
+      </div>
       <input
         ref={input}
         type="file"
@@ -71,7 +74,7 @@ export function LogoForm({ src, name }: { src: string | null; name: string }) {
           if (file) void send(file);
         }}
       />
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap gap-3">
         <button
           type="button"
           disabled={isPending}
@@ -96,13 +99,13 @@ export function LogoForm({ src, name }: { src: string | null; name: string }) {
         )}
       </div>
       {fileError || error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="w-full text-sm text-danger">
           {fileError || error}
         </p>
       ) : (
         <p
           role="status"
-          className="text-sm font-semibold text-success empty:hidden"
+          className="w-full text-sm font-semibold text-success empty:hidden"
         >
           {src && note}
         </p>

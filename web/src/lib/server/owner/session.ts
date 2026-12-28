@@ -20,7 +20,7 @@ import { hashPassword, isPin, verifyPassword } from "../password.mjs";
 
 export type Owner = { id: number; name: string; tokenHash: Buffer };
 
-const findOwner = cache(async (): Promise<Owner | null> => {
+export const findOwner = cache(async (): Promise<Owner | null> => {
   // Masa berlaku sesi bergantung pada jam, jadi tidak boleh dimuat lebih dulu.
   await connection();
   const token = (await cookies()).get(ownerCookie)?.value;

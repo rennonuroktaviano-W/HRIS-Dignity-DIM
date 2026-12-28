@@ -12,16 +12,16 @@ export function SectionTabs({
 }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-2">
+    <nav aria-label={label} className="flex flex-wrap gap-1.5">
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={pathname === item.href ? "page" : undefined}
-          className={`inline-flex h-11 items-center rounded-2xl px-4 text-[15px] font-semibold transition ${
+          className={`inline-flex h-11 items-center rounded-full px-4 text-[15px] transition ${
             pathname === item.href
-              ? "bg-accent text-ink"
-              : "glass hover:bg-field"
+              ? "bg-highlight font-bold"
+              : "font-semibold text-muted hover:bg-canvas"
           }`}
         >
           {item.label}

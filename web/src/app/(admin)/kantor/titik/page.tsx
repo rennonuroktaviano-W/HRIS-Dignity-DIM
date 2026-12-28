@@ -47,7 +47,7 @@ export default async function OfficesPage({
                 key={office.id}
                 href={`/kantor/titik?id=${office.id}`}
                 aria-current={office === selected ? "true" : undefined}
-                className={`rounded-[18px] px-4 py-3.5 transition ${office === selected ? "bg-segment" : "bg-row hover:bg-segment"}`}
+                className={`rounded-[18px] px-4 py-3.5 transition ${office === selected ? "bg-tint" : "bg-field hover:bg-tint"}`}
               >
                 <span className="block text-[15px] font-bold wrap-break-word">
                   {office.name}

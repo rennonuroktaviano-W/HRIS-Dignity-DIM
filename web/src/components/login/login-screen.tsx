@@ -9,19 +9,17 @@ import { LoginFrame } from "./login-frame";
 
 export function LoginScreen() {
   const [code, setCode] = useState("");
-  const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const { run, isPending, error } = useServerAction(loginAction, () => {
     // Muat ulang penuh, supaya password tidak tersisa di halaman.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/karyawan");
+    window.location.assign("/beranda");
   });
 
   return (
     <LoginFrame
-      card={{ name: name.trim() || "Nama kamu", code: code || "KODE" }}
-      title="Masuk admin"
-      description="Untuk HR perusahaan"
+      title="Masuk sebagai HR"
+      description="Pakai akun yang dibuatkan Dignity untuk kantormu."
       help="Lupa password? Hubungi HR lain atau tim Dignity"
     >
       <form
@@ -30,10 +28,11 @@ export function LoginScreen() {
           event.preventDefault();
           run(new FormData(event.currentTarget));
         }}
-        className="grid gap-3"
+        className="grid gap-3 [--field:#fff]"
       >
         <TextField
           label="Kode perusahaan"
+          icon="building"
           placeholder="Kode dari tim Dignity"
           name="companyCode"
           value={code}
@@ -45,10 +44,9 @@ export function LoginScreen() {
         />
         <TextField
           label="Nama"
+          icon="user"
           placeholder="Nama lengkap"
           name="name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
           autoComplete="username"
           spellCheck={false}
           maxLength={150}
@@ -56,6 +54,7 @@ export function LoginScreen() {
         />
         <TextField
           label="Password"
+          icon="lock"
           name="password"
           type={showPassword ? "text" : "password"}
           autoComplete="current-password"
@@ -66,7 +65,7 @@ export function LoginScreen() {
               aria-pressed={showPassword}
               aria-label="Tampilkan password"
               onClick={() => setShowPassword((shown) => !shown)}
-              className="-mr-2 h-10 rounded-xl px-3 text-sm font-semibold text-silver"
+              className="-mr-2 h-10 rounded-xl px-3 text-sm font-semibold text-primary"
             >
               {showPassword ? "Tutup" : "Lihat"}
             </button>
@@ -78,7 +77,7 @@ export function LoginScreen() {
         <button
           type="submit"
           disabled={isPending}
-          className={`${buttons.primary} mt-2 h-14`}
+          className={`${buttons.primary} mt-2 h-14 text-base`}
         >
           {isPending ? "Sebentar..." : "Masuk"}
         </button>

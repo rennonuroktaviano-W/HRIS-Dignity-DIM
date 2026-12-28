@@ -9,11 +9,12 @@ export function AdminNav({
   return (
     <NavLinks
       items={[
+        { href: "/beranda", label: "Beranda", short: "Beranda", icon: "home" },
         {
           href: "/karyawan",
           label: "Karyawan",
           short: "Karyawan",
-          icon: "user",
+          icon: "users",
           waiting: pending.resign,
         },
         {
@@ -31,16 +32,16 @@ export function AdminNav({
         },
         {
           href: "/cuti",
-          label: "Cuti/izin",
-          short: "Cuti/izin",
+          label: "Cuti dan izin",
+          short: "Cuti",
           icon: "calendar",
           waiting: pending.leave,
         },
         {
           href: "/layanan",
-          label: "Layanan HR",
+          label: "Layanan",
           short: "Layanan",
-          icon: "grid",
+          icon: "ticket",
           waiting: pending.ticket + pending.medical,
         },
         {

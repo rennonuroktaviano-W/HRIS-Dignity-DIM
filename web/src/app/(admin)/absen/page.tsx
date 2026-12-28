@@ -8,7 +8,7 @@ import { FilterTabs } from "@/components/ui/filter-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import {
   dailyAttendance,
   pendingAttendance,
@@ -65,8 +65,8 @@ export default async function AttendancePage({
         </Link>
       </PageHeader>
       {waiting.length > 0 && (
-        <section className={panel}>
-          <h2 className="mb-3 text-[19px] font-bold">
+        <section>
+          <h2 className="mb-3 font-display text-[21px] leading-7 font-bold">
             Absen luar yang perlu diperiksa
           </h2>
           <AttendanceList rows={waiting} showDate />
@@ -81,8 +81,8 @@ export default async function AttendancePage({
           isActive: day.status === value,
         }))}
       />
-      <section className={panel}>
-        <Form action="/absen" className="mb-3 flex flex-wrap gap-2">
+      <section>
+        <Form action="/absen" className="mb-4 flex flex-wrap gap-2">
           <DateField
             key={day.date}
             label="Tanggal"
@@ -103,7 +103,7 @@ export default async function AttendancePage({
         {day.rows.length > 0 ? (
           <AttendanceList rows={day.rows} isToday={isToday} />
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             Tidak ada karyawan yang cocok.
           </p>
         )}

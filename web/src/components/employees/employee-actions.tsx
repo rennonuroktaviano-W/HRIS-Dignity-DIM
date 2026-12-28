@@ -82,10 +82,10 @@ export function WorkOutsideSwitch({
         aria-label="Boleh absen dari luar kantor"
         disabled={isPending}
         onClick={() => run(id, !isAllowed)}
-        className={`relative h-8 w-14 rounded-full transition disabled:opacity-60 ${isAllowed ? "bg-accent" : "bg-steel"}`}
+        className={`relative h-8 w-14 rounded-full transition disabled:opacity-60 ${isAllowed ? "bg-primary" : "bg-muted"}`}
       >
         <span
-          className={`absolute top-1 left-1 size-6 rounded-full transition ${isAllowed ? "translate-x-6 bg-ink" : "bg-white"}`}
+          className={`absolute top-1 left-1 size-6 rounded-full bg-white transition ${isAllowed ? "translate-x-6" : ""}`}
         />
       </button>
       <p role="alert" className="text-sm text-danger empty:hidden">

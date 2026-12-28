@@ -40,7 +40,7 @@ export default async function ResignDetailPage({
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <section className={`${panel} grid gap-5`}>
-          <h2 className="text-[19px] font-bold">Pengajuan</h2>
+          <h2 className="font-display text-[21px] leading-7 font-bold">Pengajuan</h2>
           <Facts
             rows={[
               ["Hari kerja terakhir", longDate(resign.lastDay, true)],
@@ -66,7 +66,7 @@ export default async function ResignDetailPage({
         </section>
         <div className="grid gap-5">
           <section className={`${panel} grid gap-5`}>
-            <h2 className="text-[19px] font-bold">Karyawan</h2>
+            <h2 className="font-display text-[21px] leading-7 font-bold">Karyawan</h2>
             <Facts
               rows={[
                 ["NIK", employee.number],
@@ -87,7 +87,7 @@ export default async function ResignDetailPage({
             employee.id !== user.employeeId && (
               <section className={`${panel} grid gap-4`}>
                 <div>
-                  <h2 className="text-[19px] font-bold">Tutup akun</h2>
+                  <h2 className="font-display text-[21px] leading-7 font-bold">Tutup akun</h2>
                   <p className="mt-0.5 text-[15px] text-muted">
                     Lakukan setelah hari kerja terakhirnya selesai. Riwayat absen
                     dan cutinya tetap tersimpan.

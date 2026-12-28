@@ -3,6 +3,8 @@ import { LEAVE, REVIEW } from "@/components/reviews/labels";
 import { Tag } from "@/components/ui/tag";
 import type { listLeave } from "@/lib/server/admin/leave";
 import { dateRange } from "@/utils/format";
+import { list } from "@/components/ui/styles";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 type Row = Awaited<ReturnType<typeof listLeave>>["rows"][number];
 
@@ -11,10 +13,10 @@ const columns =
 
 export function LeaveList({ rows }: { rows: Row[] }) {
   return (
-    <>
+    <div className={list.frame}>
       <div
         aria-hidden="true"
-        className={`hidden h-9 px-4 text-[13px] text-muted lg:grid ${columns}`}
+        className={`${list.head} ${columns}`}
       >
         <span>Nama</span>
         <span>Jenis</span>
@@ -22,17 +24,20 @@ export function LeaveList({ rows }: { rows: Row[] }) {
         <span>Lama</span>
         <span>Status</span>
       </div>
-      <ul>
+      <ul className={list.body}>
         {rows.map((row) => (
-          <li key={row.id} className="group">
+          <li key={row.id}>
             <Link
               href={`/cuti/${row.id}`}
-              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
+              className={`grid gap-1 ${list.row} ${columns}`}
             >
-              <span className="min-w-0">
-                <b className="block font-bold wrap-break-word">{row.name}</b>
-                <span className="block text-[13px] text-muted">
-                  {row.position}
+              <span className="flex min-w-0 items-center gap-3">
+                <PersonAvatar name={row.name} />
+                <span className="min-w-0">
+                  <b className="block font-bold wrap-break-word">{row.name}</b>
+                  <span className="block text-[13px] text-muted">
+                    {row.position}
+                  </span>
                 </span>
               </span>
               <span>{LEAVE[row.type]}</span>
@@ -48,6 +53,6 @@ export function LeaveList({ rows }: { rows: Row[] }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

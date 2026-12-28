@@ -9,7 +9,7 @@ type Row = CompanyProfile & { logoPath: string | null };
 export async function findCompanyProfile(companyId: number): Promise<Row> {
   const [row] = await query<Row>(
     `SELECT name, code, industry, tax_id AS taxId, phone, email, website,
-            address, logo_path AS logoPath
+            address, theme, logo_path AS logoPath
      FROM companies WHERE id = ?`,
     [companyId],
   );

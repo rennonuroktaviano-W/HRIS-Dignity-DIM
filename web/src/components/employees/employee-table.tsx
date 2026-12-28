@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Tag } from "@/components/ui/tag";
+import { list } from "@/components/ui/styles";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 type Row = {
   id: number;
@@ -24,10 +26,10 @@ export function EmployeeTable({
   isEditing: boolean;
 }) {
   return (
-    <>
+    <div className={list.frame}>
       <div
         aria-hidden="true"
-        className={`hidden h-9 px-4 text-[13px] text-muted lg:grid ${columns}`}
+        className={`${list.head} ${columns}`}
       >
         <span>Nama</span>
         <span>Jabatan</span>
@@ -35,19 +37,20 @@ export function EmployeeTable({
         <span>Absen luar</span>
         <span>Status</span>
       </div>
-      <ul>
+      <ul className={list.body}>
         {employees.map((employee) => (
-          <li key={employee.id} className="group">
+          <li key={employee.id}>
             <Link
               href={`/karyawan/${employee.id}${isEditing ? "/ubah" : ""}`}
-              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
+              className={`grid gap-1 ${list.row} ${columns}`}
             >
-              <span className="min-w-0">
-                <b className="block font-bold wrap-break-word">
-                  {employee.name}
-                </b>
-                <span className="block text-[13px] text-muted">
-                  NIK {employee.number}
+              <span className="flex min-w-0 items-center gap-3">
+                <PersonAvatar name={employee.name} />
+                <span className="min-w-0">
+                  <b className="block font-bold wrap-break-word">{employee.name}</b>
+                  <span className="block text-[13px] text-muted">
+                    NIK {employee.number}
+                  </span>
                 </span>
               </span>
               <span className="min-w-0 wrap-break-word">
@@ -69,6 +72,6 @@ export function EmployeeTable({
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

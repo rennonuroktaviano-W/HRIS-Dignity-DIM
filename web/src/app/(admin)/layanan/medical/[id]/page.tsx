@@ -36,7 +36,7 @@ export default async function ClaimPage({
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <section className={`${panel} grid gap-5`}>
-          <h2 className="text-[19px] font-bold">Klaim</h2>
+          <h2 className="font-display text-[21px] leading-7 font-bold">Klaim</h2>
           <Facts
             rows={[
               ["Jenis", MEDICAL_TYPES[claim.type]],
@@ -79,7 +79,7 @@ export default async function ClaimPage({
           )}
         </section>
         <section className={`${panel} grid gap-5`}>
-          <h2 className="text-[19px] font-bold">Foto kuitansi</h2>
+          <h2 className="font-display text-[21px] leading-7 font-bold">Foto kuitansi</h2>
           <Photo
             src={`/layanan/medical/kuitansi/${claim.id}`}
             alt={`Kuitansi ${claim.name}`}

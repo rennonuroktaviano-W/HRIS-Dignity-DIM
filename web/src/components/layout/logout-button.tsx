@@ -22,7 +22,7 @@ export function LogoutButton({
       title="Keluar"
       disabled={isPending}
       onClick={() => run()}
-      className="grid size-11 shrink-0 place-items-center rounded-xl transition hover:bg-white/10"
+      className="grid size-11 shrink-0 place-items-center rounded-full transition hover:bg-current/10"
     >
       <Icon name="exit" size={20} />
     </button>

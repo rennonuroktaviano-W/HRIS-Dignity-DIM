@@ -4,7 +4,7 @@ import { AnnouncementList } from "@/components/announcements/announcement-list";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import { listAnnouncements } from "@/lib/server/admin/announcements";
 import { requireHr } from "@/lib/server/admin/session";
 
@@ -30,14 +30,14 @@ export default async function AnnouncementsPage({
           Tulis pengumuman
         </Link>
       </PageHeader>
-      <section className={panel}>
+      <section>
         {result.announcements.length > 0 ? (
           <AnnouncementList
             announcements={result.announcements}
             readers={result.readers}
           />
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             Belum ada pengumuman.
           </p>
         )}

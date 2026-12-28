@@ -11,6 +11,7 @@ import { useServerAction } from "@/hooks/use-server-action";
 import type { listCompanyPayslips } from "@/lib/server/admin/payslips";
 import { fileSize, longMonth } from "@/utils/format";
 import { pdfProblem } from "@/utils/pdf";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 type Row = Awaited<ReturnType<typeof listCompanyPayslips>>["rows"][number];
 
@@ -35,7 +36,8 @@ export function PayslipRow({ row, period }: { row: Row; period: string }) {
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-2xl bg-row p-3 pl-4">
+    <li className="flex flex-wrap items-center gap-3 px-5 py-3">
+      <PersonAvatar name={row.name} />
       <div className="min-w-0 flex-1 basis-44">
         <b className="block wrap-break-word">{row.name}</b>
         <span className="text-[13px] text-muted">

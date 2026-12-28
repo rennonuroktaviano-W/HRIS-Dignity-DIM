@@ -8,7 +8,7 @@ import { QuotaRow } from "@/components/leave/quota-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import { listQuotas, quotaYears } from "@/lib/server/admin/quotas";
 import { requireHr } from "@/lib/server/admin/session";
 
@@ -42,18 +42,18 @@ export default async function QuotaPage({
       />
       <LeaveTabs />
       <QuotaAllForm key={year} year={year} employees={result.active} />
-      <section className={panel}>
-        <div className="mb-3 flex flex-wrap gap-3">
+      <section>
+        <div className="mb-4 flex flex-wrap gap-3">
           <nav aria-label="Tahun jatah" className="flex gap-2">
             {years.map((value) => (
               <Link
                 key={value}
                 href={link(value)}
                 aria-current={value === year ? "true" : undefined}
-                className={`inline-flex h-12 items-center rounded-2xl px-4 text-[15px] font-semibold transition ${
+                className={`inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold transition ${
                   value === year
-                    ? "bg-accent text-ink"
-                    : "bg-field hover:bg-segment"
+                    ? "bg-highlight text-content"
+                    : "bg-field hover:bg-tint"
                 }`}
               >
                 {value}
@@ -72,10 +72,10 @@ export default async function QuotaPage({
           </Form>
         </div>
         {result.rows.length > 0 ? (
-          <>
+          <div className={list.frame}>
             <div
               aria-hidden="true"
-              className={`hidden h-9 px-4 text-[13px] text-muted lg:grid ${quotaColumns}`}
+              className={`${list.head} ${quotaColumns}`}
             >
               <span>Nama</span>
               <span>Terpakai</span>
@@ -83,14 +83,14 @@ export default async function QuotaPage({
               <span>Sisa</span>
               <span>Jatah {year}</span>
             </div>
-            <ul>
+            <ul className={list.body}>
               {result.rows.map((row) => (
                 <QuotaRow key={`${year}-${row.id}`} row={row} year={year} />
               ))}
             </ul>
-          </>
+          </div>
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             {search
               ? "Tidak ada karyawan yang cocok."
               : "Belum ada karyawan aktif."}

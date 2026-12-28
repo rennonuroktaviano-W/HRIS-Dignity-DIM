@@ -3,6 +3,8 @@ import { LEAVE, OUTSIDE, REVIEW } from "@/components/reviews/labels";
 import { Tag } from "@/components/ui/tag";
 import type { AttendanceRow } from "@/lib/server/admin/attendance";
 import { clock, longDate } from "@/utils/format";
+import { list } from "@/components/ui/styles";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 const columns =
   "grid-cols-[52px_minmax(0,1fr)] lg:grid-cols-[52px_1.8fr_0.7fr_0.7fr_1.4fr_1.1fr] lg:items-center lg:gap-4";
@@ -17,10 +19,10 @@ export function AttendanceList({
   showDate?: boolean;
 }) {
   return (
-    <>
+    <div className={list.frame}>
       <div
         aria-hidden="true"
-        className={`hidden h-9 px-4 text-[13px] text-muted lg:grid ${columns}`}
+        className={`${list.head} ${columns}`}
       >
         <span>Foto</span>
         <span>Nama</span>
@@ -29,11 +31,11 @@ export function AttendanceList({
         <span>Lokasi</span>
         <span>Status</span>
       </div>
-      <ul>
+      <ul className={list.body}>
         {rows.map((row) => (
           <li
             key={row.attendanceId ?? `k${row.employeeId}`}
-            className="group"
+           
           >
             <Link
               href={
@@ -41,7 +43,7 @@ export function AttendanceList({
                   ? `/absen/${row.attendanceId}`
                   : `/karyawan/${row.employeeId}`
               }
-              className={`grid min-h-17 gap-x-4 gap-y-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
+              className={`grid gap-x-4 gap-y-1 ${list.row} ${columns}`}
             >
               <Avatar photoId={row.photoId} name={row.name} />
               <span className="min-w-0">
@@ -69,7 +71,7 @@ export function AttendanceList({
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
@@ -80,7 +82,7 @@ function Status({ row, isToday }: { row: AttendanceRow; isToday: boolean }) {
     case "late":
       return <Tag tone="warning">Terlambat</Tag>;
     case "leave":
-      return <Tag tone="brand">{LEAVE[row.leaveType ?? "annual"]}</Tag>;
+      return <Tag tone="info">{LEAVE[row.leaveType ?? "annual"]}</Tag>;
     case "absent":
       return (
         <Tag tone="neutral">{isToday ? "Belum absen" : "Tidak absen"}</Tag>
@@ -101,16 +103,9 @@ function Time({ label, value }: { label: string; value: string | null }) {
 
 function Avatar({ photoId, name }: { photoId: number | null; name: string }) {
   const frame =
-    "row-span-5 size-13 rounded-2xl bg-segment lg:row-span-1";
+    "row-span-5 size-13 rounded-[18px] lg:row-span-1";
   if (photoId === null) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`grid place-items-center text-lg font-bold text-silver ${frame}`}
-      >
-        {name.charAt(0)}
-      </span>
-    );
+    return <PersonAvatar name={name} className={frame} />;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -118,7 +113,7 @@ function Avatar({ photoId, name }: { photoId: number | null; name: string }) {
       src={`/absen/foto/${photoId}`}
       alt=""
       loading="lazy"
-      className={`object-cover ${frame}`}
+      className={`bg-tint object-cover ${frame}`}
     />
   );
 }

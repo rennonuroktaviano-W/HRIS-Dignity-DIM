@@ -1,41 +1,124 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Palet yang sama dengan aplikasi karyawan (app_colors.dart). */
-  --color-canvas: #0c0e13;
-  --color-surface: #272b34;
-  --color-slate: #3b414d;
-  --color-row: rgb(227 232 242 / 0.06);
-  --color-field: rgb(227 232 242 / 0.12);
-  --color-segment: rgb(227 232 242 / 0.2);
-  --color-content: #f4f6fb;
-  --color-muted: #bec5d3;
-  --color-accent: #f4f6fb;
-  --color-ink: #0c0e13;
-  --color-silver: #c3cad8;
-  --color-steel: #7e8aa3;
-  --color-navy: #14264f;
-  --color-navy-light: #1f3869;
-  --color-navy-bright: #2f5099;
-  --color-success: #7fddb8;
-  --color-success-soft: #12332a;
-  --color-warning: #ffcf85;
-  --color-warning-soft: #3a2b12;
-  --color-danger: #ff9a93;
-  --color-danger-soft: #3f1a1c;
-  --color-like: #ff8aa1;
-  --color-neutral: #e1e5ee;
-  --color-neutral-soft: rgb(227 232 242 / 0.2);
-  --animate-float: float 4s ease-in-out infinite alternate;
+  /* Warna perusahaan. Nilainya di bawah, sama dengan app_colors.dart. */
+  --color-deep: var(--deep);
+  --color-primary: var(--primary);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-canvas: var(--canvas);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-content: var(--content);
+  --color-muted: var(--muted);
+  --color-on-deep: var(--on-deep);
+  --color-deep-light: var(--deep-light);
+  --color-surface: #ffffff;
+  /* Latar isian: kebalikan dari latar tempatnya. */
+  --color-field: var(--field);
+  --color-success: #0b5a36;
+  --color-success-soft: #d5f2de;
+  --color-warning: #6b4200;
+  --color-warning-soft: #ffe9c2;
+  --color-danger: #8f2416;
+  --color-danger-soft: #ffdfda;
+  --color-info: #1d4488;
+  --color-info-soft: #dde9ff;
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-drop: drop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-shake: shake 0.4s ease-in-out;
   --font-sans: var(--font-jakarta);
+  --font-display: var(--font-bricolage), var(--font-jakarta);
+}
+
+/*
+ * Tema perusahaan. `data-theme` mewarnai satu bagian saja, sedangkan
+ * `data-app-theme` mewarnai seluruh halaman (lihat AppTheme).
+ */
+:root,
+[data-theme="daun"] {
+  --deep: #0c4a3e;
+  --primary: #0f6b57;
+  --highlight: #c9f26b;
+  --highlight-soft: #edf9d2;
+  --canvas: #f2f6f3;
+  --tint: #e3eee8;
+  --line: #dae6e0;
+  --content: #10241e;
+  --muted: #51655e;
+  --on-deep: #b9d3ca;
+  --deep-light: #1d5c4f;
+}
+
+[data-theme="laut"],
+:root:has([data-app-theme="laut"]) {
+  --deep: #12306b;
+  --primary: #1f57c3;
+  --highlight: #9be8f8;
+  --highlight-soft: #e1f7fc;
+  --canvas: #f2f5fb;
+  --tint: #e2eaf7;
+  --line: #d8e1f0;
+  --content: #101d38;
+  --muted: #525f78;
+  --on-deep: #bccbea;
+  --deep-light: #25457f;
+}
+
+[data-theme="bata"],
+:root:has([data-app-theme="bata"]) {
+  --deep: #6e2130;
+  --primary: #b0344a;
+  --highlight: #ffc48c;
+  --highlight-soft: #ffeddd;
+  --canvas: #faf5f4;
+  --tint: #f5e5e3;
+  --line: #eedad8;
+  --content: #331519;
+  --muted: #75585b;
+  --on-deep: #ebc5c8;
+  --deep-light: #833443;
+}
+
+[data-theme="anggur"],
+:root:has([data-app-theme="anggur"]) {
+  --deep: #40276b;
+  --primary: #6b3fc0;
+  --highlight: #ffbee3;
+  --highlight-soft: #ffeaf6;
+  --canvas: #f6f4fb;
+  --tint: #ebe5f7;
+  --line: #e1daf0;
+  --content: #21153a;
+  --muted: #625879;
+  --on-deep: #d0c2ec;
+  --deep-light: #533a80;
+}
+
+[data-theme="arang"],
+:root:has([data-app-theme="arang"]) {
+  --deep: #22272e;
+  --primary: #48525f;
+  --highlight: #ffd84d;
+  --highlight-soft: #fff4cc;
+  --canvas: #f5f6f7;
+  --tint: #e7eaed;
+  --line: #dde1e5;
+  --content: #181c21;
+  --muted: #596169;
+  --on-deep: #c3cad2;
+  --deep-light: #38404a;
+}
+
+/* Menunggu tema dari server, supaya warnanya tidak berganti di depan mata. */
+:root:has([data-app-theme="menunggu"]) body {
+  visibility: hidden;
 }
 
 :root {
-  color-scheme: dark;
-  background: var(--color-canvas);
+  --field: var(--canvas);
+  color-scheme: light;
+  background: var(--canvas);
 }
 
 body {
@@ -43,51 +126,18 @@ body {
   font-family: var(--font-jakarta), Arial, sans-serif;
 }
 
-/* Cahaya abu dan navy di belakang kaca. Diam saat halaman digulir. */
-body::before {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  content: "";
-  background:
-    radial-gradient(70% 80% at 100% 0%, #444a57, transparent),
-    radial-gradient(60% 75% at 0% 50%, #212b42, transparent),
-    radial-gradient(70% 70% at 95% 100%, #3a3f4b, transparent);
+/* Kotak berwarna di atas lembar putih. */
+@utility panel {
+  --field: #ffffff;
+  background: var(--canvas);
 }
 
-/* Kaca buram untuk kartu. Tanpa blur, supaya halaman panjang tetap ringan. */
-@utility glass {
-  background-image: linear-gradient(
-    135deg,
-    rgb(227 232 242 / 0.2),
-    rgb(227 232 242 / 0.08)
-  );
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    inset 0 1px 0 rgb(255 255 255 / 0.22);
-}
-
-/* Kaca yang mengaburkan isi di belakangnya, untuk panel yang menumpuk. */
-@utility glass-panel {
-  background-color: rgb(39 43 52 / 0.78);
-  background-image: linear-gradient(
-    135deg,
-    rgb(227 232 242 / 0.14),
-    rgb(227 232 242 / 0.04)
-  );
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.14),
-    0 18px 44px -12px rgb(0 0 0 / 0.55);
-  backdrop-filter: blur(22px);
-}
-
-@keyframes float {
-  from {
-    transform: translateY(-4px) rotate(-1deg);
-  }
-  to {
-    transform: translateY(4px) rotate(1deg);
-  }
+/* Kotak putih yang menumpuk di atas halaman. */
+@utility floating {
+  --field: var(--canvas);
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 44px -18px rgb(16 36 30 / 0.35);
 }
 
 /* Pohon struktur. Hanya sekali saat dibuka, supaya tetap ringan. */
@@ -131,7 +181,7 @@ body::before {
 /* Di layer base, supaya kolom isian bisa memakai garis fokusnya sendiri. */
 @layer base {
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-primary);
     outline-offset: 2px;
   }
 
@@ -145,8 +195,8 @@ body::before {
     height: 1.25rem;
     appearance: none;
     cursor: pointer;
-    background: var(--color-field);
-    border: 2px solid var(--color-steel);
+    background: var(--color-surface);
+    border: 2px solid var(--color-muted);
     transition:
       background-color 0.15s,
       border-color 0.15s;
@@ -161,19 +211,19 @@ body::before {
   }
 
   [type="checkbox"]:checked {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
   }
 
   [type="radio"]:checked {
-    background: var(--color-accent);
+    background: var(--color-primary);
   }
 
   [type="checkbox"]::before {
     width: 0.8em;
     height: 0.8em;
     content: "";
-    background: var(--color-ink);
+    background: var(--color-surface);
     clip-path: polygon(14% 47%, 4% 58%, 39% 90%, 97% 21%, 86% 11%, 38% 68%);
     transform: scale(0);
     transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
@@ -183,7 +233,7 @@ body::before {
     width: 0.5rem;
     height: 0.5rem;
     content: "";
-    background: var(--color-ink);
+    background: var(--color-surface);
     border-radius: 50%;
     transform: scale(0);
     transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.6, 1);
@@ -240,7 +290,7 @@ body::before {
 
 @utility thin-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-steel) transparent;
+  scrollbar-color: var(--color-muted) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

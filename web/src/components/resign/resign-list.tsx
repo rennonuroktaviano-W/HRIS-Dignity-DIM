@@ -3,6 +3,8 @@ import { REVIEW } from "@/components/reviews/labels";
 import { Tag } from "@/components/ui/tag";
 import type { listResign } from "@/lib/server/admin/resign";
 import { longDate } from "@/utils/format";
+import { list } from "@/components/ui/styles";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 type Row = Awaited<ReturnType<typeof listResign>>["rows"][number];
 
@@ -10,27 +12,30 @@ const columns = "lg:grid-cols-[1.6fr_1fr_1fr_0.8fr] lg:items-center lg:gap-4";
 
 export function ResignList({ rows }: { rows: Row[] }) {
   return (
-    <>
+    <div className={list.frame}>
       <div
         aria-hidden="true"
-        className={`hidden h-9 px-4 text-[13px] text-muted lg:grid ${columns}`}
+        className={`${list.head} ${columns}`}
       >
         <span>Nama</span>
         <span>Diajukan</span>
         <span>Hari kerja terakhir</span>
         <span>Status</span>
       </div>
-      <ul>
+      <ul className={list.body}>
         {rows.map((row) => (
-          <li key={row.id} className="group">
+          <li key={row.id}>
             <Link
               href={`/karyawan/resign/${row.id}`}
-              className={`grid min-h-17 gap-1 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment ${columns}`}
+              className={`grid gap-1 ${list.row} ${columns}`}
             >
-              <span className="min-w-0">
-                <b className="block font-bold wrap-break-word">{row.name}</b>
-                <span className="block text-[13px] text-muted">
-                  {row.position}
+              <span className="flex min-w-0 items-center gap-3">
+                <PersonAvatar name={row.name} />
+                <span className="min-w-0">
+                  <b className="block font-bold wrap-break-word">{row.name}</b>
+                  <span className="block text-[13px] text-muted">
+                    {row.position}
+                  </span>
                 </span>
               </span>
               <span>
@@ -54,6 +59,6 @@ export function ResignList({ rows }: { rows: Row[] }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

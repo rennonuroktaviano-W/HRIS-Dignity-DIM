@@ -12,7 +12,7 @@ export function CompanyLogo({
 }) {
   return (
     <span
-      className={`grid shrink-0 place-items-center overflow-hidden bg-white p-1 text-slate ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden bg-white p-1 text-primary ${className}`}
     >
       {src ? (
         // Logo butuh sesi HR, jadi tidak lewat pengolah gambar Next.js.

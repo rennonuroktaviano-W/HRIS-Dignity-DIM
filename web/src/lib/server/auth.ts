@@ -4,6 +4,7 @@ import { ApiError } from "./api";
 import { execute, query } from "./db";
 import { hashPassword, verifyPassword } from "./password.mjs";
 import { toLocal } from "./time";
+import type { ThemeName } from "@/utils/themes";
 
 const APP_SESSION_HOURS = 30 * 24;
 /** Komputer kantor sering dipakai bersama, jadi sesi admin lebih pendek. */
@@ -273,10 +274,11 @@ export async function profile(user: CurrentUser) {
     division: string;
     joined_on: string | null;
     code: string;
+    theme: ThemeName;
     manager: string | null;
   }>(
     `SELECT e.name, e.employee_number, e.position, e.division, e.joined_on,
-            c.code, m.name AS manager
+            c.code, c.theme, m.name AS manager
      FROM employees e
      JOIN companies c ON c.id = e.company_id
      LEFT JOIN employees m ON m.id = e.manager_id
@@ -288,6 +290,8 @@ export async function profile(user: CurrentUser) {
     now: toLocal(new Date(), user.timezone),
     workStart: user.workStart.slice(0, 5),
     workEnd: user.workEnd.slice(0, 5),
+    // Warna aplikasi yang dipilih HR.
+    theme: row.theme,
     employee: {
       name: row.name,
       companyCode: row.code,

@@ -19,13 +19,13 @@ export function PageHeader({
         <Link
           href={backHref}
           aria-label="Kembali"
-          className="grid size-12 place-items-center glass rounded-2xl transition hover:bg-field"
+          className="grid size-12 place-items-center rounded-full bg-canvas transition hover:bg-tint"
         >
           <Icon name="back" />
         </Link>
       )}
       <div className="min-w-0 flex-1 basis-44">
-        <h1 className="text-[26px] leading-9 font-bold tracking-tight wrap-break-word sm:text-[32px] sm:leading-10">
+        <h1 className="font-display text-[28px] leading-9 font-bold tracking-tight wrap-break-word sm:text-[36px] sm:leading-11">
           {title}
         </h1>
         {description && <p className="text-[15px] text-muted">{description}</p>}

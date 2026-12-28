@@ -22,7 +22,7 @@ export function TicketAnswer({ id }: { id: number }) {
   const close = useServerAction(closeTicketAction, () => setIsClosing(false));
   return (
     <form
-      className="grid gap-4 border-t border-segment pt-5"
+      className="grid gap-4 border-t border-line pt-5"
       onSubmit={(event) => {
         event.preventDefault();
         setNote("");

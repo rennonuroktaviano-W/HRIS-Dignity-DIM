@@ -91,7 +91,7 @@ export function DivisionDialog({
         </div>
       </form>
       {division && (
-        <div className="grid gap-3 border-t border-segment pt-5">
+        <div className="grid gap-3 border-t border-line pt-5">
           <button
             type="button"
             onClick={onAddDepartment}

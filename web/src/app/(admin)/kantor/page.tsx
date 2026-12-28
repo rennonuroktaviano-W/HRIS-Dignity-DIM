@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LogoForm } from "@/components/company/logo-form";
 import { ProfileForm } from "@/components/company/profile-form";
+import { ThemeSection } from "@/components/company/theme-section";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import { requireHr } from "@/lib/server/admin/session";
 import { findCompanyProfile } from "@/lib/server/company";
@@ -12,13 +13,11 @@ export default async function CompanyPage() {
   const user = await requireHr();
   const { logoPath, ...profile } = await findCompanyProfile(user.companyId);
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
-      <FreshOnReturn>
+    <FreshOnReturn>
+      <ThemeSection theme={profile.theme} company={profile.name}>
         <LogoForm src={logoUrl(logoPath)} name={profile.name} />
-      </FreshOnReturn>
-      <FreshOnReturn>
         <ProfileForm profile={profile} />
-      </FreshOnReturn>
-    </div>
+      </ThemeSection>
+    </FreshOnReturn>
   );
 }

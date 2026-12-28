@@ -96,7 +96,7 @@ export function OfficeForm({ office }: { office?: Office }) {
               href={`https://www.google.com/maps?q=${encodeURIComponent(coordinates)}`}
               target="_blank"
               rel="noreferrer"
-              className="py-3 text-[15px] font-semibold text-silver underline"
+              className="py-3 text-[15px] font-semibold text-primary underline"
             >
               Cek di Google Maps
             </a>
@@ -124,14 +124,14 @@ function OfficeArea({ radius }: { radius: number }) {
     <div
       role="img"
       aria-label={`Karyawan bisa absen sampai ${radius} meter dari titik kantor`}
-      className="relative grid h-64 place-items-center overflow-hidden rounded-3xl bg-navy"
+      className="relative grid h-64 place-items-center overflow-hidden rounded-3xl bg-deep text-white"
     >
-      <div className="absolute size-[420px] rounded-full bg-navy-light" />
+      <div className="absolute size-[420px] rounded-full bg-deep-light" />
       <div
         style={{ width: size, height: size }}
-        className="absolute rounded-full border-3 border-dashed border-white bg-navy-bright transition-all duration-500"
+        className="absolute rounded-full border-3 border-dashed border-highlight bg-primary transition-all duration-500"
       />
-      <div className="relative grid size-14 place-items-center rounded-[18px] bg-accent text-ink">
+      <div className="relative grid size-14 place-items-center rounded-[18px] bg-highlight text-content">
         <Icon name="building" size={28} />
       </div>
       <p className="absolute bottom-4 left-5 text-sm font-semibold">

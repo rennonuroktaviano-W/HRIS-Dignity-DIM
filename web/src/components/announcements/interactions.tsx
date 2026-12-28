@@ -13,6 +13,7 @@ import { Tag } from "@/components/ui/tag";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Announcement, AnnouncementComment } from "@/types/admin";
 import { dateTime } from "@/utils/format";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 
 /** Siapa yang menyukai dan isi komentarnya. HR bisa membalas dan menghapus. */
 export function Interactions({
@@ -38,7 +39,7 @@ export function Interactions({
   return (
     <section className={`${panel} mt-5 grid gap-5`}>
       <div className="flex gap-3">
-        <span className="text-like">
+        <span className="text-danger">
           <Icon name="heart" />
         </span>
         <div className="min-w-0">
@@ -53,7 +54,7 @@ export function Interactions({
           )}
         </div>
       </div>
-      <div className="flex gap-3 border-t border-segment pt-5">
+      <div className="flex gap-3 border-t border-line pt-5">
         <Icon name="comment" />
         <h2 className="font-bold">
           {total} komentar{!announcement.allowComments && ", sekarang dimatikan"}
@@ -114,8 +115,9 @@ function CommentRow({
   const { run, isPending, error } = useServerAction(deleteCommentAction);
   const linkStyle = "h-11 rounded-xl px-3 text-sm font-semibold";
   return (
-    <li className="rounded-2xl bg-row py-3 pr-2 pl-4">
-      <div className="flex items-start gap-2">
+    <li className="rounded-[20px] bg-field py-3 pr-2 pl-4">
+      <div className="flex items-start gap-3">
+        <PersonAvatar name={comment.name} />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-[15px]">
             <b className="wrap-break-word">{comment.name}</b>
@@ -136,7 +138,7 @@ function CommentRow({
             <button
               type="button"
               onClick={() => setIsAsking(false)}
-              className={`${linkStyle} hover:bg-segment`}
+              className={`${linkStyle} hover:bg-tint`}
             >
               Batal
             </button>

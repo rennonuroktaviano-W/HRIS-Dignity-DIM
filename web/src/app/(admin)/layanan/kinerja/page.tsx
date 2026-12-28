@@ -5,12 +5,14 @@ import { PeriodSearch } from "@/components/services/period-search";
 import { ProgressBar } from "@/components/services/progress-bar";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
-import { panel } from "@/components/ui/styles";
+import { list } from "@/components/ui/styles";
 import { listPerformance } from "@/lib/server/admin/performance";
 import { readListInput } from "@/lib/server/admin/requests";
 import { requireHr } from "@/lib/server/admin/session";
 import { addPeriods, periodOptions, pickPeriod } from "@/lib/server/periods";
 import { longMonth } from "@/utils/format";
+import { PersonAvatar } from "@/components/ui/person-avatar";
+import { ServiceTabs } from "@/components/services/service-tabs";
 
 export const metadata: Metadata = { title: "Kinerja" };
 
@@ -29,7 +31,6 @@ export default async function PerformancePage({
       <PageHeader
         title="Kinerja"
         description={`Target dan pencapaian ${longMonth(period)}`}
-        backHref="/layanan"
       >
         <CopyTargetsButton
           key={period}
@@ -37,7 +38,8 @@ export default async function PerformancePage({
           from={longMonth(addPeriods(period, -1))}
         />
       </PageHeader>
-      <section className={panel}>
+      <ServiceTabs />
+      <section>
         <PeriodSearch
           path={PATH}
           period={period}
@@ -45,21 +47,24 @@ export default async function PerformancePage({
           search={search}
         />
         {result.rows.length === 0 && (
-          <p className="py-8 text-center text-muted">
+          <p className={list.empty}>
             Tidak ada karyawan yang cocok.
           </p>
         )}
-        <ul>
+        <ul className={`${list.frame} ${list.body} empty:hidden`}>
           {result.rows.map((row) => (
-            <li key={row.id} className="group">
+            <li key={row.id}>
               <Link
                 href={`${PATH}/${row.id}?bulan=${period}`}
-                className="grid min-h-17 items-center gap-x-6 gap-y-2 rounded-2xl px-4 py-3 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment md:grid-cols-2"
+                className={`grid items-center gap-x-6 gap-y-2 md:grid-cols-2 ${list.row}`}
               >
-                <span className="min-w-0">
-                  <b className="block font-bold wrap-break-word">{row.name}</b>
-                  <span className="block text-[13px] text-muted">
-                    {row.position}
+                <span className="flex min-w-0 items-center gap-3">
+                  <PersonAvatar name={row.name} />
+                  <span className="min-w-0">
+                    <b className="block font-bold wrap-break-word">{row.name}</b>
+                    <span className="block text-[13px] text-muted">
+                      {row.position}
+                    </span>
                   </span>
                 </span>
                 {row.targets > 0 ? (

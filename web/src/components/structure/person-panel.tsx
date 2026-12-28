@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { savePlacementAction } from "@/app/(admin)/struktur/actions";
 import { CheckField } from "@/components/ui/field";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { OrgData, OrgPerson } from "@/types/structure";
-import { Avatar } from "./avatar";
 
 const toOption = ({ id, name }: { id: number; name: string }) => ({
   value: id,
@@ -47,10 +47,10 @@ export function PersonPanel({
       role="dialog"
       aria-label={person.name}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
-      className="absolute inset-x-3 bottom-3 z-10 grid max-h-[72%] cursor-default gap-4 overflow-y-auto glass-panel rounded-[26px] p-5 sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-24px)] sm:w-86"
+      className="absolute inset-x-3 bottom-3 z-10 grid max-h-[72%] cursor-default gap-4 overflow-y-auto floating rounded-[26px] p-5 sm:inset-x-auto sm:top-3 sm:right-3 sm:bottom-auto sm:max-h-[calc(100%-24px)] sm:w-86"
     >
       <div className="flex items-start gap-3">
-        <Avatar id={person.id} name={person.name} />
+        <PersonAvatar name={person.name} />
         <h2 className="min-w-0 flex-1 text-lg leading-6 font-bold wrap-break-word">
           {person.name}
         </h2>
@@ -59,7 +59,7 @@ export function PersonPanel({
           // Pengguna keyboard langsung berada di panel ini.
           autoFocus
           onClick={onClose}
-          className="h-11 rounded-xl px-3 text-sm font-semibold text-silver hover:bg-field"
+          className="h-11 rounded-xl px-3 text-sm font-semibold text-primary hover:bg-tint"
         >
           Tutup
         </button>
@@ -139,7 +139,7 @@ export function PersonPanel({
       </form>
       <Link
         href={`/karyawan/${person.id}`}
-        className="text-[15px] font-semibold text-silver underline"
+        className="text-[15px] font-semibold text-primary underline"
       >
         Buka data karyawan
       </Link>

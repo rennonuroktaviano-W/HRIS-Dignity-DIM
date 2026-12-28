@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Tag, type Tone } from "@/components/ui/tag";
 import type { Announcement, AnnouncementStatus } from "@/types/admin";
 import { dateTime } from "@/utils/format";
+import { list } from "@/components/ui/styles";
 
 const STATUS: Record<AnnouncementStatus, { label: string; tone: Tone }> = {
   published: { label: "Terbit", tone: "success" },
-  scheduled: { label: "Terjadwal", tone: "brand" },
+  scheduled: { label: "Terjadwal", tone: "info" },
   draft: { label: "Draf", tone: "neutral" },
 };
 
@@ -22,12 +23,12 @@ export function AnnouncementList({
   readers: number;
 }) {
   return (
-    <ul>
+    <ul className={`${list.frame} ${list.body}`}>
       {announcements.map((item) => (
-        <li key={item.id} className="group">
+        <li key={item.id}>
           <Link
             href={`/pengumuman/${item.id}`}
-            className="grid gap-x-6 gap-y-2 rounded-2xl px-4 py-4 text-[15px] leading-[21px] transition group-odd:bg-row hover:bg-segment lg:grid-cols-[minmax(0,1fr)_230px_110px] lg:items-center"
+            className={`grid gap-x-6 gap-y-2 lg:grid-cols-[minmax(0,1fr)_230px_110px] lg:items-center ${list.row}`}
           >
             <span className="min-w-0">
               <b className="block font-bold wrap-break-word">{item.title}</b>

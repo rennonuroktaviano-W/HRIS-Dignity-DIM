@@ -2,7 +2,12 @@ import { memo } from "react";
 import type { Branch, PlacedNode } from "@/utils/org-tree";
 
 const LEAF = "M0 0C5-10 18-11 24-1C17 8 6 8 0 0Z";
-const LEAF_COLORS = ["#c3cad8", "#5f7fc4", "#7e8aa3", "#8fa6d8"];
+const LEAF_COLORS = [
+  "fill-primary",
+  "fill-highlight",
+  "fill-deep-light",
+  "fill-highlight",
+];
 
 /** Daun yang mengelilingi kotak BOD, seperti tajuk pohon. */
 function crownLeaves({ x, y, width, height }: PlacedNode) {
@@ -31,14 +36,12 @@ function crownLeaves({ x, y, width, height }: PlacedNode) {
 export const TreeBranches = memo(function TreeBranches({
   branches,
   crown,
-  height,
   path,
   levelDelay,
 }: {
   branches: Branch[];
   /** Kartu paling atas. */
   crown: PlacedNode;
-  height: number;
   /** Simpul dari orang terpilih sampai perusahaan. */
   path: ReadonlySet<string>;
   /** Jeda tumbuh per tingkat dalam detik. Null berarti tanpa animasi. */
@@ -53,21 +56,6 @@ export const TreeBranches = memo(function TreeBranches({
       strokeLinecap="round"
       className="pointer-events-none absolute top-0 left-0 overflow-visible"
     >
-      <defs>
-        <linearGradient
-          id="batang"
-          gradientUnits="userSpaceOnUse"
-          x1={0}
-          y1={0}
-          x2={0}
-          y2={Math.max(height, 500)}
-        >
-          <stop offset="0" stopColor="#e3e8f2" />
-          <stop offset="0.4" stopColor="#9aa5ba" />
-          <stop offset="0.65" stopColor="#5f7fc4" />
-          <stop offset="1" stopColor="#7e8aa3" />
-        </linearGradient>
-      </defs>
       <g
         style={
           levelDelay === null
@@ -79,7 +67,7 @@ export const TreeBranches = memo(function TreeBranches({
           <path
             key={index}
             d={LEAF}
-            fill={LEAF_COLORS[index % LEAF_COLORS.length]}
+            className={LEAF_COLORS[index % LEAF_COLORS.length]}
             transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.turn}) scale(${leaf.scale})`}
           />
         ))}
@@ -91,7 +79,7 @@ export const TreeBranches = memo(function TreeBranches({
             {/* Titik-titik menandai karyawan yang belum masuk divisi. */}
             <path
               d={branch.path}
-              stroke={isLit ? "#ffffff" : "url(#batang)"}
+              className={isLit ? "stroke-content" : "stroke-primary"}
               strokeWidth={branch.isLoose ? 5 : branch.width}
               pathLength={branch.isLoose ? undefined : 1}
               strokeDasharray={branch.isLoose ? "0.1 13" : 1}
@@ -109,12 +97,12 @@ export const TreeBranches = memo(function TreeBranches({
               >
                 <path
                   d={LEAF}
-                  fill={LEAF_COLORS[index % LEAF_COLORS.length]}
+                  className={LEAF_COLORS[index % LEAF_COLORS.length]}
                   transform="rotate(-28)"
                 />
                 <path
                   d={LEAF}
-                  fill={LEAF_COLORS[(index + 1) % LEAF_COLORS.length]}
+                  className={LEAF_COLORS[(index + 1) % LEAF_COLORS.length]}
                   transform="rotate(-78) scale(0.7)"
                 />
               </g>

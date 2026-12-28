@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
-import { EmployeeMenu } from "@/components/employees/employee-menu";
 import { EmployeeTable } from "@/components/employees/employee-table";
+import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { SearchField } from "@/components/ui/search-field";
-import { buttons, panel } from "@/components/ui/styles";
+import { buttons, list } from "@/components/ui/styles";
 import { listEmployees } from "@/lib/server/admin/employees";
 import { listOffices } from "@/lib/server/admin/offices";
 import { pendingCounts } from "@/lib/server/admin/review";
@@ -47,8 +47,30 @@ export default async function EmployeesPage({
               ? "Pilih karyawan yang mau diubah"
               : `${result.active} karyawan aktif`
         }
-      />
-      {!isEditing && <EmployeeMenu pendingResign={pending.resign} />}
+      >
+        {!isEditing && (
+          <>
+            <Link href="/karyawan/resign" className={buttons.soft}>
+              <Icon name="exit" size={20} />
+              Resign
+              {pending.resign > 0 && (
+                <span className="rounded-full bg-highlight px-2 text-[13px] leading-6">
+                  {pending.resign}
+                  <span className="sr-only"> menunggu keputusan</span>
+                </span>
+              )}
+            </Link>
+            <Link href="/karyawan?pilih=ubah" className={buttons.soft}>
+              <Icon name="edit" size={20} />
+              Edit karyawan
+            </Link>
+            <Link href="/karyawan/tambah" className={buttons.primary}>
+              <Icon name="plus" size={20} />
+              Tambah karyawan
+            </Link>
+          </>
+        )}
+      </PageHeader>
       {offices.length === 0 && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[22px] bg-warning-soft px-5 py-4 text-warning">
           <p>
@@ -60,8 +82,8 @@ export default async function EmployeesPage({
           </Link>
         </div>
       )}
-      <section className={panel}>
-        <Form action="/karyawan" className="mb-3 flex gap-2">
+      <section>
+        <Form action="/karyawan" className="mb-4 flex gap-2">
           {isEditing && <input type="hidden" name="pilih" value="ubah" />}
           <SearchField label="Cari nama atau NIK" value={search} />
           <button type="submit" className={buttons.soft}>
@@ -71,7 +93,7 @@ export default async function EmployeesPage({
         {result.employees.length > 0 ? (
           <EmployeeTable employees={result.employees} isEditing={isEditing} />
         ) : (
-          <p className="px-4 py-10 text-center text-muted">
+          <p className={list.empty}>
             Tidak ada karyawan yang cocok.
           </p>
         )}

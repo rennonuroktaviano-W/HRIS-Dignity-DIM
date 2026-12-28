@@ -61,7 +61,7 @@ export function SelectField({
       frameRef={frame}
       action={
         <span
-          className={`text-silver transition-transform ${popup.isOpen ? "rotate-180" : ""}`}
+          className={`text-primary transition-transform ${popup.isOpen ? "rotate-180" : ""}`}
         >
           <Icon name="chevron" size={20} />
         </span>
@@ -212,7 +212,7 @@ function Options({
   return (
     <div onKeyDown={onKeyDown} className="flex min-h-0 flex-col">
       {options.length > SEARCHABLE && (
-        <label className="mb-2 flex h-11 shrink-0 items-center gap-2.5 rounded-[14px] bg-field px-3 text-muted focus-within:ring-2 focus-within:ring-accent">
+        <label className="mb-2 flex h-11 shrink-0 items-center gap-2.5 rounded-[14px] bg-field px-3 text-muted focus-within:ring-2 focus-within:ring-primary">
           <Icon name="search" size={18} />
           <input
             type="search"
@@ -254,7 +254,7 @@ function Options({
               onPointerMove={() => setActive(index)}
               onClick={() => onPick(String(option.value))}
               className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2 text-[15px] leading-5 ${
-                index === active ? "bg-segment" : ""
+                index === active ? "bg-tint" : ""
               } ${isSelected ? "font-bold" : "font-medium"}`}
             >
               <span className="min-w-0 flex-1 wrap-break-word">
