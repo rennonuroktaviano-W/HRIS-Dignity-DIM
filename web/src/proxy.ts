@@ -28,7 +28,7 @@ export function proxy(request: NextRequest) {
   response.headers.set("Vary", "Origin");
   if (isAllowed) {
     response.headers.set("Access-Control-Allow-Origin", origin);
-    response.headers.set("Access-Control-Allow-Methods", "GET, POST");
+    response.headers.set("Access-Control-Allow-Methods", "GET, POST, DELETE");
     response.headers.set(
       "Access-Control-Allow-Headers",
       "Authorization, Content-Type",

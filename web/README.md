@@ -46,6 +46,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/006_struktur_perusahaan.sql` membuat tabel `departments`, `divisions`, dan `positions`, lalu mengisinya dari data karyawan yang sudah ada.
 
+`database/007_like_komentar_pengumuman.sql` menambah pengaturan like dan komentar per pengumuman beserta tabelnya.
+
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
@@ -115,6 +117,9 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan |
 | GET | `/announcements` | Pengumuman yang sudah terbit |
 | POST | `/announcements/{id}/read` | Tandai sudah dibaca |
+| POST | `/announcements/{id}/like` | Beri atau batalkan like |
+| GET, POST | `/announcements/{id}/comments` | Baca dan kirim komentar |
+| DELETE | `/announcements/{id}/comments/{id}` | Hapus komentar sendiri |
 
 Akun terkunci 15 menit setelah 5 kali salah password. Selfie dan lampiran harus berupa foto JPG, PNG, atau WebP, paling besar 5 MB. Jarak, izin absen luar, jumlah hari cuti, dan sisa cuti selalu dihitung ulang di server.
 

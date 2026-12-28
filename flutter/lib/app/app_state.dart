@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../core/config/app_config.dart';
 import '../core/utils/formatters.dart';
 import '../features/announcement/domain/announcement.dart';
+import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/leave/domain/leave_request.dart';
@@ -64,6 +65,15 @@ class AppState extends ChangeNotifier {
 
   List<Announcement> _announcements = [];
   List<Announcement> get announcements => _announcements;
+
+  /// Versi terbaru dari pengumuman ini.
+  Announcement latest(Announcement announcement) => _announcements.firstWhere(
+    (item) => item.id == announcement.id,
+    orElse: () => announcement,
+  );
+
+  /// Pengumuman yang tanda sukanya sedang dikirim ke server.
+  final _likesInFlight = <int>{};
 
   AttendanceRecord? get _today => _attendance
       .where((record) => record.checkIn != null && isSameDay(record.date, now))
@@ -175,11 +185,72 @@ class AppState extends ChangeNotifier {
   Future<void> markRead(Announcement announcement) => _guard(() async {
     if (announcement.isRead) return;
     await _backend.markRead(announcement);
+    _update(announcement, (item) => item.copyWith(isRead: true));
+  });
+
+  void _update(
+    Announcement announcement,
+    Announcement Function(Announcement item) change,
+  ) {
     _announcements = [
       for (final item in _announcements)
-        item.id == announcement.id ? item.asRead() : item,
+        item.id == announcement.id ? change(item) : item,
     ];
     notifyListeners();
+  }
+
+  /// Layar langsung berubah. Kalau server menolak, tandanya dikembalikan.
+  Future<void> setLiked(
+    Announcement announcement, {
+    required bool liked,
+  }) => _guard(() async {
+    var confirmed = latest(announcement);
+    _update(announcement, (item) => item.withLiked(liked));
+    // Ketukan berikutnya dikirim oleh permintaan yang masih berjalan.
+    if (!_likesInFlight.add(announcement.id)) return;
+    try {
+      while (latest(announcement).isLiked != confirmed.isLiked) {
+        final wanted = latest(announcement).isLiked;
+        final likes = await _backend.setLiked(announcement, liked: wanted);
+        confirmed = confirmed.copyWith(isLiked: wanted, likes: likes);
+      }
+      _update(announcement, (item) => item.copyWith(likes: confirmed.likes));
+    } on ApiException {
+      _update(
+        announcement,
+        (item) =>
+            item.copyWith(isLiked: confirmed.isLiked, likes: confirmed.likes),
+      );
+      rethrow;
+    } finally {
+      _likesInFlight.remove(announcement.id);
+    }
+  });
+
+  Future<CommentPage> comments(Announcement announcement, {int? before}) =>
+      _comments(
+        announcement,
+        () => _backend.comments(announcement, before: before),
+      );
+
+  Future<CommentPage> addComment(Announcement announcement, String body) =>
+      _comments(announcement, () => _backend.addComment(announcement, body));
+
+  Future<CommentPage> deleteComment(
+    Announcement announcement,
+    AnnouncementComment comment,
+  ) => _comments(
+    announcement,
+    () => _backend.deleteComment(announcement, comment),
+  );
+
+  Future<CommentPage> _comments(
+    Announcement announcement,
+    Future<CommentPage> Function() request,
+  ) => _guard(() async {
+    final page = await request();
+    _update(announcement, (item) => item.copyWith(comments: page.total));
+    return page;
   });
 
   Future<void> changePassword({

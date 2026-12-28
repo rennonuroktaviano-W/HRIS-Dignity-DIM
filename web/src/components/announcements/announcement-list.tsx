@@ -13,7 +13,11 @@ export function AnnouncementList({
   announcements,
   readers,
 }: {
-  announcements: (Announcement & { reads: number })[];
+  announcements: (Announcement & {
+    reads: number;
+    likes: number;
+    comments: number;
+  })[];
   /** Jumlah karyawan yang bisa membaca. */
   readers: number;
 }) {
@@ -36,6 +40,11 @@ export function AnnouncementList({
               {item.status === "published" && (
                 <span className="block text-[13px] text-muted">
                   Dibaca {item.reads} dari {readers} karyawan
+                </span>
+              )}
+              {item.likes + item.comments > 0 && (
+                <span className="block text-[13px] text-muted">
+                  {item.likes} suka, {item.comments} komentar
                 </span>
               )}
             </span>

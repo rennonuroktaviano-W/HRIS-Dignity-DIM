@@ -247,6 +247,58 @@ void main() {
     expect(find.text('Semua pengumuman'), findsOneWidget);
   });
 
+  testWidgets('pengumuman bisa disukai dan dikomentari', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Info');
+    expect(find.textContaining('12 suka, 2 komentar'), findsOneWidget);
+    await tester.tap(find.text(sampleAnnouncements.first.summary));
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'Suka');
+    expect(find.text('13'), findsOneWidget);
+    await tapText(tester, 'Suka');
+    expect(find.text('12'), findsOneWidget);
+    // Ketukan ganda memberi suka dan tidak membatalkannya.
+    for (var i = 0; i < 2; i++) {
+      final paragraph = find.text(sampleAnnouncements.first.paragraphs.first);
+      await tester.tap(paragraph);
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tap(paragraph);
+      await tester.pumpAndSettle();
+      expect(find.text('13'), findsOneWidget);
+    }
+
+    await tapText(tester, 'Komentar');
+    expect(find.text('2 komentar'), findsOneWidget);
+    expect(find.text('12 menit lalu, 07.40'), findsOneWidget);
+    expect(find.text('Kemarin, 17.05'), findsOneWidget);
+    expect(find.text('Hapus'), findsNothing);
+    await tester.enterText(find.byType(TextField), '  Siap, Bu!  ');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Kirim komentar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Siap, Bu!'), findsOneWidget);
+    expect(find.text('Baru saja, 07.52'), findsOneWidget);
+    expect(find.text('3 komentar'), findsOneWidget);
+
+    await tapText(tester, 'Hapus');
+    await tapText(tester, 'Hapus');
+    expect(find.text('Siap, Bu!'), findsNothing);
+    await tester.tap(find.byTooltip('Tutup komentar'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Sudah saya baca');
+    expect(find.textContaining('13 suka, 2 komentar'), findsOneWidget);
+
+    // HR mematikan komentar di pengumuman kedua dan semuanya di yang ketiga.
+    await tapText(tester, sampleAnnouncements[1].title);
+    expect(find.text('Suka'), findsOneWidget);
+    expect(find.text('Komentar'), findsNothing);
+    await tapText(tester, 'Sudah saya baca');
+    await tapText(tester, sampleAnnouncements[2].title);
+    expect(find.text('Suka'), findsNothing);
+  });
+
   testWidgets('pengajuan cuti diperiksa lalu masuk daftar', (tester) async {
     await open(tester);
     await signIn(tester);
@@ -323,6 +375,17 @@ void main() {
       await tapText(tester, 'Info');
       await tester.tap(find.text(sampleAnnouncements.first.summary));
       await tester.pumpAndSettle();
+      await tapText(tester, 'Suka');
+      await tapText(tester, 'Komentar');
+      tester.view.viewInsets = FakeViewPadding(bottom: size.height * 0.42);
+      await tester.enterText(find.byType(TextField), 'Baris\n' * 6);
+      await tester.pump();
+      await tester.tap(find.byTooltip('Kirim komentar'));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Tutup komentar'));
+      await tester.pumpAndSettle();
       await tapText(tester, 'Sudah saya baca');
       await tapText(tester, 'Cuti');
       await tapText(tester, 'Ajukan cuti atau izin');
@@ -357,6 +420,28 @@ void main() {
     await tester.tap(find.text('Kirim absen'));
     await wait();
     expect(find.text('Absen pulang'), findsOneWidget);
+    await tester.tap(find.text('Info'));
+    await wait();
+    await tester.tap(find.text(sampleAnnouncements.first.summary));
+    await wait();
+    await tester.tap(find.text('Suka'));
+    await wait();
+    final paragraph = find.text(sampleAnnouncements.first.paragraphs.first);
+    await tester.tap(paragraph);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(paragraph);
+    await wait();
+    expect(find.text('13'), findsOneWidget);
+    await tester.tap(find.text('Komentar'));
+    await wait();
+    await tester.enterText(find.byType(TextField), 'Oke');
+    await wait();
+    await tester.tap(find.byTooltip('Kirim komentar'));
+    await wait();
+    await tester.tap(find.byTooltip('Tutup komentar'));
+    await wait();
+    await tester.tap(find.text('Sudah saya baca'));
+    await wait();
     for (final tab in ['Info', 'Cuti', 'Profil']) {
       await tester.tap(find.text(tab));
       await wait();

@@ -32,6 +32,20 @@ String formatTime(DateTime time) =>
     '${time.hour.toString().padLeft(2, '0')}.'
     '${time.minute.toString().padLeft(2, '0')}';
 
+/// Waktu lengkap dengan jam, misalnya "5 menit lalu, 09.12".
+String formatMoment(DateTime time, DateTime now) {
+  final minutes = now.difference(time).inMinutes;
+  final yesterday = DateTime(now.year, now.month, now.day - 1);
+  final day = switch (minutes) {
+    < 1 => 'Baru saja',
+    < 60 => '$minutes menit lalu',
+    _ when isSameDay(time, now) => 'Hari ini',
+    _ when isSameDay(time, yesterday) => 'Kemarin',
+    _ => formatShortDate(time),
+  };
+  return '$day, ${formatTime(time)}';
+}
+
 String formatRange(DateTime start, DateTime end) {
   if (isSameDay(start, end)) return formatDate(start);
   if (start.year == end.year && start.month == end.month) {

@@ -25,6 +25,8 @@ abstract final class AppColors {
   static const danger = Color(0xFFA3211A);
   static const dangerDark = Color(0xFF8C1D18);
   static const dangerSoft = Color(0xFFFBE4E2);
+  static const like = Color(0xFFC41F3E);
+  static const likeSoft = Color(0xFFFDE7EB);
   static const neutral = Color(0xFF3B4763);
   static const neutralSoft = Color(0xFFE3E9F4);
 }

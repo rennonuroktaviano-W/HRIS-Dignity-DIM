@@ -1,4 +1,5 @@
 import '../domain/announcement.dart';
+import '../domain/announcement_comment.dart';
 
 /// Pengumuman untuk mode tanpa server.
 final sampleAnnouncements = [
@@ -14,6 +15,9 @@ final sampleAnnouncements = [
     ],
     sender: 'HR',
     date: DateTime(2026, 12, 28),
+    allowLikes: true,
+    allowComments: true,
+    likes: 12,
   ),
   Announcement(
     id: 2,
@@ -26,6 +30,8 @@ final sampleAnnouncements = [
     ],
     sender: 'Manajemen',
     date: DateTime(2026, 12, 27),
+    allowLikes: true,
+    likes: 5,
   ),
   Announcement(
     id: 3,
@@ -50,3 +56,24 @@ final sampleAnnouncements = [
     date: DateTime(2026, 12, 21),
   ),
 ];
+
+/// Komentar contoh berdasarkan nomor pengumuman, dari yang terbaru.
+final sampleComments = {
+  1: [
+    AnnouncementComment(
+      id: 2,
+      name: 'Sari Wulandari',
+      position: 'Manajer HR',
+      isHr: true,
+      body: 'Jadwal jaga dikirim lewat email sore ini, ya.',
+      sentAt: DateTime(2026, 12, 28, 7, 40),
+    ),
+    AnnouncementComment(
+      id: 1,
+      name: 'Rudi Hartono',
+      position: 'Staf gudang',
+      body: 'Siap, terima kasih infonya. Untuk tim gudang siapa yang berjaga?',
+      sentAt: DateTime(2026, 12, 27, 17, 5),
+    ),
+  ],
+};

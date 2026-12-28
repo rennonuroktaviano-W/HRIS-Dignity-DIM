@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { saveAnnouncementAction } from "@/app/(admin)/pengumuman/actions";
 import { BrandArc } from "@/components/ui/brand-arc";
-import { TextAreaField, TextField } from "@/components/ui/field";
+import { CheckField, TextAreaField, TextField } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Announcement } from "@/types/admin";
@@ -28,6 +29,12 @@ export function AnnouncementForm({
   );
   const [title, setTitle] = useState(announcement?.title ?? "");
   const [body, setBody] = useState(announcement?.body ?? "");
+  const [allowLikes, setAllowLikes] = useState(
+    announcement?.allowLikes ?? true,
+  );
+  const [allowComments, setAllowComments] = useState(
+    announcement?.allowComments ?? true,
+  );
   const { run, isPending, error } = useServerAction(
     saveAnnouncementAction.bind(null, announcement?.id ?? null),
   );
@@ -79,6 +86,27 @@ export function AnnouncementForm({
           maxLength={100}
           required
         />
+        <fieldset>
+          <legend className="mb-2 px-1 text-[15px] font-semibold">
+            Tanggapan karyawan
+          </legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <CheckField
+              label="Like"
+              name="allowLikes"
+              hint="Karyawan bisa menyukai"
+              checked={allowLikes}
+              onChange={(event) => setAllowLikes(event.target.checked)}
+            />
+            <CheckField
+              label="Komentar"
+              name="allowComments"
+              hint="Karyawan bisa berkomentar"
+              checked={allowComments}
+              onChange={(event) => setAllowComments(event.target.checked)}
+            />
+          </div>
+        </fieldset>
         <fieldset>
           <legend className="mb-2 px-1 text-[15px] font-semibold">
             Waktu terbit
@@ -135,13 +163,28 @@ export function AnnouncementForm({
           </Link>
         </div>
       </form>
-      <Preview title={title} body={body} />
+      <Preview
+        title={title}
+        body={body}
+        allowLikes={allowLikes}
+        allowComments={allowComments}
+      />
     </div>
   );
 }
 
 /** Gambaran halaman pengumuman di aplikasi karyawan. */
-function Preview({ title, body }: { title: string; body: string }) {
+function Preview({
+  title,
+  body,
+  allowLikes,
+  allowComments,
+}: {
+  title: string;
+  body: string;
+  allowLikes: boolean;
+  allowComments: boolean;
+}) {
   return (
     <section aria-label="Pratinjau di aplikasi" className="grid gap-3">
       <p className="text-[15px] text-muted">Pratinjau di aplikasi</p>
@@ -156,8 +199,26 @@ function Preview({ title, body }: { title: string; body: string }) {
             {title || "Judul pengumuman"}
           </p>
         </div>
-        <div className="min-h-44 rounded-t-[28px] bg-white p-6 text-[15px] leading-6 wrap-break-word whitespace-pre-line">
-          {body || "Isi pengumuman tampil di sini."}
+        <div className="rounded-t-[28px] bg-white p-6">
+          <p className="min-h-32 text-[15px] leading-6 wrap-break-word whitespace-pre-line">
+            {body || "Isi pengumuman tampil di sini."}
+          </p>
+          {(allowLikes || allowComments) && (
+            <div className="mt-4 flex gap-5 text-sm font-semibold">
+              {allowLikes && (
+                <span className="flex items-center gap-1.5 text-[#c41f3e]">
+                  <Icon name="heart" size={20} />
+                  Suka
+                </span>
+              )}
+              {allowComments && (
+                <span className="flex items-center gap-1.5">
+                  <Icon name="comment" size={20} />
+                  Komentar
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

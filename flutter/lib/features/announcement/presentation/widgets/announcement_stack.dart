@@ -135,6 +135,18 @@ class _AnnouncementStackState extends State<AnnouncementStack>
         180;
   }
 
+  Widget _reaction(IconData icon, int value, String unit, Color color) =>
+      Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Row(
+          spacing: 5,
+          children: [
+            Icon(icon, size: 18, color: color),
+            Text('$value', semanticsLabel: '$value $unit'),
+          ],
+        ),
+      );
+
   Widget _card(int index) {
     final announcement = widget.announcements[index];
     final colors = _palette[index % _palette.length];
@@ -163,12 +175,37 @@ class _AnnouncementStackState extends State<AnnouncementStack>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${announcement.sender}, '
-                      '${formatShortDate(announcement.date)}',
+                    DefaultTextStyle.merge(
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${announcement.sender}, '
+                              '${formatShortDate(announcement.date)}',
+                            ),
+                          ),
+                          if (announcement.allowLikes)
+                            _reaction(
+                              announcement.isLiked
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              announcement.likes,
+                              'suka',
+                              colors.text,
+                            ),
+                          if (announcement.allowComments)
+                            _reaction(
+                              Icons.chat_bubble_outline_rounded,
+                              announcement.comments,
+                              'komentar',
+                              colors.text,
+                            ),
+                        ],
                       ),
                     ),
                     Expanded(

@@ -4,7 +4,11 @@ import { AnnouncementForm } from "@/components/announcements/announcement-form";
 import { DeleteAnnouncementButton } from "@/components/announcements/delete-announcement-button";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
 import { PageHeader } from "@/components/ui/page-header";
-import { findAnnouncement } from "@/lib/server/admin/announcements";
+import { Interactions } from "@/components/announcements/interactions";
+import {
+  findAnnouncement,
+  findInteractions,
+} from "@/lib/server/admin/announcements";
 import { parseId } from "@/lib/server/admin/id";
 import { requireHr } from "@/lib/server/admin/session";
 
@@ -17,6 +21,12 @@ export default async function EditAnnouncementPage({
   const id = parseId((await params).id);
   const announcement = id && (await findAnnouncement(user, id));
   if (!announcement) notFound();
+  const interactions = await findInteractions(user, announcement.id);
+  const hasInteractions =
+    announcement.status === "published" &&
+    (announcement.allowLikes ||
+      announcement.allowComments ||
+      interactions.likes + interactions.total > 0);
 
   return (
     <FreshOnReturn>
@@ -27,6 +37,9 @@ export default async function EditAnnouncementPage({
         />
       </PageHeader>
       <AnnouncementForm announcement={announcement} />
+      {hasInteractions && (
+        <Interactions announcement={announcement} {...interactions} />
+      )}
     </FreshOnReturn>
   );
 }

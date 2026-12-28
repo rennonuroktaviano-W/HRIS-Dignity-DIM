@@ -684,3 +684,37 @@
 
 **Commit terkait:**
 - Menambahkan departemen, divisi, dan jabatan di pohon struktur
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Pengumuman
+
+**Ringkasan:** HR bisa mengatur like dan komentar di setiap pengumuman, dan karyawan bisa menanggapi dari aplikasi.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Pengaturan like dan komentar di formulir pengumuman.
+- [x] Tombol suka dan lembar komentar di aplikasi karyawan.
+- [x] HR bisa melihat siapa yang menyukai, membalas, dan menghapus komentar.
+
+#### UI Update
+- [x] Animasi hati saat menyukai, juga lewat ketuk dua kali di isi pengumuman.
+- [x] Komentar berbentuk obrolan dengan nama, jabatan, waktu, dan jam.
+- [x] Jumlah suka dan komentar di kartu dan daftar pengumuman.
+
+#### Logic Update
+- [x] Tanda suka langsung berubah di layar dan dikembalikan kalau server menolak.
+
+#### Backend Update
+- [x] API suka dan komentar dengan pemeriksaan perusahaan, waktu terbit, dan pengaturan HR.
+- [x] Membatasi komentar 500 karakter dan 10 komentar per menit.
+
+#### Database Update
+- [x] Membuat tabel `announcement_likes` dan `announcement_comments` serta dua kolom pengaturan di `hris_v2`, data lama tetap utuh.
+
+#### Integration Update
+- [x] Menguji web, API, dan aplikasi versi web di database percobaan.
+
+**Commit terkait:**
+- Menambahkan like dan komentar di pengumuman

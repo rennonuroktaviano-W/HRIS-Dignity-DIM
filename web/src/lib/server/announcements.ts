@@ -13,15 +13,26 @@ export async function listAnnouncements(user: CurrentUser) {
     body: string;
     published_at: Date;
     is_read: number;
+    allow_likes: number;
+    allow_comments: number;
+    likes: number;
+    is_liked: number;
+    comments: number;
   }>(
     `SELECT a.id, a.sender, a.title, a.summary, a.body, a.published_at,
-            r.user_id IS NOT NULL AS is_read
+            r.user_id IS NOT NULL AS is_read, a.allow_likes, a.allow_comments,
+            (SELECT COUNT(*) FROM announcement_likes l
+             WHERE l.announcement_id = a.id) AS likes,
+            EXISTS (SELECT 1 FROM announcement_likes l
+             WHERE l.announcement_id = a.id AND l.user_id = ?) AS is_liked,
+            (SELECT COUNT(*) FROM announcement_comments c
+             WHERE c.announcement_id = a.id) AS comments
      FROM announcements a
      LEFT JOIN announcement_reads r
        ON r.announcement_id = a.id AND r.user_id = ?
      WHERE a.company_id = ? AND a.published_at <= ?
      ORDER BY a.published_at DESC, a.id DESC LIMIT 50`,
-    [user.userId, user.companyId, new Date()],
+    [user.userId, user.userId, user.companyId, new Date()],
   );
   return {
     announcements: rows.map((row) => ({
@@ -32,6 +43,11 @@ export async function listAnnouncements(user: CurrentUser) {
       body: row.body,
       publishedAt: toLocal(row.published_at, user.timezone),
       isRead: Boolean(row.is_read),
+      allowLikes: Boolean(row.allow_likes),
+      allowComments: Boolean(row.allow_comments),
+      likes: row.likes,
+      isLiked: Boolean(row.is_liked),
+      comments: row.comments,
     })),
   };
 }

@@ -1,4 +1,5 @@
 import '../features/announcement/domain/announcement.dart';
+import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/leave/domain/leave_request.dart';
@@ -61,4 +62,19 @@ abstract interface class HrisBackend {
   Future<List<Announcement>> announcements();
 
   Future<void> markRead(Announcement announcement);
+
+  /// Hasilnya jumlah suka terbaru.
+  Future<int> setLiked(Announcement announcement, {required bool liked});
+
+  /// Komentar terbaru, atau yang lebih lama dari komentar [before].
+  Future<CommentPage> comments(Announcement announcement, {int? before});
+
+  /// Hasilnya halaman komentar terbaru.
+  Future<CommentPage> addComment(Announcement announcement, String body);
+
+  /// Hasilnya halaman komentar terbaru.
+  Future<CommentPage> deleteComment(
+    Announcement announcement,
+    AnnouncementComment comment,
+  );
 }

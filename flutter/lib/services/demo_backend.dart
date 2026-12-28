@@ -1,6 +1,7 @@
 import '../core/utils/formatters.dart';
 import '../features/announcement/data/sample_announcements.dart';
 import '../features/announcement/domain/announcement.dart';
+import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/data/demo_office.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
@@ -27,7 +28,10 @@ class DemoBackend implements HrisBackend {
   OfficeLocation? _office;
   AttendanceRecord? _today;
   List<LeaveRequest> _requests = [];
-  final _readIds = <int>{};
+  List<Announcement> _announcements = sampleAnnouncements;
+  Map<int, List<AnnouncementComment>> _comments = {};
+  int _lastCommentId = 100;
+  String _name = '';
 
   @override
   Future<Session?> restore() async => null;
@@ -48,7 +52,12 @@ class DemoBackend implements HrisBackend {
     _companyCode = companyCode.toUpperCase();
     _office = null;
     _today = null;
-    _readIds.clear();
+    _name = name;
+    _announcements = sampleAnnouncements;
+    _comments = {
+      for (final MapEntry(:key, :value) in sampleComments.entries)
+        key: List.of(value),
+    };
     _requests = [
       _approved(LeaveType.permit, DateTime(2026, 12, 21), 1, 'Izin keluarga'),
       _approved(LeaveType.annual, DateTime(2026, 11, 12), 2, 'Acara keluarga'),
@@ -218,11 +227,60 @@ class DemoBackend implements HrisBackend {
 
   @override
   Future<List<Announcement>> announcements() async => [
-    for (final announcement in sampleAnnouncements)
-      _readIds.contains(announcement.id) ? announcement.asRead() : announcement,
+    for (final announcement in _announcements)
+      announcement.copyWith(comments: _comments[announcement.id]?.length),
   ];
 
   @override
   Future<void> markRead(Announcement announcement) async =>
-      _readIds.add(announcement.id);
+      _update(announcement, (item) => item.copyWith(isRead: true));
+
+  @override
+  Future<int> setLiked(
+    Announcement announcement, {
+    required bool liked,
+  }) async => _update(announcement, (item) => item.withLiked(liked)).likes;
+
+  Announcement _update(
+    Announcement announcement,
+    Announcement Function(Announcement item) change,
+  ) {
+    _announcements = [
+      for (final item in _announcements)
+        item.id == announcement.id ? change(item) : item,
+    ];
+    return _announcements.firstWhere((item) => item.id == announcement.id);
+  }
+
+  @override
+  Future<CommentPage> comments(Announcement announcement, {int? before}) async {
+    final comments = _comments[announcement.id] ?? const [];
+    return CommentPage(comments: List.of(comments), total: comments.length);
+  }
+
+  @override
+  Future<CommentPage> addComment(Announcement announcement, String body) {
+    _comments
+        .putIfAbsent(announcement.id, () => [])
+        .insert(
+          0,
+          AnnouncementComment(
+            id: ++_lastCommentId,
+            name: _name,
+            body: body,
+            sentAt: _clock(),
+            isMine: true,
+          ),
+        );
+    return comments(announcement);
+  }
+
+  @override
+  Future<CommentPage> deleteComment(
+    Announcement announcement,
+    AnnouncementComment comment,
+  ) {
+    _comments[announcement.id]?.removeWhere((item) => item.id == comment.id);
+    return comments(announcement);
+  }
 }

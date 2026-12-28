@@ -53,8 +53,12 @@ class AnnouncementPage extends StatelessWidget {
         for (final announcement in announcements)
           AppTile(
             title: announcement.title,
-            subtitle:
-                '${announcement.sender}, ${formatDate(announcement.date)}',
+            subtitle: [
+              '${announcement.sender}, ${formatDate(announcement.date)}',
+              if (announcement.reactionLabel case final label
+                  when label.isNotEmpty)
+                label,
+            ].join('\n'),
             trailing: announcement.isRead
                 ? const Icon(Icons.chevron_right_rounded)
                 : const StatusTag.warning('Baru'),

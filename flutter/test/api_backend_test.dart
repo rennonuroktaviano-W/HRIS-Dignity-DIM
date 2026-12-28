@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -68,15 +69,43 @@ const _pixel =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
     '+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
+Map<String, Object?> _comment(int id) => {
+  'id': id,
+  'name': 'Sari',
+  'position': null,
+  'isHr': true,
+  'isMine': false,
+  'body': 'Komentar $id',
+  'sentAt': '2026-12-28T07:40:00',
+};
+
+/// Empat komentar, dua per halaman. Komentar 5 muncul setelah dikirim.
+Map<String, Object?> _comments(http.Request request) {
+  final isPost = request.method == 'POST';
+  final isOlder = request.url.queryParameters['before'] == '3';
+  return {
+    'total': isPost ? 5 : 4,
+    'hasMore': !isOlder,
+    'comments': [
+      for (final id in isPost ? [5, 4] : (isOlder ? [2, 1] : [4, 3]))
+        _comment(id),
+    ],
+  };
+}
+
 void main() {
   late MemoryTokenStore tokens;
   late List<http.Request> requests;
   late bool sessionEnded;
+  late List<Map<String, Object?>> announcements;
+  Future<void>? likeDelay;
 
   setUp(() {
     tokens = MemoryTokenStore();
     requests = [];
     sessionEnded = false;
+    announcements = [];
+    likeDelay = null;
   });
 
   AppState buildState() => AppState(
@@ -96,6 +125,11 @@ void main() {
             );
           }
           final isPost = request.method == 'POST';
+          if (request.url.path == '/announcements/7/like') {
+            await likeDelay;
+            final liked = (jsonDecode(request.body) as Map)['liked'] as bool;
+            return http.Response('{"likes":${liked ? 9 : 8}}', 200);
+          }
           final body = switch (request.url.path) {
             '/auth/login' => {'token': 'abc', ..._profile},
             '/me' => _profile,
@@ -115,7 +149,8 @@ void main() {
               'address': 'Jalan Uji 1',
               'logo': _pixel,
             },
-            '/announcements' => {'announcements': <Object>[]},
+            '/announcements' => {'announcements': announcements},
+            '/announcements/7/comments' => _comments(request),
             _ => null,
           };
           return body == null
@@ -161,6 +196,64 @@ void main() {
     expect(state.outsideWork!.review, OutsideReview.approved);
     expect(state.attendanceHistory.last.status, AttendanceStatus.permit);
     expect(state.attendanceHistory.last.note, 'Sakit');
+  });
+
+  test('suka dan komentar mengikuti jawaban server', () async {
+    announcements = [
+      {
+        'id': 7,
+        'title': 'Judul',
+        'summary': 'Ringkas',
+        'body': 'Isi',
+        'sender': 'HR',
+        'publishedAt': '2026-12-28T07:00:00',
+        'isRead': false,
+        'allowLikes': true,
+        'allowComments': true,
+        'likes': 4,
+        'isLiked': false,
+        'comments': 4,
+      },
+    ];
+    final state = buildState();
+    await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'p');
+    final item = state.announcements.single;
+
+    // Layar berubah sebelum server menjawab. Ketukan cepat tidak saling salip.
+    final gate = Completer<void>();
+    likeDelay = gate.future;
+    final first = state.setLiked(item, liked: true);
+    expect(state.latest(item).likes, 5);
+    final second = state.setLiked(item, liked: false);
+    expect(state.latest(item).likes, 4);
+    gate.complete();
+    await Future.wait([first, second]);
+    expect(state.latest(item).isLiked, isFalse);
+    expect(state.latest(item).likes, 8);
+    final sent = requests.where((request) => request.url.path.endsWith('like'));
+    expect(sent.map((request) => request.body), [
+      '{"liked":true}',
+      '{"liked":false}',
+    ]);
+
+    // Server yang menolak mengembalikan tanda suka.
+    likeDelay = Future.error(Exception('putus'))..ignore();
+    await expectLater(
+      state.setLiked(item, liked: true),
+      throwsA(isA<ApiException>()),
+    );
+    expect(state.latest(item).isLiked, isFalse);
+    expect(state.latest(item).likes, 8);
+
+    var page = await state.comments(item);
+    page = page.followedBy(
+      await state.comments(item, before: page.comments.last.id),
+    );
+    page = (await state.addComment(item, 'Halo')).continuedBy(page);
+    expect(page.comments.map((comment) => comment.id), [5, 4, 3, 2, 1]);
+    expect(page.hasMore, isFalse);
+    expect(page.comments.first.sentAt, DateTime(2026, 12, 28, 7, 40));
+    expect(state.latest(item).comments, 5);
   });
 
   Future<void> open(WidgetTester tester) async {

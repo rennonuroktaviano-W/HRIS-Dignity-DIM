@@ -84,6 +84,18 @@ export type Announcement = {
   status: AnnouncementStatus;
   /** Waktu terbit setempat, kosong kalau masih draf. */
   publishedAt: string | null;
+  allowLikes: boolean;
+  allowComments: boolean;
+};
+
+export type AnnouncementComment = {
+  id: number;
+  name: string;
+  position: string | null;
+  isHr: boolean;
+  isMine: boolean;
+  body: string;
+  sentAt: string;
 };
 
 /** Perusahaan klien yang bisa diubah pemilik Dignity. */

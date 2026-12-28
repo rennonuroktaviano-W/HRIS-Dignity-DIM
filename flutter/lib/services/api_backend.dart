@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../features/announcement/domain/announcement.dart';
+import '../features/announcement/domain/announcement_comment.dart';
 import '../features/attendance/domain/attendance.dart';
 import '../features/attendance/domain/attendance_proof.dart';
 import '../features/leave/domain/leave_request.dart';
@@ -179,12 +180,78 @@ class ApiBackend implements HrisBackend {
         sender: json['sender']! as String,
         date: _time(json['publishedAt']),
         isRead: json['isRead']! as bool,
+        allowLikes: json['allowLikes']! as bool,
+        allowComments: json['allowComments']! as bool,
+        likes: json['likes']! as int,
+        isLiked: json['isLiked']! as bool,
+        comments: json['comments']! as int,
       ),
   ];
 
   @override
   Future<void> markRead(Announcement announcement) =>
       _api.request('POST', 'announcements/${announcement.id}/read');
+
+  @override
+  Future<int> setLiked(Announcement announcement, {required bool liked}) async {
+    final json = await _api.request(
+      'POST',
+      'announcements/${announcement.id}/like',
+      body: {'liked': liked},
+    ) as _Json;
+    return json['likes']! as int;
+  }
+
+  @override
+  Future<CommentPage> comments(Announcement announcement, {int? before}) async {
+    final path = _commentPath(announcement);
+    return _comments(
+      await _api.request('GET', before == null ? path : '$path?before=$before'),
+    );
+  }
+
+  @override
+  Future<CommentPage> addComment(
+    Announcement announcement,
+    String body,
+  ) async => _comments(
+    await _api.request(
+      'POST',
+      _commentPath(announcement),
+      body: {'body': body},
+    ),
+  );
+
+  @override
+  Future<CommentPage> deleteComment(
+    Announcement announcement,
+    AnnouncementComment comment,
+  ) async => _comments(
+    await _api.request('DELETE', '${_commentPath(announcement)}/${comment.id}'),
+  );
+
+  String _commentPath(Announcement announcement) =>
+      'announcements/${announcement.id}/comments';
+
+  CommentPage _comments(Object? response) {
+    final page = response! as _Json;
+    return CommentPage(
+      total: page['total']! as int,
+      hasMore: page['hasMore']! as bool,
+      comments: [
+        for (final json in _list(response, 'comments'))
+          AnnouncementComment(
+            id: json['id']! as int,
+            name: json['name']! as String,
+            position: json['position'] as String?,
+            isHr: json['isHr']! as bool,
+            isMine: json['isMine']! as bool,
+            body: json['body']! as String,
+            sentAt: _time(json['sentAt']),
+          ),
+      ],
+    );
+  }
 
   Session _session(_Json json) {
     final employee = json['employee']! as _Json;
