@@ -1,0 +1,23 @@
+# Aturan kerja lokal, tidak boleh masuk GitHub
+/Aturan AGENT/
+/CLAUDE.md
+Aturan Github.txt
+Prompt Explore AI*
+development_activity_checklist.*
+aturan_github.md
+monorepo_project_structure_rules.txt
+
+# Kredensial
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+
+# Sistem dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
