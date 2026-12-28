@@ -38,7 +38,7 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 ### Memindahkan karyawan dari HRIS lama
 
 1. Ekspor tabel `employees` dari phpMyAdmin sebagai file SQL. Jangan simpan file itu di repo.
-2. Jalankan `npm run db:impor -- "lokasi/file.sql"`.
+2. Jalankan `npm run db:impor -- "lokasi/file.sql"`. Tambahkan `--langsung --kode KODE --nama "Nama perusahaan"` untuk memakai semua isian bawaan.
 
 Password lama tidak ikut dipindahkan. Password baru ditulis ke `storage/akun`. Bagikan ke karyawan, lalu hapus filenya.
 

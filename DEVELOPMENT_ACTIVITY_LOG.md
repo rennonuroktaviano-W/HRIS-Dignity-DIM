@@ -243,3 +243,33 @@
 
 **Commit terkait:**
 - Menambahkan impor karyawan dari HRIS lama
+
+### Project: HRIS Dignity DIM
+**Modul/Halaman:** Pengisian karyawan di HRIS v2
+
+**Ringkasan:** Memasukkan karyawan aktif dari HRIS lama ke `hris_v2`. Titik kantor belum diisi, jadi absen belum bisa dipakai.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan pilihan impor tanpa tanya jawab.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- [x] Mengizinkan titik kantor diisi belakangan.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Mengizinkan tanggal bergabung kosong di `hris_v2`.
+- [x] Memasukkan 1 perusahaan dan 28 karyawan beserta akunnya ke `hris_v2`.
+
+#### Integration Update
+- [x] Menguji login, riwayat absen, cuti, dan pengumuman dengan data di `hris_v2`.
+
+**Commit terkait:**
+- Mengizinkan impor karyawan tanpa titik kantor

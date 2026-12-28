@@ -1,15 +1,17 @@
 // Memindahkan karyawan dari ekspor phpMyAdmin tabel `employees` HRIS lama.
 // Jalankan: npm run db:impor -- "lokasi/file.sql"
+// Tanpa tanya jawab: tambahkan --kode, --nama, dan --langsung.
 //
 // Password lama tidak dibaca karena tersimpan sebagai teks biasa. Setiap
 // karyawan mendapat password baru yang ditulis ke folder storage/akun.
 import { randomInt } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import mysql from "mysql2/promise";
 import { connectionOptions } from "../src/lib/server/db-options.mjs";
 import { hashPassword } from "../src/lib/server/password.mjs";
-import { ask, askCompany, parseYesNo, run } from "./tanya.mjs";
+import { ask, askCompany, parseYesNo, run, acceptDefaults } from "./tanya.mjs";
 
 const NONE = "tidak ada";
 const TRIAL = /\b(tes|test|demo|debug\w*)\b/i;
@@ -102,7 +104,16 @@ const newPassword = () =>
   Array.from({ length: 10 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
 
 async function main() {
-  const file = process.argv[2];
+  const { values: options, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      kode: { type: "string" },
+      nama: { type: "string" },
+      langsung: { type: "boolean" },
+    },
+  });
+  if (options.langsung) acceptDefaults();
+  const [file] = positionals;
   if (!file) throw new Error("Tulis lokasi file SQL setelah perintahnya.");
   const everyone = parseDump(await readFile(file, "utf8")).map(convert);
   if (everyone.length === 0) throw new Error("Tidak ada karyawan di file itu.");
@@ -152,7 +163,10 @@ async function main() {
 
     await allowMissingJoinDate(db, people);
     await db.beginTransaction();
-    const company = await askCompany(db);
+    const company = await askCompany(db, {
+      code: options.kode,
+      name: options.nama,
+    });
     const accounts = [];
     for (const person of people) {
       const password = newPassword();
@@ -184,7 +198,7 @@ async function main() {
     }
     const isSure = await ask(
       `Simpan ${people.length} karyawan ke ${process.env.DB_NAME}? (y/t)`,
-      { parse: parseYesNo },
+      { fallback: options.langsung ? "y" : undefined, parse: parseYesNo },
     );
     if (!isSure) throw new Error("Dibatalkan.");
 
