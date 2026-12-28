@@ -78,11 +78,15 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/022_notifikasi.sql` membuat tabel notifikasi dan perangkat penerimanya.
 
+`database/023_push_android.sql` menambah jenis perangkat supaya APK juga bisa menerima notifikasi.
+
 ## Notifikasi latar belakang
 
 Jalankan `npm run push:kunci` sekali untuk mengisi `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` di `.env.local`, lalu nyalakan ulang server. Tanpa kunci itu, notifikasi tetap ada di dalam aplikasi tetapi tidak dikirim saat aplikasi ditutup.
 
-Notifikasi dikirim lewat layanan push milik browser. Pengumuman terjadwal dikirim oleh server yang sedang menyala, paling lambat satu menit setelah waktunya.
+Untuk APK, isi `FIREBASE_KEY_FILE` di `.env.local` dengan alamat file kunci service account dari Firebase Console. Simpan filenya di luar Git, misalnya di `storage/kunci`.
+
+Notifikasi dikirim lewat layanan push milik browser, dan lewat Firebase untuk APK. Pengumuman terjadwal dikirim oleh server yang sedang menyala, paling lambat satu menit setelah waktunya.
 
 ### Memindahkan karyawan dari HRIS lama
 

@@ -1,4 +1,4 @@
-import 'push_stub.dart' if (dart.library.js_interop) 'push_web.dart';
+import 'push_device.dart' if (dart.library.js_interop) 'push_web.dart';
 
 /// Izin notifikasi di perangkat ini.
 enum PushPermission {
@@ -11,7 +11,7 @@ enum PushPermission {
   /// Belum pernah ditanya.
   ask,
 
-  /// Ditolak. Hanya bisa dibuka lagi dari pengaturan browser.
+  /// Ditolak. Hanya bisa dibuka lagi dari pengaturan HP atau browser.
   blocked,
   granted,
 }
@@ -19,6 +19,12 @@ enum PushPermission {
 /// Notifikasi yang tetap masuk saat aplikasi ditutup.
 abstract interface class PushService {
   factory PushService() = PlatformPush;
+
+  /// Nama jenis perangkat di server.
+  String get kind;
+
+  /// Dipanggil setelah login, sebelum [permission] dibaca.
+  Future<void> prepare();
 
   PushPermission get permission;
 

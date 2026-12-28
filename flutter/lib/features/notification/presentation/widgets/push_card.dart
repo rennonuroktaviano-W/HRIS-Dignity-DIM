@@ -52,7 +52,8 @@ class _PushCardState extends State<PushCard> {
       icon: Icons.notifications_off_outlined,
       tone: Tone.warning,
       title: 'Notifikasi diblokir',
-      subtitle: 'Izinkan notifikasi untuk alamat ini di pengaturan browser.',
+      subtitle:
+          'Izinkan notifikasi Dignity HRIS di pengaturan HP atau browser.',
     ),
     PushPermission.ask => AppCard(
       color: AppColors.deep,

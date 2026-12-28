@@ -111,9 +111,9 @@ abstract interface class HrisBackend {
     Iterable<NotificationType> types,
   );
 
-  /// Kunci untuk mendaftarkan perangkat. Kosong kalau server tidak mengirim
-  /// notifikasi latar belakang.
-  Future<String?> pushKey();
+  /// Kunci untuk mendaftarkan perangkat berjenis [kind]. Kosong kalau server
+  /// belum disiapkan untuk jenis itu.
+  Future<String?> pushKey(String kind);
 
   Future<void> savePushDevice(Map<String, Object?> device);
 

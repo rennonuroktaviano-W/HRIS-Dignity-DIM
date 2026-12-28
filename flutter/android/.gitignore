@@ -13,3 +13,6 @@ key.properties
 **/*.keystore
 **/*.jks
 /.kotlin/
+
+# Konfigurasi Firebase, disalin dari Firebase Console.
+/app/google-services.json

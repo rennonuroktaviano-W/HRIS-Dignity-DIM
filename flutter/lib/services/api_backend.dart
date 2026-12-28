@@ -319,8 +319,12 @@ class ApiBackend implements HrisBackend {
   );
 
   @override
-  Future<String?> pushKey() async =>
-      (await _api.request('GET', 'push') as Json)['webKey'] as String?;
+  Future<String?> pushKey(String kind) async {
+    final options = await _api.request('GET', 'push') as Json;
+    if (kind == 'web') return options['webKey'] as String?;
+    // Firebase di Android tidak memerlukan kunci dari server.
+    return options[kind] == true ? '' : null;
+  }
 
   @override
   Future<void> savePushDevice(Map<String, Object?> device) =>

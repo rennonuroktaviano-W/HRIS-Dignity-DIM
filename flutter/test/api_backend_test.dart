@@ -45,6 +45,12 @@ class FakePush implements PushService {
   bool isAllowed = false;
 
   @override
+  String kind = 'web';
+
+  @override
+  Future<void> prepare() async {}
+
+  @override
   PushPermission get permission =>
       isAllowed ? PushPermission.granted : PushPermission.ask;
 
@@ -150,7 +156,10 @@ void main() {
       api: ApiClient(
         baseUrl: 'https://api.test',
         client: MockClient((request) async {
-          requests.add(request);
+          // Berjalan di latar setelah login, jadi urutannya tidak tetap.
+          if (request.url.path != '/push' || request.method != 'GET') {
+            requests.add(request);
+          }
           if (sessionEnded) {
             return http.Response(
               '{"error":{"code":"session_ended","message":"Sesi berakhir."}}',
@@ -373,7 +382,7 @@ void main() {
               ],
               'unread': isPost ? <String, int>{} : {'team_leave': 1},
             },
-            '/push' => isPost ? null : {'webKey': 'kunci'},
+            '/push' => isPost ? null : {'webKey': 'kunci', 'android': true},
             '/announcements' => {'announcements': announcements},
             '/announcements/7/comments' => _comments(request),
             _ => null,
@@ -406,6 +415,17 @@ void main() {
     expect(await state.enablePush(), isTrue);
     expect(requests.last.url.path, '/push');
     expect(requests.last.body, '{"endpoint":"https://push.test/kunci"}');
+
+    final backend = ApiBackend(
+      api: ApiClient(
+        baseUrl: 'https://api.test',
+        client: MockClient(
+          (_) async => http.Response('{"webKey":null,"android":true}', 200),
+        ),
+      ),
+    );
+    expect(await backend.pushKey('web'), isNull);
+    expect(await backend.pushKey('android'), isEmpty);
 
     // Login berikutnya mendaftarkan perangkat lagi tanpa bertanya.
     requests.clear();

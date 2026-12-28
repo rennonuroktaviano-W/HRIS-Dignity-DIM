@@ -226,7 +226,8 @@ class AppState extends ChangeNotifier {
   /// didaftarkan lagi tanpa bertanya.
   Future<void> _preparePush() async {
     try {
-      _pushKey = await _backend.pushKey();
+      await _push.prepare();
+      _pushKey = await _backend.pushKey(_push.kind);
       if (pushPermission == PushPermission.granted) await enablePush();
       notifyListeners();
     } on ApiException {

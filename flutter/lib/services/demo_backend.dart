@@ -404,7 +404,7 @@ class DemoBackend implements HrisBackend {
   ) async => _notifications = _notifications.markRead(types);
 
   @override
-  Future<String?> pushKey() async => null;
+  Future<String?> pushKey(String kind) async => null;
 
   @override
   Future<void> savePushDevice(Map<String, Object?> device) async {}

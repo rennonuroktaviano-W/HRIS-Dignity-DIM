@@ -18,6 +18,12 @@ class PlatformPush implements PushService {
   const PlatformPush();
 
   @override
+  String get kind => 'web';
+
+  @override
+  Future<void> prepare() async {}
+
+  @override
   PushPermission get permission => switch (_push?.permission()) {
     'granted' => PushPermission.granted,
     'denied' => PushPermission.blocked,

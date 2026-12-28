@@ -1525,3 +1525,41 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 
 - Menambahkan rekap absen PDF, lampiran pengumuman, akar layanan, dan notifikasi di web dan API
 - Menambahkan notifikasi, badge, dan lampiran pengumuman di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Notifikasi APK Android
+
+**Ringkasan:** APK disiapkan untuk menerima notifikasi saat aplikasinya ditutup.
+
+#### Fixed
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+
+- [x] Notifikasi latar belakang untuk APK Android lewat Firebase. APK rilis berhasil dibangun, tetapi belum dicoba di HP.
+
+#### UI Update
+
+- [x] Ikon lonceng dan warna Dignity untuk notifikasi Android.
+
+#### Logic Update
+
+- [x] Aplikasi memilih cara daftar notifikasi sesuai perangkat, browser atau Android.
+
+#### Backend Update
+
+- [x] Pengiriman notifikasi ke Android, dan perangkat yang sudah tidak terdaftar dihapus otomatis.
+
+#### Database Update
+
+- [x] Migrasi 023 untuk jenis perangkat penerima notifikasi.
+
+#### Integration Update
+
+- [x] Aplikasi Android terdaftar di Firebase. Pengiriman dari server diterima API Firebase dengan ID uji.
+
+**Commit terkait:**
+
+- Menambahkan notifikasi latar belakang untuk APK Android

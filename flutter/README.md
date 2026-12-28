@@ -56,13 +56,19 @@ Jam di aplikasi mengikuti jam server, bukan jam HP.
 
 Semua kabar ada di lonceng kanan atas beranda. Angka di navbar dan di setiap layanan menunjukkan hal yang belum dilihat, dan hilang setelah fiturnya dibuka.
 
-Selama aplikasi terbuka, kabar baru dicek setiap menit. Di versi web, notifikasi juga masuk saat aplikasi ditutup setelah karyawan menekan "Nyalakan notifikasi". Syaratnya:
+Selama aplikasi terbuka, kabar baru dicek setiap menit. Notifikasi juga masuk saat aplikasi ditutup setelah karyawan menekan "Nyalakan notifikasi".
+
+Syarat di versi web:
 
 - Alamatnya HTTPS atau `localhost`.
 - Kunci pengirim sudah dibuat di server, lihat `../web/README.md`.
 - Di iPhone, aplikasinya sudah dipasang ke Layar Utama.
 
-APK belum menerima notifikasi saat ditutup karena membutuhkan Firebase.
+Syarat di APK:
+
+- `android/app/google-services.json` dari Firebase Console sudah ada saat APK dibangun. File ini tidak disimpan di Git.
+- `FIREBASE_KEY_FILE` sudah diisi di server.
+- HP memiliki layanan Google.
 
 ## Absen dengan lokasi dan selfie
 
