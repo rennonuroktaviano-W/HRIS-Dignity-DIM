@@ -1,9 +1,6 @@
 import { ownerLogoutAction } from "@/app/pemilik/masuk/actions";
-import {
-  AppShell,
-  DignityMark,
-  ShellBrand,
-} from "@/components/layout/app-shell";
+import { AppShell, ShellBrand } from "@/components/layout/app-shell";
+import { DignityMark } from "@/components/layout/dignity-mark";
 import { LogoutButton } from "@/components/layout/logout-button";
 import { NavLinks } from "@/components/layout/nav-links";
 import { requireOwner } from "@/lib/server/owner/session";

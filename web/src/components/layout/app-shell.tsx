@@ -1,6 +1,7 @@
-import Image from "next/image";
 import { Suspense, ViewTransition, type ReactNode } from "react";
 import { Loading } from "@/components/ui/loading";
+import { appVersion } from "@/lib/version";
+import { DignityMark } from "./dignity-mark";
 
 /** Kerangka panel: menu di samping, isi di lembar putih. */
 export function AppShell({
@@ -35,12 +36,17 @@ export function AppShell({
           <Suspense fallback={<div className="h-11" />}>{account}</Suspense>
           {logout}
         </div>
-        {!isOwner && (
-          <p className="hidden items-center gap-2 px-1.5 text-[13px] text-muted lg:flex">
-            <DignityMark className="size-6" />
-            Dignity HRIS
-          </p>
-        )}
+        <p
+          className={`hidden items-center gap-2 px-1.5 text-[13px] lg:flex ${isOwner ? "opacity-75" : "text-muted"}`}
+        >
+          {!isOwner && (
+            <>
+              <DignityMark className="size-6" />
+              Dignity HRIS
+            </>
+          )}
+          <span className={isOwner ? "" : "ml-auto"}>Versi {appVersion}</span>
+        </p>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col p-2 sm:p-3 lg:pl-0">
         <ViewTransition
@@ -62,19 +68,6 @@ export function AppShell({
     </div>
   );
 }
-
-/** Huruf D dari logo Dignity, tanpa tulisannya. */
-export const DignityMark = ({ className }: { className: string }) => (
-  <span className={`block shrink-0 overflow-hidden ${className}`}>
-    <Image
-      src="/images/logo.png"
-      alt=""
-      width={784}
-      height={227}
-      className="h-full w-auto max-w-none"
-    />
-  </span>
-);
 
 /** Nama di puncak menu. */
 export function ShellBrand({

@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import { ownerLoginAction } from "@/app/pemilik/masuk/actions";
-import { DignityMark } from "@/components/layout/app-shell";
+import { DignityMark } from "@/components/layout/dignity-mark";
 import { BrandPattern } from "@/components/ui/brand-pattern";
 import { Icon } from "@/components/ui/icon";
 import { useServerAction } from "@/hooks/use-server-action";

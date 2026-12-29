@@ -7,11 +7,13 @@ export function LoginFrame({
   title,
   description,
   help,
+  version,
   children,
 }: {
   title: string;
   description: string;
   help: string;
+  version: string;
   children: ReactNode;
 }) {
   return (
@@ -38,6 +40,9 @@ export function LoginFrame({
           <p className="mt-1 mb-6 text-muted">{description}</p>
           {children}
           <p className="mt-6 text-center text-sm text-muted">{help}</p>
+          <p className="mt-2 text-center text-[13px] text-muted">
+            Versi {version}
+          </p>
         </div>
       </div>
     </main>

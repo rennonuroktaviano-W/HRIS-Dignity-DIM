@@ -7,3 +7,4 @@
 5. Jalankan pemeriksaan di README aplikasi sebelum commit.
 6. Tulis pesan commit dalam bahasa Indonesia tanpa prefix seperti `feat:`.
 7. Catat pekerjaan yang selesai di `DEVELOPMENT_ACTIVITY_LOG.md`.
+8. Naikkan nomor versi setiap kali ada pembaruan untuk pengguna, lihat [Versi](versi.md).

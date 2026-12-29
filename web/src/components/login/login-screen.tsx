@@ -7,7 +7,7 @@ import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import { LoginFrame } from "./login-frame";
 
-export function LoginScreen() {
+export function LoginScreen({ version }: { version: string }) {
   const [code, setCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const { run, isPending, error } = useServerAction(loginAction, () => {
@@ -21,6 +21,7 @@ export function LoginScreen() {
       title="Masuk sebagai HR"
       description="Pakai akun yang dibuatkan Dignity untuk kantormu."
       help="Lupa password? Hubungi HR lain atau tim Dignity"
+      version={version}
     >
       <form
         method="post"

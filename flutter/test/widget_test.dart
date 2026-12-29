@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
+import 'package:hris_dignity_dim/core/config/app_config.dart';
 import 'package:hris_dignity_dim/features/announcement/data/sample_announcements.dart';
 import 'package:hris_dignity_dim/features/notification/presentation/widgets/notification_bell.dart';
 import 'package:hris_dignity_dim/services/device_problem.dart';
@@ -721,6 +722,10 @@ void main() {
 
     await tester.tap(find.byTooltip('Kembali'));
     await tester.pumpAndSettle();
+    expect(
+      find.text('Dignity HRIS versi ${AppConfig.version}'),
+      findsOneWidget,
+    );
     await tapText(tester, 'Keluar');
     expect(find.text('Nama kamu'), findsOneWidget);
   });

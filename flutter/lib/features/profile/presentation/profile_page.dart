@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -135,6 +136,11 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
           ],
+        ),
+        const Text(
+          '${AppConfig.appName} versi ${AppConfig.version}',
+          textAlign: TextAlign.center,
+          style: AppText.caption,
         ),
       ],
     );

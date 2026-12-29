@@ -699,6 +699,7 @@
 - **Titik absen:** Halaman titik absen menampilkan Google Maps dengan lingkaran radius sesuai skala peta.
 - **Cek lokasi absen di aplikasi karyawan:** Karyawan yang berada di area kantor melihat Google Maps dengan lingkaran area absen dan posisinya.
 - **Log aktivitas:** Catatan di tanggal yang sama digabung menjadi satu form per hari.
+- **Nomor versi:** Web admin dan aplikasi karyawan menampilkan nomor versi yang sama, yaitu 2.4.0.
 
 #### Fixed
 
@@ -721,6 +722,9 @@
 - **Cek lokasi absen di aplikasi karyawan**
   - [x] Google Maps di layar cek lokasi, untuk aplikasi Android dan web.
   - [x] Lingkaran area absen dan penanda posisi karyawan di atas peta.
+- **Nomor versi**
+  - [x] Daftar versi dan cara menaikkannya di `docs/versi.md`.
+  - [x] Tes yang memastikan nomor versi sama di aplikasi, `pubspec.yaml`, dan web admin.
 
 #### UI Update
 
@@ -737,6 +741,9 @@
 - **Cek lokasi absen di aplikasi karyawan**
   - [x] Di luar area kantor, tampilannya tetap gambar lingkaran seperti sebelumnya.
   - [x] Selama peta belum termuat, gambar lingkaran yang lama tetap tampil.
+- **Nomor versi**
+  - [x] Versi tampil di bagian bawah halaman Profil aplikasi karyawan.
+  - [x] Versi tampil di halaman login HR, menu samping panel HR, dan panel pemilik.
 
 #### Logic Update
 
@@ -782,3 +789,4 @@
 - Menambahkan Google Maps dan lingkaran radius di titik absen
 - Menampilkan Google Maps dan area absen di aplikasi karyawan
 - Menggabungkan log aktivitas menjadi satu form per hari
+- Menambahkan nomor versi 2.4.0 di web admin dan aplikasi karyawan
