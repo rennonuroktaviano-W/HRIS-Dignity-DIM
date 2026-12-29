@@ -11,7 +11,11 @@ import {
   reviewReport,
   saveTarget,
 } from "@/lib/server/admin/performance";
-import { answerTicket, closeTicket } from "@/lib/server/admin/tickets";
+import {
+  answerTicket,
+  closeTicket,
+  reopenTicket,
+} from "@/lib/server/admin/tickets";
 import type { Decision } from "@/types/admin";
 
 export async function answerTicketAction(id: number, form: FormData) {
@@ -20,6 +24,10 @@ export async function answerTicketAction(id: number, form: FormData) {
 
 export async function closeTicketAction(id: number) {
   return runHrAction((user) => closeTicket(user, readId(id)));
+}
+
+export async function reopenTicketAction(id: number) {
+  return runHrAction((user) => reopenTicket(user, readId(id)));
 }
 
 export async function reviewClaimAction(

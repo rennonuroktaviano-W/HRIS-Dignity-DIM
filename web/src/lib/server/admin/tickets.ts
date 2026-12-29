@@ -63,7 +63,7 @@ export async function findTicket(user: CurrentUser, id: number) {
 export const answerTicket = (user: CurrentUser, id: number, form: FormData) =>
   replyTicket(user, id, readReply(form, "Tulis jawaban"), true);
 
-/** Mengunci percakapan. Setelah itu karyawan membuat tiket baru untuk urusan lain. */
+/** Mengunci percakapan. Balasan ditolak sampai HR membukanya lagi. */
 export async function closeTicket(user: CurrentUser, id: number) {
   const { affectedRows } = await execute(
     `UPDATE tickets t JOIN employees e ON e.id = t.employee_id
@@ -74,17 +74,34 @@ export async function closeTicket(user: CurrentUser, id: number) {
   if (affectedRows === 0) {
     throw new ApiError(409, "closed", "Percakapan ini sudah dikunci.");
   }
+  await notifyOwner(id, "Tiketmu selesai dan dikunci HR");
+}
+
+/** Membuka kunci. Statusnya kembali mengikuti pengirim pesan terakhir. */
+export async function reopenTicket(user: CurrentUser, id: number) {
+  const { affectedRows } = await execute(
+    `UPDATE tickets t JOIN employees e ON e.id = t.employee_id
+     SET t.status = IF(
+           (SELECT m.is_hr FROM ticket_messages m
+            WHERE m.ticket_id = t.id ORDER BY m.id DESC LIMIT 1),
+           'answered', 'open'),
+         t.updated_at = ?
+     WHERE t.id = ? AND e.company_id = ? AND t.status = 'closed'`,
+    [new Date(), id, user.companyId],
+  );
+  if (affectedRows === 0) {
+    throw new ApiError(409, "not_closed", "Percakapan ini tidak dikunci.");
+  }
+  await notifyOwner(id, "HR membuka lagi tiketmu");
+}
+
+async function notifyOwner(id: number, title: string) {
   const [ticket] = await query<{ employee_id: number; subject: string }>(
     "SELECT employee_id, subject FROM tickets WHERE id = ?",
     [id],
   );
   await notify(
     { employeeId: ticket.employee_id },
-    {
-      type: "ticket",
-      targetId: id,
-      title: "Tiketmu selesai dan dikunci HR",
-      body: ticket.subject,
-    },
+    { type: "ticket", targetId: id, title, body: ticket.subject },
   );
 }

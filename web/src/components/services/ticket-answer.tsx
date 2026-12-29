@@ -65,7 +65,7 @@ export function TicketAnswer({ id }: { id: number }) {
       {isClosing && (
         <ConfirmDialog
           title="Kunci percakapan ini?"
-          text="Karyawan dan HR tidak bisa membalas lagi, dan kuncinya tidak bisa dibuka. Isi percakapan tetap bisa dibaca."
+          text="Karyawan dan HR tidak bisa membalas sampai kuncinya dibuka lagi. Isi percakapan tetap bisa dibaca."
           confirmLabel="Ya, kunci"
           isPending={close.isPending}
           error={close.error}

@@ -1608,3 +1608,42 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 
 - Memperjelas kunci percakapan tiket HR di web admin
 - Menampilkan percakapan tiket yang dikunci HR di aplikasi karyawan
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Buka kunci tiket HR
+
+**Ringkasan:** HR bisa membuka lagi percakapan tiket yang sudah dikunci.
+
+#### Fixed
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+
+- [x] Tombol "Buka kunci" di `/layanan/tiket/{id}` untuk tiket yang dikunci.
+
+#### UI Update
+
+- [x] Konfirmasi kunci menjelaskan bahwa kuncinya bisa dibuka lagi.
+
+#### Logic Update
+
+- [x] Setelah kunci dibuka, status tiket mengikuti pengirim pesan terakhir: "Sudah dijawab" kalau HR, "Perlu dijawab" kalau karyawan.
+
+#### Backend Update
+
+- [x] Server action buka kunci yang hanya berlaku untuk tiket di perusahaan HR tersebut.
+- [x] Karyawan mendapat notifikasi "HR membuka lagi tiketmu".
+
+#### Database Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+
+- Menambahkan buka kunci percakapan tiket HR
