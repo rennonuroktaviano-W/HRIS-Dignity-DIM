@@ -8,6 +8,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TextAreaField } from "@/components/ui/field";
 import { FilesField } from "@/components/ui/files-field";
+import { Icon } from "@/components/ui/icon";
 import { SaveBar } from "@/components/ui/save-bar";
 import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -57,14 +58,15 @@ export function TicketAnswer({ id }: { id: number }) {
           onClick={() => setIsClosing(true)}
           className={buttons.soft}
         >
-          Tandai selesai
+          <Icon name="lock" size={20} />
+          Kunci percakapan
         </button>
       </div>
       {isClosing && (
         <ConfirmDialog
-          title="Tandai tiket selesai?"
-          text="Setelah selesai, tiket ini tidak bisa dibalas lagi."
-          confirmLabel="Ya, selesai"
+          title="Kunci percakapan ini?"
+          text="Karyawan dan HR tidak bisa membalas lagi, dan kuncinya tidak bisa dibuka. Isi percakapan tetap bisa dibaca."
+          confirmLabel="Ya, kunci"
           isPending={close.isPending}
           error={close.error}
           onConfirm={() => close.run(id)}

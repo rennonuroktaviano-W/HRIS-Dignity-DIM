@@ -4,6 +4,7 @@ import { Attachments } from "@/components/services/attachments";
 import { TICKET } from "@/components/services/labels";
 import { TicketAnswer } from "@/components/services/ticket-answer";
 import { FreshOnReturn } from "@/components/ui/fresh-on-return";
+import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { panel } from "@/components/ui/styles";
 import { Tag } from "@/components/ui/tag";
@@ -64,8 +65,9 @@ export default async function TicketPage({
           ))}
         </ul>
         {ticket.status === "closed" ? (
-          <p className="border-t border-line pt-5 text-muted">
-            Tiket ini sudah selesai. Karyawan bisa membuat tiket baru.
+          <p className="flex items-center gap-3 border-t border-line pt-5 text-muted">
+            <Icon name="lock" />
+            Percakapan ini sudah dikunci. Karyawan bisa membuat tiket baru.
           </p>
         ) : (
           <FreshOnReturn>

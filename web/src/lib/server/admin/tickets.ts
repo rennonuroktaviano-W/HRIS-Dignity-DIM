@@ -63,7 +63,7 @@ export async function findTicket(user: CurrentUser, id: number) {
 export const answerTicket = (user: CurrentUser, id: number, form: FormData) =>
   replyTicket(user, id, readReply(form, "Tulis jawaban"), true);
 
-/** Setelah selesai, karyawan membuat tiket baru untuk urusan lain. */
+/** Mengunci percakapan. Setelah itu karyawan membuat tiket baru untuk urusan lain. */
 export async function closeTicket(user: CurrentUser, id: number) {
   const { affectedRows } = await execute(
     `UPDATE tickets t JOIN employees e ON e.id = t.employee_id
@@ -72,7 +72,7 @@ export async function closeTicket(user: CurrentUser, id: number) {
     [new Date(), id, user.companyId],
   );
   if (affectedRows === 0) {
-    throw new ApiError(409, "closed", "Tiket ini sudah selesai.");
+    throw new ApiError(409, "closed", "Percakapan ini sudah dikunci.");
   }
   const [ticket] = await query<{ employee_id: number; subject: string }>(
     "SELECT employee_id, subject FROM tickets WHERE id = ?",
@@ -83,7 +83,7 @@ export async function closeTicket(user: CurrentUser, id: number) {
     {
       type: "ticket",
       targetId: id,
-      title: "Tiketmu sudah selesai",
+      title: "Tiketmu selesai dan dikunci HR",
       body: ticket.subject,
     },
   );

@@ -117,7 +117,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/cuti/jatah` | Jatah cuti tiap karyawan atau semua sekaligus |
 | `/cuti/{id}` | Detail, foto lampiran, dan keputusan pengajuan |
 | `/layanan` | Ringkasan semua layanan dan kiriman yang belum dijawab |
-| `/layanan/tiket` | Jawab dan selesaikan tiket dari karyawan |
+| `/layanan/tiket` | Jawab tiket dari karyawan dan kunci percakapan yang sudah selesai |
 | `/layanan/medical` | Klaim biaya berobat, foto kuitansi, dan keputusannya |
 | `/layanan/slip-gaji` | Unggah slip gaji per karyawan setiap bulan (PDF, paling besar 8 MB) |
 | `/layanan/dokumen` | Kelengkapan dokumen setiap karyawan. Filenya dibuka dari detail karyawan |

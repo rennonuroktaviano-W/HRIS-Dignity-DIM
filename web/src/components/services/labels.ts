@@ -6,7 +6,7 @@ type Label = { label: string; tone: Tone };
 export const TICKET: Record<TicketStatus, Label> = {
   open: { label: "Perlu dijawab", tone: "warning" },
   answered: { label: "Sudah dijawab", tone: "success" },
-  closed: { label: "Selesai", tone: "neutral" },
+  closed: { label: "Dikunci", tone: "neutral" },
 };
 
 export const PLAN: Record<PlanStatus, Label> = {

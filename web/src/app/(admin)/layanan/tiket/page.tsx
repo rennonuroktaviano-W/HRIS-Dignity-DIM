@@ -29,7 +29,7 @@ export default async function TicketsPage({
       filters={{
         open: "Perlu dijawab",
         answered: "Sudah dijawab",
-        closed: "Selesai",
+        closed: "Dikunci",
       }}
       headings={["Nama", "Judul", "Terakhir", "Status"]}
       result={result}

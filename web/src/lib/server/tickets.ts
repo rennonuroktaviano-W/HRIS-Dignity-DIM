@@ -170,7 +170,7 @@ export async function replyTicket(
       );
       if (!ticket) throw notFound();
       if (ticket.status === "closed") {
-        throw new ApiError(409, "closed", "Tiket ini sudah selesai.");
+        throw new ApiError(409, "closed", "Percakapan ini sudah dikunci HR.");
       }
       const message = await execute(
         `INSERT INTO ticket_messages (ticket_id, user_id, is_hr, body, created_at)
