@@ -707,6 +707,7 @@
 - **Payroll:** HR mengatur gaji, penambah, dan pengurang setiap karyawan per periode. THP dan slipnya dibuat otomatis tanpa unggah file. Versi naik menjadi 2.6.0.
 - **Slip gaji di aplikasi karyawan:** Karyawan melihat rincian gajinya berbentuk struk dan bisa menyimpannya sebagai PDF.
 - **Web admin, Struktur:** garis koordinasi putus-putus antar orang dan divisi di mode Pohon, Kota, dan Orbit
+- **Web admin (Kantor, Peminjaman Fasilitas) dan aplikasi karyawan (Pinjam barang):** karyawan bisa meminjam barang kantor dari aplikasi, dan HR mencatatnya dari disetujui sampai barang kembali
 
 #### Fixed
 
@@ -750,6 +751,15 @@
   - [x] Garis tampil di mode Pohon, Kota, dan Orbit, bisa disembunyikan, dan yang bukan milik orang terpilih diredupkan
   - [x] Daftar garis dan tombol hapusnya ada di panel orang dan di jendela divisi
   - [x] Garis komando dan atasan karyawan tidak berubah
+- **Peminjaman barang di web admin**
+  - [x] HR bisa menambah barang dan fasilitas beserta kategori, stok, dan kondisinya
+  - [x] HR menyetujui atau menolak pinjaman, menyerahkan barang, dan menerimanya kembali
+  - [x] Pinjaman yang lewat tanggal kembali ditandai terlambat
+  - [x] Riwayat pinjaman bisa dicari dan diunduh sebagai CSV
+- **Peminjaman barang di aplikasi karyawan**
+  - [x] Menu Pinjam barang di halaman Layanan
+  - [x] Karyawan memilih barang, jumlah, tanggal, dan keperluan, lalu melihat tahap pinjamannya
+  - [x] Pinjaman bisa dibatalkan selama barangnya belum diterima
 
 #### UI Update
 
@@ -804,6 +814,9 @@
   - [x] THP dihitung dari gaji saat ini ditambah penambah, lalu dikurangi pengurang. THP di bawah nol ditolak.
   - [x] Periode gaji berjalan dari tanggal 21 sampai tanggal 20.
   - [x] Slip baru terlihat karyawan setelah diterbitkan HR.
+- **Stok barang**
+  - [x] Unit yang tersedia dihitung per tanggal dari pinjaman yang disetujui dan yang belum kembali
+  - [x] Dua persetujuan bersamaan tidak bisa mengambil unit terakhir yang sama
 
 #### Backend Update
 
@@ -827,6 +840,8 @@
   - [x] `024_payroll.sql` menambah tabel `payrolls` dan `payroll_items`. Tabel `payslips` lama tidak dipakai lagi.
 - **Struktur**
   - [x] Tabel `coordinations` di `025_garis_koordinasi.sql`
+- **Peminjaman barang**
+  - [x] Tabel `facility_items` dan `facility_loans` di `026_peminjaman_barang.sql`
 
 #### Integration Update
 
@@ -834,6 +849,9 @@
   - [x] Peta Google Maps dimuat tanpa kunci API.
 - **Cek lokasi absen di aplikasi karyawan**
   - [x] Paket `webview_flutter` dan `web` dipakai untuk menampilkan Google Maps tanpa kunci API.
+- **API dan notifikasi**
+  - [x] API `/facilities` untuk aplikasi karyawan
+  - [x] Karyawan mendapat notifikasi saat pinjamannya diputuskan, diserahkan, dan dikembalikan
 
 **Commit terkait:**
 
@@ -850,3 +868,4 @@
 - Mengelompokkan menu web admin dan memperbaiki foto yang hilang
 - Menambahkan payroll dengan slip gaji otomatis
 - Menambahkan garis koordinasi di halaman struktur
+- Menambahkan peminjaman barang dan fasilitas kantor
