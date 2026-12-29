@@ -1,7 +1,7 @@
 import { memo } from "react";
 import type { Branch, PlacedNode } from "@/utils/org-tree";
 
-const LEAF = "M0 0C5-10 18-11 24-1C17 8 6 8 0 0Z";
+export const LEAF = "M0 0C5-10 18-11 24-1C17 8 6 8 0 0Z";
 const LEAF_COLORS = [
   "fill-primary",
   "fill-highlight",

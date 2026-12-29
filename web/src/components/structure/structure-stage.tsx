@@ -9,6 +9,7 @@ const toolStyle =
 /** Bidang yang bisa digeser dan diperbesar, beserta pencarian dan panelnya. */
 export function StructureStage({
   label,
+  backdrop,
   panZoom: { stage, layer, handlers, fitAll, zoomBy },
   people,
   onFind,
@@ -16,6 +17,8 @@ export function StructureStage({
   children,
 }: {
   label: string;
+  /** Latar yang diam saat strukturnya digeser. */
+  backdrop: ReactNode;
   panZoom: ReturnType<typeof usePanZoom>;
   people: OrgPerson[];
   onFind: (person: OrgPerson) => void;
@@ -40,6 +43,7 @@ export function StructureStage({
       onScroll={(event) => event.currentTarget.scrollTo(0, 0)}
       className="relative h-[calc(100dvh-250px)] min-h-[520px] cursor-grab touch-none overflow-hidden rounded-[32px] panel select-none active:cursor-grabbing"
     >
+      {backdrop}
       <div
         ref={layer}
         className="invisible absolute top-0 left-0 origin-top-left"

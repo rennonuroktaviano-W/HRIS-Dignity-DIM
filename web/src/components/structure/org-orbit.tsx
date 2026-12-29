@@ -7,6 +7,7 @@ import {
   onCircle,
   type OrbitSector,
 } from "@/utils/org-orbit";
+import { SpaceBackdrop } from "./backdrop-space";
 import { DivisionPanel } from "./division-panel";
 import { NameTip } from "./name-tip";
 import { OrbitCenter } from "./orbit-center";
@@ -103,6 +104,7 @@ export function OrgOrbit({
   return (
     <StructureStage
       label="Orbit struktur perusahaan"
+      backdrop={<SpaceBackdrop />}
       panZoom={panZoom}
       people={data.people}
       onFind={open}

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { usePanZoom } from "@/hooks/use-pan-zoom";
 import type { OrgPerson } from "@/types/structure";
 import { layoutOrgCity } from "@/utils/org-city";
+import { SkylineBackdrop } from "./backdrop-skyline";
 import { CityBuilding } from "./city-building";
 import { CityGround } from "./city-ground";
 import { CitySign } from "./city-sign";
@@ -42,6 +43,7 @@ export function OrgCity({
   return (
     <StructureStage
       label="Kota struktur perusahaan"
+      backdrop={<SkylineBackdrop />}
       panZoom={panZoom}
       people={data.people}
       onFind={open}

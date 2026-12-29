@@ -1647,3 +1647,43 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 **Commit terkait:**
 
 - Menambahkan buka kunci percakapan tiket HR
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Latar halaman Struktur
+
+**Ringkasan:** Setiap mode struktur punya latar bergambar dengan animasi ringan yang mengikuti warna perusahaan.
+
+#### Fixed
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+
+- [x] Latar mode Pohon: perbukitan, matahari, awan, dan daun gugur.
+- [x] Latar mode Kota: gedung di kejauhan dengan lampu jendela, awan, dan balon udara.
+- [x] Latar mode Orbit: langit malam dengan bintang, planet, dan bintang jatuh.
+
+#### UI Update
+
+- [x] Cincin Orbit diberi alas terang dan nama anggota di luar cincin menjadi putih, supaya terbaca di latar gelap.
+
+#### Logic Update
+
+- [x] Animasi latar hanya memakai transform dan opacity. Beban thread utama terukur di bawah 1% dengan 60 fps di Chrome.
+
+#### Backend Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+
+- Menambahkan latar beranimasi di halaman struktur

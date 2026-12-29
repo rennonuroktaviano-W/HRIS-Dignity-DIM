@@ -187,6 +187,65 @@ body {
   }
 }
 
+/*
+ * Latar halaman struktur. Pakai transform, karena translate tidak dijalankan
+ * GPU dan membebani halaman.
+ */
+@keyframes drift {
+  to {
+    transform: translateX(calc(100cqw + 200px));
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(calc(100cqh + 60px));
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-24px) rotate(-50deg);
+  }
+  to {
+    transform: translateX(24px) rotate(60deg);
+  }
+}
+
+@keyframes hover {
+  to {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@keyframes circle {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Bintang jatuh melintas sebentar, lalu lama menunggu. */
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  2% {
+    opacity: 1;
+  }
+  9%,
+  100% {
+    opacity: 0;
+    transform: translateX(-420px);
+  }
+}
+
 @keyframes appear {
   from {
     opacity: 0;

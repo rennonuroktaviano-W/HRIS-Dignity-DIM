@@ -51,6 +51,8 @@ export function OrbitRings({
       height={1}
       className="absolute top-0 left-0 overflow-visible"
     >
+      {/* Alas terang, supaya jarak antar cincin terlihat di langit gelap. */}
+      <circle r={people - 26} className="fill-canvas" style={spin(0.1)} />
       <circle
         r={(people - 26 + outer) / 2}
         strokeWidth={outer - people + 26}
@@ -96,7 +98,7 @@ export function OrbitRings({
         )}
       </g>
       {active && hasNames && (
-        <g className="fill-content text-sm font-semibold">
+        <g className="fill-white text-sm font-semibold">
           {active.departments.flatMap((item) =>
             item.people.map((person) => {
               const { angle } = seats.get(person.id)!;

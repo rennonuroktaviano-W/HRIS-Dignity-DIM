@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { usePanZoom } from "@/hooks/use-pan-zoom";
 import type { OrgPerson } from "@/types/structure";
 import { layoutOrgTree, pathToRoot, type PlacedNode } from "@/utils/org-tree";
+import { ForestBackdrop } from "./backdrop-forest";
 import { StructureStage } from "./structure-stage";
 import { TreeBranches } from "./tree-branches";
 import { TreeNode } from "./tree-node";
@@ -87,6 +88,7 @@ export function OrgTree({
   return (
     <StructureStage
       label="Pohon struktur perusahaan"
+      backdrop={<ForestBackdrop />}
       panZoom={panZoom}
       people={data.people}
       onFind={find}
