@@ -47,6 +47,9 @@ class AppState extends ChangeNotifier {
     );
   }
 
+  /// Memakai data contoh, bukan data dari server.
+  bool get isDemo => _backend is DemoBackend;
+
   final LocationService locationService;
   final SelfieCamera Function() createCamera;
   final HrisBackend _backend;

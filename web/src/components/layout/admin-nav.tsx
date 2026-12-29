@@ -18,31 +18,42 @@ export function AdminNav({
         },
         {
           href: "/karyawan",
-          label: "Karyawan",
+          label: "Data Karyawan",
           short: "Karyawan",
           icon: "users",
           waiting: pending.resign,
-        },
-        {
-          href: "/struktur",
-          label: "Struktur",
-          short: "Struktur",
-          icon: "tree",
+          roots: [
+            {
+              href: "/karyawan",
+              label: "Karyawan",
+              icon: "user",
+              waiting: pending.resign,
+            },
+            { href: "/struktur", label: "Struktur Organisasi", icon: "tree" },
+          ],
         },
         {
           href: "/absen",
-          label: "Absen",
-          short: "Absen",
+          label: "Manajemen Waktu",
+          short: "Waktu",
           icon: "clock",
-          waiting: pending.attendance,
+          waiting: pending.attendance + pending.leave,
+          roots: [
+            {
+              href: "/absen",
+              label: "Absen",
+              icon: "clock",
+              waiting: pending.attendance,
+            },
+            {
+              href: "/cuti",
+              label: "Cuti dan Izin",
+              icon: "calendar",
+              waiting: pending.leave,
+            },
+          ],
         },
-        {
-          href: "/cuti",
-          label: "Cuti dan izin",
-          short: "Cuti",
-          icon: "calendar",
-          waiting: pending.leave,
-        },
+        { href: "/kantor", label: "Kantor", short: "Kantor", icon: "building" },
         {
           href: "/layanan",
           label: "Layanan",
@@ -62,7 +73,6 @@ export function AdminNav({
           short: "Info",
           icon: "megaphone",
         },
-        { href: "/kantor", label: "Kantor", short: "Kantor", icon: "building" },
       ]}
     />
   );

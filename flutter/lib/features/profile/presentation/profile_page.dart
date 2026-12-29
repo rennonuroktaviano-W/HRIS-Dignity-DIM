@@ -66,8 +66,8 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
         ),
-        const Text(
-          AppConfig.isDemo
+        Text(
+          state.isDemo
               ? 'Mode contoh, ini bukan data asli dari HR'
               : 'Ketuk kartu untuk membaliknya',
           textAlign: TextAlign.center,

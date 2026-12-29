@@ -9,6 +9,7 @@ import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/core/config/app_config.dart';
 import 'package:hris_dignity_dim/features/announcement/data/sample_announcements.dart';
 import 'package:hris_dignity_dim/features/notification/presentation/widgets/notification_bell.dart';
+import 'package:hris_dignity_dim/services/demo_backend.dart';
 import 'package:hris_dignity_dim/services/device_problem.dart';
 import 'package:hris_dignity_dim/shared/models/avatars.dart';
 import 'package:hris_dignity_dim/shared/widgets/person_avatar.dart';
@@ -54,6 +55,7 @@ void main() {
       HrisApp(
         buildState: () => AppState(
           clock: () => now,
+          backend: DemoBackend(clock: () => now),
           locationService: location,
           createCamera: () => camera,
         ),
@@ -711,7 +713,7 @@ void main() {
     await open(tester);
     await signIn(tester);
     await tapText(tester, 'Profil');
-    // Tes berjalan tanpa alamat API, jadi keterangannya harus terlihat.
+    // Tes memakai data contoh, jadi keterangannya harus terlihat.
     expect(find.textContaining('Mode contoh'), findsOneWidget);
     await tapText(tester, 'Ubah password');
     final fields = find.byType(TextFormField);

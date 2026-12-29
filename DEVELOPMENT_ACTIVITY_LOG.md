@@ -702,6 +702,8 @@
 - **Nomor versi:** Web admin dan aplikasi karyawan menampilkan nomor versi yang sama, yaitu 2.4.0.
 - **Atasan karyawan:** Atasan di aplikasi karyawan dan web admin mengikuti head divisi di Struktur. Versi naik menjadi 2.4.1.
 - **Versi rilis aplikasi karyawan:** Versi rilis selalu tersambung ke server domain dan tidak pernah berisi data contoh.
+- **Menu web admin:** Menu samping dikelompokkan menjadi Data Karyawan, Manajemen Waktu, Kantor, dan Layanan. Versi naik menjadi 2.5.0.
+- **Foto profil dan logo:** Data contoh hanya muncul kalau sengaja diminta, dan gambar yang filenya hilang diganti gambar bawaan.
 
 #### Fixed
 
@@ -711,6 +713,9 @@
   - [x] Atasan di profil aplikasi karyawan tetap kosong walaupun divisinya sudah punya head.
 - **Versi rilis aplikasi karyawan**
   - [x] Versi rilis yang dibangun tanpa `API_BASE_URL` menampilkan pengumuman, slip gaji, dan atasan contoh.
+- **Foto profil dan logo**
+  - [x] Foto profil tidak lagi hilang karena aplikasi memakai data contoh tanpa disengaja.
+  - [x] Logo dan foto yang filenya tidak ada di server tidak lagi tampil sebagai gambar rusak.
 
 #### Add
 
@@ -754,6 +759,9 @@
   - [x] Panel orang di `/struktur` menampilkan head divisi sebagai atasan, tanpa perlu dipilih.
   - [x] Halaman ubah karyawan menjelaskan kapan pilihan atasan dipakai.
   - [x] Profil aplikasi karyawan menampilkan keterangan kalau sedang memakai mode contoh.
+- **Menu web admin**
+  - [x] Data Karyawan berisi Karyawan dan Struktur Organisasi. Manajemen Waktu berisi Absen serta Cuti dan Izin.
+  - [x] Di layar HP, isi kelompok menu tampil sebagai tab di bawah menu utama.
 
 #### Logic Update
 
@@ -772,6 +780,8 @@
   - [x] Atasan pilihan HR hanya berlaku untuk head divisi, BOD, dan karyawan yang divisinya belum punya head.
 - **Versi rilis aplikasi karyawan**
   - [x] Alamat server bawaan versi rilis adalah `https://hris.mabdeswa.co.id/api/v1`. Mode contoh hanya ada di `flutter run`.
+- **Foto profil dan logo**
+  - [x] Aplikasi karyawan selalu tersambung ke server domain, kecuali dijalankan dengan `DEMO=true`.
 
 #### Backend Update
 
@@ -808,3 +818,4 @@
 - Menambahkan nomor versi 2.4.0 di web admin dan aplikasi karyawan
 - Menyamakan atasan karyawan dengan head divisi di struktur
 - Mencegah data contoh ikut ke versi rilis aplikasi karyawan
+- Mengelompokkan menu web admin dan memperbaiki foto yang hilang

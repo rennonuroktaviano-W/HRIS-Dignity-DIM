@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../../app/app_routes.dart';
 import '../../../app/app_state.dart';
-import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../services/api_client.dart';
@@ -197,7 +196,7 @@ class _LoginPageState extends State<LoginPage> {
               Entrance(
                 index: 6,
                 child: Text(
-                  AppConfig.isDemo
+                  AppStateScope.read(context).isDemo
                       ? 'Mode contoh: isi data apa saja untuk masuk'
                       : 'Lupa password? Hubungi HR',
                   textAlign: TextAlign.center,

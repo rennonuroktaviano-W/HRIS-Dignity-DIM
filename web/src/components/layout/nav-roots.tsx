@@ -9,6 +9,10 @@ export type NavChild = {
   waiting?: number;
 };
 
+/** Halaman itu sendiri atau halaman di dalamnya. */
+export const isOnPage = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
+
 /** Jarak antara munculnya satu akar dan akar berikutnya. */
 const STEP_MS = 55;
 
@@ -48,7 +52,7 @@ export function NavRoots({
     >
       <ul className="overflow-hidden">
         {items.map(({ href, label, icon, waiting = 0 }, index) => {
-          const isActive = pathname === href || pathname.startsWith(`${href}/`);
+          const isActive = isOnPage(pathname, href);
           const delay = { animationDelay: `${index * STEP_MS}ms` };
           return (
             <li key={href} className="relative pl-12">

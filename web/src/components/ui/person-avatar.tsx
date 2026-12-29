@@ -1,3 +1,5 @@
+import { Picture } from "./picture";
+
 const PALETTE = [
   ["#ffd9a8", "#e8833a"],
   ["#d9e7ff", "#4f7fd6"],
@@ -23,12 +25,16 @@ export function PersonAvatar({
   if (picture) {
     const [kind, value] = picture.split("/");
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <Picture
         data-picture
-        src={kind === "avatar" ? `/avatars/${value}.svg` : `/karyawan/foto/${value}`}
+        src={
+          kind === "avatar"
+            ? `/avatars/${value}.svg`
+            : `/karyawan/foto/${value}`
+        }
         alt=""
         className={`shrink-0 bg-tint object-cover ${className}`}
+        fallback={<PersonAvatar name={name} className={className} />}
       />
     );
   }
@@ -36,8 +42,7 @@ export function PersonAvatar({
   for (const letter of name.trim().toLowerCase()) {
     seed = (seed * 31 + letter.charCodeAt(0)) % 1000003;
   }
-  const part = (size: number, count: number) =>
-    Math.floor(seed / size) % count;
+  const part = (size: number, count: number) => Math.floor(seed / size) % count;
   const [background, body] = PALETTE[seed % PALETTE.length];
   return (
     <svg

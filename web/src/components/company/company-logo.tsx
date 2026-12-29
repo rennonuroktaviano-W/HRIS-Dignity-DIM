@@ -1,6 +1,7 @@
 import { Icon } from "@/components/ui/icon";
+import { Picture } from "@/components/ui/picture";
 
-/** Logo perusahaan di atas kotak putih, atau ikon kalau belum diisi. */
+/** Logo perusahaan di atas kotak putih, atau ikon kalau logonya tidak ada. */
 export function CompanyLogo({
   src,
   name,
@@ -10,20 +11,20 @@ export function CompanyLogo({
   name: string;
   className: string;
 }) {
+  const icon = <Icon name="building" />;
   return (
     <span
       className={`grid shrink-0 place-items-center overflow-hidden bg-white p-1 text-primary ${className}`}
     >
       {src ? (
-        // Logo butuh sesi HR, jadi tidak lewat pengolah gambar Next.js.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Picture
           src={src}
           alt={`Logo ${name}`}
           className="size-full object-contain"
+          fallback={icon}
         />
       ) : (
-        <Icon name="building" />
+        icon
       )}
     </span>
   );

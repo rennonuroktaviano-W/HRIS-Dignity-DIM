@@ -18,19 +18,26 @@ Menjalankan versi web:
 flutter run -d chrome
 ```
 
-Untuk menghubungkan API:
+Aplikasi selalu tersambung ke `https://hris.mabdeswa.co.id/api/v1`, jadi yang tampil adalah data asli. Untuk server lain:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://alamat-api/api/v1
+flutter run --dart-define=API_BASE_URL=http://localhost:3000/api/v1
 ```
 
-API ada di folder `../web`. Untuk komputer sendiri, alamatnya `http://localhost:3000/api/v1`.
+API ada di folder `../web`. Versi web yang dibuka dari alamat lain harus didaftarkan di `APP_ORIGINS` milik server.
 
 Nilai `--dart-define` ikut tersimpan di aplikasi. Jangan isi dengan rahasia.
 
 ## Mode contoh
 
-Hanya untuk pengembangan. Selama `API_BASE_URL` kosong di `flutter run`, aplikasi memakai data contoh:
+Hanya untuk pengembangan, dan harus diminta:
+
+```bash
+flutter run --dart-define=DEMO=true
+```
+
+Isinya:
+
 
 - Login menerima kode perusahaan, nama, dan password apa saja.
 - Password `salah` menampilkan keadaan login gagal.
@@ -48,7 +55,7 @@ Kode `HEAD` membuka layar persetujuan cuti untuk head divisi.
 
 ## Mode server
 
-Kalau `API_BASE_URL` diisi, semua data berasal dari API. Token login disimpan di penyimpanan aman perangkat, jadi karyawan tidak perlu login setiap membuka aplikasi. Data dimuat ulang saat pindah tab, saat aplikasi dibuka lagi, dan saat halaman ditarik ke bawah.
+Tanpa `DEMO=true`, semua data berasal dari API. Token login disimpan di penyimpanan aman perangkat, jadi karyawan tidak perlu login setiap membuka aplikasi. Data dimuat ulang saat pindah tab, saat aplikasi dibuka lagi, dan saat halaman ditarik ke bawah.
 
 Jam di aplikasi mengikuti jam server, bukan jam HP.
 
@@ -110,8 +117,6 @@ flutter test
 flutter build apk --release
 flutter build web --release --base-href /app/
 ```
-
-Tanpa `API_BASE_URL`, versi rilis tersambung ke `https://hris.mabdeswa.co.id/api/v1` dan tidak pernah memakai data contoh. Untuk server lain, tambahkan `--dart-define=API_BASE_URL=...`.
 
 `--base-href /app/` wajib untuk versi web di server, karena alamatnya `https://hris.mabdeswa.co.id/app/`.
 

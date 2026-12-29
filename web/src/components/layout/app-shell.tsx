@@ -24,7 +24,7 @@ export function AppShell({
     <div
       className={`flex flex-1 flex-col lg:flex-row ${isOwner ? "bg-deep text-white" : "bg-canvas"}`}
     >
-      <aside className="flex shrink-0 flex-col gap-3 px-4 pt-4 lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:gap-6 lg:py-6">
+      <aside className="flex shrink-0 flex-col gap-3 px-4 pt-4 lg:sticky lg:top-0 lg:h-dvh lg:w-72 lg:gap-6 lg:py-6">
         <div className="flex items-center justify-between gap-3 lg:px-1.5">
           <Suspense fallback={<div className="h-11" />}>{brand}</Suspense>
           <div className="lg:hidden">{logout}</div>
