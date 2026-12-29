@@ -30,7 +30,7 @@ Nilai `--dart-define` ikut tersimpan di aplikasi. Jangan isi dengan rahasia.
 
 ## Mode contoh
 
-Selama `API_BASE_URL` kosong, aplikasi memakai data contoh:
+Hanya untuk pengembangan. Selama `API_BASE_URL` kosong di `flutter run`, aplikasi memakai data contoh:
 
 - Login menerima kode perusahaan, nama, dan password apa saja.
 - Password `salah` menampilkan keadaan login gagal.
@@ -108,8 +108,12 @@ flutter test
 
 ```bash
 flutter build apk --release
-flutter build web --release
+flutter build web --release --base-href /app/
 ```
+
+Tanpa `API_BASE_URL`, versi rilis tersambung ke `https://hris.mabdeswa.co.id/api/v1` dan tidak pernah memakai data contoh. Untuk server lain, tambahkan `--dart-define=API_BASE_URL=...`.
+
+`--base-href /app/` wajib untuk versi web di server, karena alamatnya `https://hris.mabdeswa.co.id/app/`.
 
 APK release masih memakai kunci debug. Siapkan kunci rilis sebelum dibagikan.
 

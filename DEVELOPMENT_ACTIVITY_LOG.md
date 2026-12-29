@@ -701,6 +701,7 @@
 - **Log aktivitas:** Catatan di tanggal yang sama digabung menjadi satu form per hari.
 - **Nomor versi:** Web admin dan aplikasi karyawan menampilkan nomor versi yang sama, yaitu 2.4.0.
 - **Atasan karyawan:** Atasan di aplikasi karyawan dan web admin mengikuti head divisi di Struktur. Versi naik menjadi 2.4.1.
+- **Versi rilis aplikasi karyawan:** Versi rilis selalu tersambung ke server domain dan tidak pernah berisi data contoh.
 
 #### Fixed
 
@@ -708,6 +709,8 @@
   - [x] Kolom balasan di aplikasi karyawan langsung hilang kalau HR mengunci percakapan saat balasan sedang ditulis.
 - **Atasan karyawan**
   - [x] Atasan di profil aplikasi karyawan tetap kosong walaupun divisinya sudah punya head.
+- **Versi rilis aplikasi karyawan**
+  - [x] Versi rilis yang dibangun tanpa `API_BASE_URL` menampilkan pengumuman, slip gaji, dan atasan contoh.
 
 #### Add
 
@@ -767,6 +770,8 @@
   - [x] Zoom peta menyesuaikan jarak absen kantor.
 - **Atasan karyawan**
   - [x] Atasan pilihan HR hanya berlaku untuk head divisi, BOD, dan karyawan yang divisinya belum punya head.
+- **Versi rilis aplikasi karyawan**
+  - [x] Alamat server bawaan versi rilis adalah `https://hris.mabdeswa.co.id/api/v1`. Mode contoh hanya ada di `flutter run`.
 
 #### Backend Update
 
@@ -802,3 +807,4 @@
 - Menggabungkan log aktivitas menjadi satu form per hari
 - Menambahkan nomor versi 2.4.0 di web admin dan aplikasi karyawan
 - Menyamakan atasan karyawan dengan head divisi di struktur
+- Mencegah data contoh ikut ke versi rilis aplikasi karyawan
