@@ -129,6 +129,8 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/kantor/titik` | Titik kantor dan jarak absen di Google Maps |
 | `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
 
+Atasan karyawan otomatis mengikuti head divisinya di `/struktur`. Atasan yang dipilih manual hanya berlaku untuk head divisi, BOD, dan karyawan yang divisinya belum punya head.
+
 HR hanya bisa melihat dan mengubah data perusahaannya. Setiap server action memeriksa sesi dan perusahaan lagi. Password baru hanya tampil sekali dan tidak tersimpan sebagai teks biasa.
 
 ## Halaman pemilik Dignity

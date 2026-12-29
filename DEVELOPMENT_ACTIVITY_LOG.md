@@ -700,11 +700,14 @@
 - **Cek lokasi absen di aplikasi karyawan:** Karyawan yang berada di area kantor melihat Google Maps dengan lingkaran area absen dan posisinya.
 - **Log aktivitas:** Catatan di tanggal yang sama digabung menjadi satu form per hari.
 - **Nomor versi:** Web admin dan aplikasi karyawan menampilkan nomor versi yang sama, yaitu 2.4.0.
+- **Atasan karyawan:** Atasan di aplikasi karyawan dan web admin mengikuti head divisi di Struktur. Versi naik menjadi 2.4.1.
 
 #### Fixed
 
 - **Tiket HR**
   - [x] Kolom balasan di aplikasi karyawan langsung hilang kalau HR mengunci percakapan saat balasan sedang ditulis.
+- **Atasan karyawan**
+  - [x] Atasan di profil aplikasi karyawan tetap kosong walaupun divisinya sudah punya head.
 
 #### Add
 
@@ -744,6 +747,10 @@
 - **Nomor versi**
   - [x] Versi tampil di bagian bawah halaman Profil aplikasi karyawan.
   - [x] Versi tampil di halaman login HR, menu samping panel HR, dan panel pemilik.
+- **Atasan karyawan**
+  - [x] Panel orang di `/struktur` menampilkan head divisi sebagai atasan, tanpa perlu dipilih.
+  - [x] Halaman ubah karyawan menjelaskan kapan pilihan atasan dipakai.
+  - [x] Profil aplikasi karyawan menampilkan keterangan kalau sedang memakai mode contoh.
 
 #### Logic Update
 
@@ -758,6 +765,8 @@
   - [x] Cara membaca koordinat dipakai bersama oleh peta dan server.
 - **Cek lokasi absen di aplikasi karyawan**
   - [x] Zoom peta menyesuaikan jarak absen kantor.
+- **Atasan karyawan**
+  - [x] Atasan pilihan HR hanya berlaku untuk head divisi, BOD, dan karyawan yang divisinya belum punya head.
 
 #### Backend Update
 
@@ -768,6 +777,8 @@
   - [x] Karyawan mendapat notifikasi "HR membuka lagi tiketmu".
 - **Cek lokasi absen di aplikasi karyawan**
   - [x] Cek lokasi mengirim titik kantor ke aplikasi.
+- **Atasan karyawan**
+  - [x] Data profil dari API mengirim head divisi sebagai atasan.
 
 #### Database Update
 
@@ -790,3 +801,4 @@
 - Menampilkan Google Maps dan area absen di aplikasi karyawan
 - Menggabungkan log aktivitas menjadi satu form per hari
 - Menambahkan nomor versi 2.4.0 di web admin dan aplikasi karyawan
+- Menyamakan atasan karyawan dengan head divisi di struktur

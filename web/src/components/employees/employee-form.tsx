@@ -122,6 +122,11 @@ export function EmployeeForm({
             label="Atasan"
             name="managerId"
             defaultValue={employee?.managerId ?? ""}
+            hint={
+              employee?.head
+                ? `Sekarang mengikuti head divisi, ${employee.head}. Pilihan ini dipakai kalau divisinya tidak punya head.`
+                : "Kalau divisinya punya head di Struktur, atasannya otomatis head itu."
+            }
             options={[
               { value: "", label: "Belum diatur" },
               ...managers.map(toOption),

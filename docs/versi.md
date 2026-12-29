@@ -1,6 +1,6 @@
 # Versi
 
-Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.4.0**.
+Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.4.1**.
 
 ## Arti angkanya
 
@@ -18,6 +18,7 @@ Nomor sebelum 2.4.0 disusun belakangan dari riwayat commit. APK yang dibangun se
 
 | Versi | Tanggal | Isi |
 | --- | --- | --- |
+| 2.4.1 | 29 Desember 2026 | Atasan karyawan mengikuti head divisi di Struktur |
 | 2.4.0 | 29 Desember 2026 | Kunci percakapan tiket, latar beranimasi di Struktur, dan Google Maps untuk area absen |
 | 2.3.0 | 28 Desember 2026 | Mode Kota dan Orbit, rekap absen PDF, lampiran pengumuman, dan notifikasi termasuk di APK |
 | 2.2.0 | 28 Desember 2026 | Lampiran, plan route, hasil kerja, isi peraturan, dan persetujuan head divisi |

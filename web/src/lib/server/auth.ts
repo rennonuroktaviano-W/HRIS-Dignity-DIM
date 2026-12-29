@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { ApiError } from "./api";
 import { execute, query } from "./db";
+import { LEADING_HEAD, MANAGER_OF_EMPLOYEE } from "./division-head";
 import { hashPassword, verifyPassword } from "./password.mjs";
 import { PICTURE } from "./pictures";
 import { toLocal } from "./time";
@@ -281,10 +282,10 @@ export async function profile(user: CurrentUser) {
   }>(
     `SELECT e.name, ${PICTURE}, e.employee_number, e.position, e.division,
             e.joined_on,
-            c.code, c.theme, m.name AS manager
+            c.code, c.theme, COALESCE(${LEADING_HEAD}, m.name) AS manager
      FROM employees e
      JOIN companies c ON c.id = e.company_id
-     LEFT JOIN employees m ON m.id = e.manager_id
+     ${MANAGER_OF_EMPLOYEE}
      WHERE e.id = ?`,
     [user.employeeId],
   );

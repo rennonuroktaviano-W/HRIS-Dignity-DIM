@@ -10,6 +10,14 @@ export const HEAD_OF_EMPLOYEE = `LEFT JOIN divisions d
        AND d.head_id <> e.id
   LEFT JOIN employees h ON h.id = d.head_id AND h.is_active`;
 
+/** Seperti di atas, ditambah jabatan `ps` dan atasan `m` yang dipilih HR. */
+export const MANAGER_OF_EMPLOYEE = `${HEAD_OF_EMPLOYEE}
+  LEFT JOIN positions ps ON ps.company_id = e.company_id AND ps.name = e.position
+  LEFT JOIN employees m ON m.id = e.manager_id`;
+
+/** Head yang menjadi atasan. BOD berada di atas divisi, jadi tidak punya head. */
+export const LEADING_HEAD = "IF(ps.board_level IS NULL, h.name, NULL)";
+
 /** Pengajuan yang harus diputuskan HR karena tidak ada head yang menerimanya. */
 export const WAITS_FOR_HR = "(r.send_to = 'hr' OR h.id IS NULL)";
 

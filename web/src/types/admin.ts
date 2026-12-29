@@ -36,8 +36,11 @@ export type EmployeeDetail = {
   joinedOn: string | null;
   officeId: number | null;
   office: string | null;
+  /** Atasan pilihan HR. Hanya berlaku kalau `head` kosong. */
   managerId: number | null;
   manager: string | null;
+  /** Head divisinya di Struktur, yang otomatis menjadi atasan. */
+  head: string | null;
   canWorkOutside: boolean;
   isHr: boolean;
   isActive: boolean;

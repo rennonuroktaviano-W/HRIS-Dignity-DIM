@@ -711,6 +711,8 @@ void main() {
     await open(tester);
     await signIn(tester);
     await tapText(tester, 'Profil');
+    // Tes berjalan tanpa alamat API, jadi keterangannya harus terlihat.
+    expect(find.textContaining('Mode contoh'), findsOneWidget);
     await tapText(tester, 'Ubah password');
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'passwordlama');

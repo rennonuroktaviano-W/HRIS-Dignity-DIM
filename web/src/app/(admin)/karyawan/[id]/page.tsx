@@ -42,7 +42,7 @@ export default async function EmployeePage({
     ["Divisi", employee.division],
     ["Departemen", employee.department ?? "Belum diatur"],
     ["Kantor", employee.office ?? "Kantor terdekat"],
-    ["Atasan", employee.manager ?? "Belum diatur"],
+    ["Atasan", employee.head ?? employee.manager ?? "Belum diatur"],
     ["Bergabung", employee.joinedOn ? longDate(employee.joinedOn) : "Belum diisi"],
   ];
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { savePlacementAction } from "@/app/(admin)/struktur/actions";
-import { CheckField } from "@/components/ui/field";
+import { CheckField, TextField } from "@/components/ui/field";
 import Link from "@/components/ui/link";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { SaveBar } from "@/components/ui/save-bar";
@@ -37,6 +37,12 @@ export function PersonPanel({
     ({ divisionId }) => String(divisionId ?? "") === division,
   );
   const managers = data.people.filter(({ id }) => id !== person.id);
+  const headId = data.divisions.find(({ id }) => String(id) === division)?.headId;
+  // BOD berada di atas divisi, jadi atasannya tetap dipilih HR.
+  const head =
+    willLead || person.boardLevel !== null
+      ? undefined
+      : managers.find(({ id }) => id === headId);
   const position = data.positions.find(
     ({ name }) => name.toLowerCase() === person.position.toLowerCase(),
   );
@@ -116,20 +122,37 @@ export function PersonPanel({
           checked={willLead}
           onChange={(event) => setWillLead(event.target.checked)}
         />
-        <SelectField
-          label="Atasan"
-          name="managerId"
-          defaultValue={person.managerId ?? ""}
-          hint="Tampil di profil aplikasi karyawan."
-          options={[
-            { value: "", label: "Tidak ada" },
-            ...(person.managerId !== null &&
-            !managers.some(({ id }) => id === person.managerId)
-              ? [{ value: person.managerId, label: "Atasan nonaktif" }]
-              : []),
-            ...managers.map(toOption),
-          ]}
-        />
+        {head ? (
+          <>
+            <TextField
+              label="Atasan"
+              name="headName"
+              value={head.name}
+              hint="Otomatis mengikuti head divisi, juga di aplikasi karyawan."
+              readOnly
+            />
+            <input
+              type="hidden"
+              name="managerId"
+              value={person.managerId ?? ""}
+            />
+          </>
+        ) : (
+          <SelectField
+            label="Atasan"
+            name="managerId"
+            defaultValue={person.managerId ?? ""}
+            hint="Tampil di profil aplikasi karyawan."
+            options={[
+              { value: "", label: "Tidak ada" },
+              ...(person.managerId !== null &&
+              !managers.some(({ id }) => id === person.managerId)
+                ? [{ value: person.managerId, label: "Atasan nonaktif" }]
+                : []),
+              ...managers.map(toOption),
+            ]}
+          />
+        )}
         <SaveBar
           label="Simpan"
           savedNote={note}

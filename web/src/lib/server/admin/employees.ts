@@ -3,6 +3,7 @@ import type { PoolConnection } from "mysql2/promise";
 import type { EmployeeDetail, NewLogin, Option } from "@/types/admin";
 import { ApiError, invalid, text } from "../api";
 import type { CurrentUser } from "../auth";
+import { LEADING_HEAD, MANAGER_OF_EMPLOYEE } from "../division-head";
 import { execute, isDuplicate, query, transaction } from "../db";
 import { leaveBalance } from "../leave";
 import { hashPassword, newPassword } from "../password.mjs";
@@ -96,7 +97,8 @@ export async function findEmployee(
     `SELECT e.id, e.name, ${PICTURE}, u.login_name AS loginName,
             e.employee_number AS number, e.position, e.division,
             dp.name AS department, e.joined_on AS joinedOn, e.office_id AS officeId, o.name AS office,
-            e.manager_id AS managerId, m.name AS manager, c.code AS companyCode,
+            e.manager_id AS managerId, m.name AS manager,
+            ${LEADING_HEAD} AS head, c.code AS companyCode,
             e.can_work_outside, e.is_active,
             ad.login_name IS NOT NULL AS is_hr
      FROM employees e
@@ -106,7 +108,7 @@ export async function findEmployee(
        ON ad.company_id = u.company_id AND ad.login_name = u.login_name
      LEFT JOIN offices o ON o.id = e.office_id
      LEFT JOIN departments dp ON dp.id = e.department_id
-     LEFT JOIN employees m ON m.id = e.manager_id
+     ${MANAGER_OF_EMPLOYEE}
      WHERE e.id = ? AND e.company_id = ?`,
     [id, user.companyId],
   );
