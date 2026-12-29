@@ -1,6 +1,5 @@
 import 'package:geolocator/geolocator.dart' show Geolocator;
-
-import '../../../services/location_service.dart';
+import 'package:hris_dignity_dim/services/location_service.dart';
 
 class OfficeLocation {
   const OfficeLocation({
@@ -25,12 +24,12 @@ class OfficeLocation {
   );
 }
 
-/// Kantor contoh untuk mode tanpa server.
+/// Kantor palsu untuk tes.
 ///
 /// Titik kantor mengikuti lokasi pertama pengguna. Kode perusahaan
 /// [outsideCode] dan [outsideNotAllowedCode] menaruh kantor lebih jauh supaya
 /// alur di luar kantor bisa dicoba.
-abstract final class DemoOffice {
+abstract final class FakeOffice {
   static const outsideCode = 'LUAR';
   static const outsideNotAllowedCode = 'TOLAK';
 

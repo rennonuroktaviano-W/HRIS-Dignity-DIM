@@ -1,19 +1,18 @@
 import 'package:flutter/widgets.dart';
-
-import '../features/announcement/domain/announcement_comment.dart';
-import '../features/document/domain/employee_document.dart';
-import '../features/facility/domain/facility.dart';
-import '../features/leave/domain/leave_request.dart';
-import '../features/medical/domain/medical_claim.dart';
-import '../features/payslip/domain/payslip.dart';
-import '../features/performance/domain/performance.dart';
-import '../features/plan/domain/plan.dart';
-import '../features/ticket/domain/ticket.dart';
-import '../shared/models/attachment.dart';
-import 'employee_services.dart';
+import 'package:hris_dignity_dim/features/announcement/domain/announcement_comment.dart';
+import 'package:hris_dignity_dim/features/document/domain/employee_document.dart';
+import 'package:hris_dignity_dim/features/facility/domain/facility.dart';
+import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
+import 'package:hris_dignity_dim/features/medical/domain/medical_claim.dart';
+import 'package:hris_dignity_dim/features/payslip/domain/payslip.dart';
+import 'package:hris_dignity_dim/features/performance/domain/performance.dart';
+import 'package:hris_dignity_dim/features/plan/domain/plan.dart';
+import 'package:hris_dignity_dim/features/ticket/domain/ticket.dart';
+import 'package:hris_dignity_dim/services/employee_services.dart';
+import 'package:hris_dignity_dim/shared/models/attachment.dart';
 
 /// Lampiran yang seolah sudah tersimpan di server.
-List<Attachment> demoAttachments(List<NewFile> files) => [
+List<Attachment> fakeAttachments(List<NewFile> files) => [
   for (final (index, file) in files.indexed)
     Attachment(
       id: DateTime.now().microsecondsSinceEpoch + index,
@@ -24,9 +23,9 @@ List<Attachment> demoAttachments(List<NewFile> files) => [
     ),
 ];
 
-/// Layanan contoh di memori. Isinya kembali semula setelah login lagi.
-class DemoServices implements EmployeeServices {
-  DemoServices(this._clock);
+/// Layanan palsu di memori, hanya untuk tes. Isinya kembali semula setelah login lagi.
+class FakeServices implements EmployeeServices {
+  FakeServices(this._clock);
 
   final DateTime Function() _clock;
   int _lastId = 100;
@@ -211,7 +210,7 @@ class DemoServices implements EmployeeServices {
         body: body,
         sentAt: _clock(),
         isMine: true,
-        files: demoAttachments(files),
+        files: fakeAttachments(files),
       );
 
   @override
@@ -360,7 +359,7 @@ class DemoServices implements EmployeeServices {
         note: draft.note,
         isDone: old?.isDone ?? false,
         result: old?.result,
-        files: [...draft.kept, ...demoAttachments(draft.files)],
+        files: [...draft.kept, ...fakeAttachments(draft.files)],
       ),
     );
   }
@@ -420,7 +419,7 @@ class DemoServices implements EmployeeServices {
         submittedAt: _clock(),
         unit: draft.target?.unit,
         amount: draft.amount,
-        files: demoAttachments(draft.files),
+        files: fakeAttachments(draft.files),
       ),
       ..._reports,
     ];

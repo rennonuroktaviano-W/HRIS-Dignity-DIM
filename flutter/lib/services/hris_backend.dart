@@ -36,7 +36,7 @@ class Session {
   final BrandTheme brand;
 }
 
-/// Sumber data aplikasi: server asli atau data contoh.
+/// Sumber data aplikasi. Tes memakai server palsu di `test/fakes`.
 ///
 /// Semua fungsi melempar `ApiException` kalau gagal.
 abstract interface class HrisBackend {

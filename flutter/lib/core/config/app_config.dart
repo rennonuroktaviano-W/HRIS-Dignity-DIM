@@ -9,7 +9,4 @@ abstract final class AppConfig {
     'API_BASE_URL',
     defaultValue: 'https://hris.mabdeswa.co.id/api/v1',
   );
-
-  /// Data contoh hanya tampil kalau diminta lewat `--dart-define=DEMO=true`.
-  static const isDemo = bool.fromEnvironment('DEMO');
 }

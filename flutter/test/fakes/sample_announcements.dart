@@ -1,7 +1,7 @@
-import '../domain/announcement.dart';
-import '../domain/announcement_comment.dart';
+import 'package:hris_dignity_dim/features/announcement/domain/announcement.dart';
+import 'package:hris_dignity_dim/features/announcement/domain/announcement_comment.dart';
 
-/// Pengumuman untuk mode tanpa server.
+/// Pengumuman untuk tes.
 final sampleAnnouncements = [
   Announcement(
     id: 1,

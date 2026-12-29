@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/core/utils/formatters.dart';
-import 'package:hris_dignity_dim/features/attendance/data/demo_office.dart';
-import 'package:hris_dignity_dim/services/demo_backend.dart';
 import 'package:hris_dignity_dim/services/location_service.dart';
 
 import 'fake_devices.dart';
+import 'fakes/fake_backend.dart';
+import 'fakes/fake_office.dart';
 
 void main() {
   test('hari kerja tidak menghitung Sabtu dan Minggu', () {
@@ -35,7 +35,7 @@ void main() {
     var now = DateTime(2026, 12, 28, 8);
     final state = AppState(
       clock: () => now,
-      backend: DemoBackend(clock: () => now),
+      backend: FakeBackend(clock: () => now),
     );
     await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'x');
     await state.recordAttendance(proofAt(now));

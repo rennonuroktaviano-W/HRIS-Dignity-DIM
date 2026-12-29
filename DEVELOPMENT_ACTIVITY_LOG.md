@@ -708,6 +708,7 @@
 - **Slip gaji di aplikasi karyawan:** Karyawan melihat rincian gajinya berbentuk struk dan bisa menyimpannya sebagai PDF.
 - **Web admin, Struktur:** garis koordinasi putus-putus antar orang dan divisi di mode Pohon, Kota, dan Orbit
 - **Web admin (Kantor, Peminjaman Fasilitas) dan aplikasi karyawan (Pinjam barang):** karyawan bisa meminjam barang kantor dari aplikasi, dan HR mencatatnya dari disetujui sampai barang kembali
+- **Mode contoh aplikasi karyawan:** Mode contoh dihapus karena proyek sudah dipakai perusahaan. Aplikasi hanya memakai data dari server.
 
 #### Fixed
 
@@ -786,6 +787,8 @@
 - **Menu web admin**
   - [x] Data Karyawan berisi Karyawan dan Struktur Organisasi. Manajemen Waktu berisi Absen serta Cuti dan Izin.
   - [x] Di layar HP, isi kelompok menu tampil sebagai tab di bawah menu utama.
+- **Mode contoh aplikasi karyawan**
+  - [x] Keterangan mode contoh di halaman login dan Profil dihapus.
 - **Payroll**
   - [x] Hasil slip langsung berubah saat HR mengetik nominalnya.
 - **Slip gaji di aplikasi karyawan**
@@ -814,6 +817,9 @@
   - [x] THP dihitung dari gaji saat ini ditambah penambah, lalu dikurangi pengurang. THP di bawah nol ditolak.
   - [x] Periode gaji berjalan dari tanggal 21 sampai tanggal 20.
   - [x] Slip baru terlihat karyawan setelah diterbitkan HR.
+- **Mode contoh aplikasi karyawan**
+  - [x] Pilihan `DEMO=true` dihapus, jadi aplikasi selalu memakai data dari server.
+  - [x] Data palsu untuk tes dipindahkan ke `flutter/test/fakes`, di luar kode aplikasi.
 - **Stok barang**
   - [x] Unit yang tersedia dihitung per tanggal dari pinjaman yang disetujui dan yang belum kembali
   - [x] Dua persetujuan bersamaan tidak bisa mengambil unit terakhir yang sama
@@ -869,3 +875,4 @@
 - Menambahkan payroll dengan slip gaji otomatis
 - Menambahkan garis koordinasi di halaman struktur
 - Menambahkan peminjaman barang dan fasilitas kantor
+- Menghapus mode contoh dari aplikasi karyawan

@@ -63,7 +63,7 @@ class LocationCheck {
   final double radius;
   final DateTime checkedAt;
 
-  /// Titik kantor untuk peta. Kosong di mode contoh.
+  /// Titik kantor untuk peta. Kosong kalau server tidak mengirimnya.
   final MapPoint? office;
 
   bool get isInside => distance <= radius;

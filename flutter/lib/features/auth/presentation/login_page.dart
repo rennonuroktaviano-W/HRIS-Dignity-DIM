@@ -195,12 +195,10 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 18),
               Entrance(
                 index: 6,
-                child: Text(
-                  AppStateScope.read(context).isDemo
-                      ? 'Mode contoh: isi data apa saja untuk masuk'
-                      : 'Lupa password? Hubungi HR',
+                child: const Text(
+                  'Lupa password? Hubungi HR',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ),
             ],

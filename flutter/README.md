@@ -28,34 +28,9 @@ API ada di folder `../web`. Versi web yang dibuka dari alamat lain harus didafta
 
 Nilai `--dart-define` ikut tersimpan di aplikasi. Jangan isi dengan rahasia.
 
-## Mode contoh
+## Sumber data
 
-Hanya untuk pengembangan, dan harus diminta:
-
-```bash
-flutter run --dart-define=DEMO=true
-```
-
-Isinya:
-
-
-- Login menerima kode perusahaan, nama, dan password apa saja.
-- Password `salah` menampilkan keadaan login gagal.
-- Absen dan pengajuan cuti hilang saat aplikasi ditutup.
-- Titik kantor memakai lokasi pertama saat absen, jadi hasilnya selalu di area kantor.
-
-Kode perusahaan khusus untuk mencoba absen luar kantor:
-
-| Kode | Keadaan |
-| --- | --- |
-| `LUAR` | Di luar area, diizinkan HR |
-| `TOLAK` | Di luar area, belum diizinkan HR |
-
-Kode `HEAD` membuka layar persetujuan cuti untuk head divisi.
-
-## Mode server
-
-Tanpa `DEMO=true`, semua data berasal dari API. Token login disimpan di penyimpanan aman perangkat, jadi karyawan tidak perlu login setiap membuka aplikasi. Data dimuat ulang saat pindah tab, saat aplikasi dibuka lagi, dan saat halaman ditarik ke bawah.
+Semua data berasal dari API. Token login disimpan di penyimpanan aman perangkat, jadi karyawan tidak perlu login setiap membuka aplikasi. Data dimuat ulang saat pindah tab, saat aplikasi dibuka lagi, dan saat halaman ditarik ke bawah.
 
 Jam di aplikasi mengikuti jam server, bukan jam HP.
 
@@ -98,7 +73,7 @@ Versi web hanya bisa memakai kamera dan lokasi di alamat HTTPS atau `localhost`.
 | `core` | Konfigurasi, tema, dan format tanggal |
 | `features` | Login, beranda, absen, pengumuman, cuti, profil, dan semua layanan karyawan |
 | `shared` | Model dan widget bersama, termasuk kartu karyawan dan animasi |
-| `services` | API, data contoh, token, lokasi, dan kamera |
+| `services` | API, token, lokasi, dan kamera |
 
 State memakai `ChangeNotifier` bawaan Flutter. Animasi mati saat pengguna mengaktifkan pengurangan gerakan di perangkatnya.
 
@@ -110,6 +85,8 @@ Font Plus Jakarta Sans dan Bricolage Grotesque berlisensi OFL, lihat `assets/fon
 flutter analyze
 flutter test
 ```
+
+Tes memakai server palsu di `test/fakes`. Folder ini tidak ikut ke APK maupun versi web.
 
 ## Build
 

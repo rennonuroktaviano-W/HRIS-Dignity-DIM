@@ -1,31 +1,31 @@
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
+import 'package:hris_dignity_dim/core/utils/formatters.dart';
+import 'package:hris_dignity_dim/features/announcement/domain/announcement.dart';
+import 'package:hris_dignity_dim/features/announcement/domain/announcement_comment.dart';
+import 'package:hris_dignity_dim/features/attendance/domain/attendance.dart';
+import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dart';
+import 'package:hris_dignity_dim/features/company/domain/regulation.dart';
+import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
+import 'package:hris_dignity_dim/features/notification/domain/app_notification.dart';
+import 'package:hris_dignity_dim/features/resign/domain/resign_request.dart';
+import 'package:hris_dignity_dim/services/api_client.dart';
+import 'package:hris_dignity_dim/services/hris_backend.dart';
+import 'package:hris_dignity_dim/services/location_service.dart';
+import 'package:hris_dignity_dim/shared/models/attachment.dart';
+import 'package:hris_dignity_dim/shared/models/avatars.dart';
+import 'package:hris_dignity_dim/shared/models/company.dart';
+import 'package:hris_dignity_dim/shared/models/employee.dart';
 
-import '../core/utils/formatters.dart';
-import '../features/announcement/data/sample_announcements.dart';
-import '../features/announcement/domain/announcement.dart';
-import '../features/announcement/domain/announcement_comment.dart';
-import '../features/attendance/data/demo_office.dart';
-import '../features/attendance/domain/attendance.dart';
-import '../features/attendance/domain/attendance_proof.dart';
-import '../features/company/domain/regulation.dart';
-import '../features/leave/domain/leave_request.dart';
-import '../features/notification/data/sample_notifications.dart';
-import '../features/notification/domain/app_notification.dart';
-import '../features/resign/domain/resign_request.dart';
-import '../shared/models/attachment.dart';
-import '../shared/models/avatars.dart';
-import '../shared/models/company.dart';
-import '../shared/models/employee.dart';
-import 'api_client.dart';
-import 'demo_services.dart';
-import 'hris_backend.dart';
-import 'location_service.dart';
+import 'fake_office.dart';
+import 'fake_services.dart';
+import 'sample_announcements.dart';
+import 'sample_notifications.dart';
 
-/// Data contoh di memori untuk melihat aplikasi tanpa server.
-class DemoBackend implements HrisBackend {
-  DemoBackend({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+/// Server palsu di memori, hanya untuk tes.
+class FakeBackend implements HrisBackend {
+  FakeBackend({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   /// Password khusus untuk melihat tampilan login gagal.
   static const wrongPassword = 'salah';
@@ -36,7 +36,7 @@ class DemoBackend implements HrisBackend {
   final DateTime Function() _clock;
 
   @override
-  late DemoServices services = DemoServices(_clock);
+  late FakeServices services = FakeServices(_clock);
 
   String _companyCode = '';
   OfficeLocation? _office;
@@ -90,7 +90,7 @@ class DemoBackend implements HrisBackend {
         ),
       ),
     ];
-    services = DemoServices(_clock);
+    services = FakeServices(_clock);
     _notifications = sampleNotifications;
     _announcements = sampleAnnouncements;
     _comments = {
@@ -111,7 +111,7 @@ class DemoBackend implements HrisBackend {
         division: 'Operasional',
         manager: 'Sari Wulandari',
         joinedAt: DateTime(2024, 3, 3),
-        canWorkOutside: DemoOffice.allowsOutside(_companyCode),
+        canWorkOutside: FakeOffice.allowsOutside(_companyCode),
       ),
       schedule: _schedule,
       now: _clock(),
@@ -183,8 +183,7 @@ class DemoBackend implements HrisBackend {
   Future<void> changePassword({
     required String current,
     required String next,
-  }) async =>
-      throw const ApiException('Password tidak bisa diubah di mode contoh.');
+  }) async => throw const ApiException('Password tidak bisa diubah di tes.');
 
   @override
   Future<ImageProvider?> chooseAvatar(String name) async =>
@@ -199,7 +198,7 @@ class DemoBackend implements HrisBackend {
 
   @override
   Future<LocationCheck> checkLocation(LocationFix fix, DateTime now) async {
-    final office = _office ??= DemoOffice.near(fix, _companyCode);
+    final office = _office ??= FakeOffice.near(fix, _companyCode);
     return LocationCheck(
       fix: fix,
       officeName: office.name,
@@ -361,7 +360,7 @@ class DemoBackend implements HrisBackend {
       reason: reason,
       submittedAt: _clock(),
       status: LeaveStatus.pending,
-      files: demoAttachments(files),
+      files: fakeAttachments(files),
     ),
     ..._resigns,
   ];

@@ -1,6 +1,6 @@
-import '../domain/app_notification.dart';
+import 'package:hris_dignity_dim/features/notification/domain/app_notification.dart';
 
-/// Notifikasi untuk mode tanpa server.
+/// Notifikasi untuk tes.
 final sampleNotifications = NotificationOverview(
   items: [
     AppNotification(

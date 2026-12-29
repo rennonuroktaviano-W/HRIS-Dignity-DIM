@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
-import '../core/config/app_config.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 import '../features/announcement/domain/announcement.dart';
@@ -16,7 +15,6 @@ import '../features/notification/domain/app_notification.dart';
 import '../features/resign/domain/resign_request.dart';
 import '../services/api_backend.dart';
 import '../services/api_client.dart';
-import '../services/demo_backend.dart';
 import '../services/employee_services.dart';
 import '../services/hris_backend.dart';
 import '../services/location_service.dart';
@@ -38,17 +36,12 @@ class AppState extends ChangeNotifier {
     PushService? push,
   }) : _clock = clock ?? DateTime.now,
        _push = push ?? PushService(),
-       _backend =
-           backend ??
-           (AppConfig.isDemo ? DemoBackend(clock: clock) : ApiBackend()) {
+       _backend = backend ?? ApiBackend() {
     _push.listen(
       onReceived: checkNotifications,
       onOpened: () => _hasOpenedPush.value = true,
     );
   }
-
-  /// Memakai data contoh, bukan data dari server.
-  bool get isDemo => _backend is DemoBackend;
 
   final LocationService locationService;
   final SelfieCamera Function() createCamera;
