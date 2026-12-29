@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hris_dignity_dim/app/app.dart';
 import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/core/theme/app_colors.dart';
+import 'package:hris_dignity_dim/core/utils/formatters.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dart';
 import 'package:hris_dignity_dim/features/attendance/presentation/location_check_page.dart';
@@ -287,8 +288,23 @@ void main() {
             '/payslips' => {
               'payslips': [
                 {
-                  'period': '2026-11',
-                  'size': 2048,
+                  'start': '2026-12-21',
+                  'end': '2027-01-20',
+                  'company': 'PT Uji',
+                  'name': 'Budi',
+                  'number': '20202020',
+                  'bank': 'BCA',
+                  'account': '20105779',
+                  'salary': 1000000,
+                  'additions': [
+                    {'name': 'Tunjangan Transport', 'amount': 400000},
+                  ],
+                  'deductions': [
+                    {'name': 'Potongan Pajak', 'amount': 220000},
+                  ],
+                  'added': 400000,
+                  'deducted': 220000,
+                  'takeHome': 1180000,
                   'file': 'payslips/2/file?s=x',
                 },
               ],
@@ -553,7 +569,13 @@ void main() {
     expect(requests.last.method, 'DELETE');
 
     final payslip = (await state.ask((services) => services.payslips())).single;
-    expect(payslip.period, DateTime(2026, 11));
+    expect(
+      formatPayPeriod(payslip.start, payslip.end),
+      '21 Des 2026 sampai 20 Jan 2027',
+    );
+    expect(payslip.account, 'BCA 20105779');
+    expect(payslip.additions.single.name, 'Tunjangan Transport');
+    expect(payslip.takeHome, 1180000);
     expect('${payslip.file}', 'https://api.test/payslips/2/file?s=x');
 
     final document = (await state.ask(

@@ -120,8 +120,18 @@ class ApiServices implements EmployeeServices {
       'payslips',
     ))
       Payslip(
-        period: _month(json['period']),
-        size: json['size']! as int,
+        start: jsonTime(json['start']),
+        end: jsonTime(json['end']),
+        company: json['company']! as String,
+        name: json['name']! as String,
+        number: json['number']! as String,
+        account: '${json['bank']} ${json['account']}',
+        salary: json['salary']! as int,
+        additions: _payComponents(json, 'additions'),
+        deductions: _payComponents(json, 'deductions'),
+        added: json['added']! as int,
+        deducted: json['deducted']! as int,
+        takeHome: json['takeHome']! as int,
         file: _api.resolve(json['file']! as String),
       ),
   ];
@@ -267,6 +277,14 @@ class ApiServices implements EmployeeServices {
         ),
     ],
   );
+
+  static List<PayComponent> _payComponents(
+    Map<String, Object?> json,
+    String key,
+  ) => [
+    for (final item in jsonList(json, key))
+      (name: item['name']! as String, amount: item['amount']! as int),
+  ];
 
   static DateTime _month(Object? value) => jsonTime('$value-01');
 }

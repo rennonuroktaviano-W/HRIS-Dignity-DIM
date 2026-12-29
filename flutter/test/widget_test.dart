@@ -481,7 +481,10 @@ void main() {
     await back(tester);
 
     await tapText(tester, 'Slip gaji');
-    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('21 Nov sampai 20 Des 2026'), findsOneWidget);
+    expect(find.text('Rp 5.280.000'), findsOneWidget);
+    await tapText(tester, '21 Okt sampai 20 Nov 2026');
+    expect(find.text('Simpan PDF'), findsOneWidget);
   });
 
   testWidgets('lampiran bisa ditambah dan dilepas di tiket', (tester) async {

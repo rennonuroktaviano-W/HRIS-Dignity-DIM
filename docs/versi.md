@@ -1,6 +1,6 @@
 # Versi
 
-Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.5.0**.
+Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.6.0**.
 
 ## Arti angkanya
 
@@ -18,6 +18,7 @@ Nomor sebelum 2.4.0 disusun belakangan dari riwayat commit. APK yang dibangun se
 
 | Versi | Tanggal | Isi |
 | --- | --- | --- |
+| 2.6.0 | 29 Desember 2026 | Payroll: komponen gaji bebas, THP dihitung otomatis, dan slip berbentuk struk tanpa unggah file |
 | 2.5.0 | 29 Desember 2026 | Menu dikelompokkan, foto dan logo yang hilang diberi pengganti, dan data contoh hanya muncul kalau diminta |
 | 2.4.1 | 29 Desember 2026 | Atasan karyawan mengikuti head divisi di Struktur |
 | 2.4.0 | 29 Desember 2026 | Kunci percakapan tiket, latar beranimasi di Struktur, dan Google Maps untuk area absen |
@@ -33,8 +34,8 @@ Nomor sebelum 2.4.0 disusun belakangan dari riwayat commit. APK yang dibangun se
 
 ## Menaikkan versi
 
-1. Di folder `web`, jalankan `npm version 2.6.0 --no-git-tag-version` dengan nomor yang baru.
-2. Ubah `version` di `flutter/pubspec.yaml`, misalnya `2.6.0+5`. Angka setelah `+` harus selalu lebih besar dari sebelumnya, supaya APK bisa dipasang sebagai pembaruan.
+1. Di folder `web`, jalankan `npm version 2.7.0 --no-git-tag-version` dengan nomor yang baru.
+2. Ubah `version` di `flutter/pubspec.yaml`, misalnya `2.7.0+6`. Angka setelah `+` harus selalu lebih besar dari sebelumnya, supaya APK bisa dipasang sebagai pembaruan.
 3. Ubah `version` di `flutter/lib/core/config/app_config.dart`.
 4. Tambahkan barisnya di tabel riwayat.
 

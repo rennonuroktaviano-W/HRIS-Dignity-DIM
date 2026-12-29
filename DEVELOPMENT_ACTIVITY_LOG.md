@@ -704,6 +704,8 @@
 - **Versi rilis aplikasi karyawan:** Versi rilis selalu tersambung ke server domain dan tidak pernah berisi data contoh.
 - **Menu web admin:** Menu samping dikelompokkan menjadi Data Karyawan, Manajemen Waktu, Kantor, dan Layanan. Versi naik menjadi 2.5.0.
 - **Foto profil dan logo:** Data contoh hanya muncul kalau sengaja diminta, dan gambar yang filenya hilang diganti gambar bawaan.
+- **Payroll:** HR mengatur gaji, penambah, dan pengurang setiap karyawan per periode. THP dan slipnya dibuat otomatis tanpa unggah file. Versi naik menjadi 2.6.0.
+- **Slip gaji di aplikasi karyawan:** Karyawan melihat rincian gajinya berbentuk struk dan bisa menyimpannya sebagai PDF.
 
 #### Fixed
 
@@ -736,6 +738,12 @@
 - **Nomor versi**
   - [x] Daftar versi dan cara menaikkannya di `docs/versi.md`.
   - [x] Tes yang memastikan nomor versi sama di aplikasi, `pubspec.yaml`, dan web admin.
+- **Payroll**
+  - [x] Halaman Payroll menggantikan Slip gaji di menu Layanan, dengan tampilan struk dan tabel.
+  - [x] HR bebas menambah, mengubah, dan menghapus komponen penambah dan pengurang.
+  - [x] Gaji bisa disalin dari periode lalu, dan semua slip bisa diterbitkan sekaligus.
+- **Slip gaji di aplikasi karyawan**
+  - [x] Slip tampil lengkap dengan komponennya, dan slip bulan lalu bisa dibuka lagi.
 
 #### UI Update
 
@@ -762,6 +770,10 @@
 - **Menu web admin**
   - [x] Data Karyawan berisi Karyawan dan Struktur Organisasi. Manajemen Waktu berisi Absen serta Cuti dan Izin.
   - [x] Di layar HP, isi kelompok menu tampil sebagai tab di bawah menu utama.
+- **Payroll**
+  - [x] Hasil slip langsung berubah saat HR mengetik nominalnya.
+- **Slip gaji di aplikasi karyawan**
+  - [x] Tampilan slip berubah dari daftar file menjadi struk.
 
 #### Logic Update
 
@@ -782,6 +794,10 @@
   - [x] Alamat server bawaan versi rilis adalah `https://hris.mabdeswa.co.id/api/v1`. Mode contoh hanya ada di `flutter run`.
 - **Foto profil dan logo**
   - [x] Aplikasi karyawan selalu tersambung ke server domain, kecuali dijalankan dengan `DEMO=true`.
+- **Payroll**
+  - [x] THP dihitung dari gaji saat ini ditambah penambah, lalu dikurangi pengurang. THP di bawah nol ditolak.
+  - [x] Periode gaji berjalan dari tanggal 21 sampai tanggal 20.
+  - [x] Slip baru terlihat karyawan setelah diterbitkan HR.
 
 #### Backend Update
 
@@ -794,10 +810,15 @@
   - [x] Cek lokasi mengirim titik kantor ke aplikasi.
 - **Atasan karyawan**
   - [x] Data profil dari API mengirim head divisi sebagai atasan.
+- **Payroll**
+  - [x] PDF slip dibuat server dari data gaji setiap kali dibuka.
+  - [x] API `/payslips` mengirim rincian komponen dan total gaji milik karyawan sendiri.
 
 #### Database Update
 
 - Tidak ada perubahan pada bagian ini.
+- **Payroll**
+  - [x] `024_payroll.sql` menambah tabel `payrolls` dan `payroll_items`. Tabel `payslips` lama tidak dipakai lagi.
 
 #### Integration Update
 
@@ -819,3 +840,4 @@
 - Menyamakan atasan karyawan dengan head divisi di struktur
 - Mencegah data contoh ikut ke versi rilis aplikasi karyawan
 - Mengelompokkan menu web admin dan memperbaiki foto yang hilang
+- Menambahkan payroll dengan slip gaji otomatis

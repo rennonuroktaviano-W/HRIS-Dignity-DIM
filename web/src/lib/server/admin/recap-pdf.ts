@@ -1,5 +1,4 @@
 import "server-only";
-import sharp from "sharp";
 import { LEAVE } from "@/components/reviews/labels";
 import { KINDS, arrivalText } from "@/components/recap/labels";
 import { addDays } from "@/utils/calendar";
@@ -17,8 +16,8 @@ import type { CurrentUser } from "../auth";
 import { findCompanyProfile } from "../company";
 import { PdfPage, type Picture, renderPdf } from "../pdf/document";
 import { textWidth } from "../pdf/helvetica";
+import { readLogo } from "../pdf/logo";
 import { toLocal } from "../time";
-import { readUpload } from "../uploads";
 import type { Recap, RecapDay, RecapRow } from "./recap";
 import { recapStats, type DayCounts, type RecapStats } from "./recap-stats";
 
@@ -200,25 +199,6 @@ export async function recapPdf(
   }
   drawFooters(paper);
   return renderPdf(paper.pages, paper.running, logo);
-}
-
-/** Logo menjadi JPEG berlatar putih, bentuk yang bisa langsung masuk PDF. */
-async function readLogo(path: string | null): Promise<Picture | null> {
-  const file = path && (await readUpload(path));
-  if (!file) return null;
-  try {
-    const { data, info } = await sharp(file.bytes)
-      .resize(240, 240, { fit: "inside", withoutEnlargement: true })
-      .flatten({ background: WHITE })
-      .jpeg({ quality: 90 })
-      .toBuffer({ resolveWithObject: true });
-    // Logo hitam putih harus tetap tiga warna, sesuai keterangan di PDF-nya.
-    if (info.channels !== 3) return null;
-    return { jpeg: data, width: info.width, height: info.height };
-  } catch (error) {
-    console.error("Logo tidak bisa masuk PDF", error);
-    return null;
-  }
 }
 
 function newPage(paper: Paper, width: number, height: number, hasTop = true) {

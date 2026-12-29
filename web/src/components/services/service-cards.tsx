@@ -39,7 +39,7 @@ function factsOf({
     ),
     payslip: {
       value: payslips,
-      text: `dari ${employees} slip ${longMonth(today.slice(0, 7))}`,
+      text: `dari ${employees} slip ${longMonth(today.slice(0, 7))} sudah terbit`,
       percent: share(payslips),
     },
     document: {

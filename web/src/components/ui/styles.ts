@@ -5,6 +5,8 @@ export const buttons = {
   primary: `${button} bg-deep text-white hover:bg-deep-light`,
   highlight: `${button} bg-highlight text-content hover:brightness-95`,
   soft: `${button} bg-tint text-content hover:bg-line`,
+  /** Untuk tombol di atas kotak berwarna. */
+  white: `${button} bg-surface text-content hover:bg-highlight-soft`,
   danger: `${button} bg-danger-soft text-danger hover:brightness-95`,
 };
 

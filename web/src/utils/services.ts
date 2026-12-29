@@ -18,10 +18,10 @@ export const SERVICES = [
   },
   {
     key: "payslip",
-    href: "/layanan/slip-gaji",
-    label: "Slip gaji",
+    href: "/layanan/payroll",
+    label: "Payroll",
     icon: "wallet",
-    about: "Kirim slip gaji setiap bulan",
+    about: "Hitung gaji dan terbitkan slipnya",
   },
   {
     key: "document",

@@ -14,11 +14,14 @@ export function ComboField({
   defaultValue,
   maxLength,
   required,
+  onText,
 }: FieldProps & {
   suggestions: string[];
   defaultValue?: string;
   maxLength?: number;
   required?: boolean;
+  /** Dipanggil setiap kali isinya berubah. */
+  onText?: (value: string) => void;
 }) {
   const id = useId();
   const frame = useRef<HTMLDivElement>(null);
@@ -91,6 +94,7 @@ export function ComboField({
         onChange={(event) => {
           clearError();
           setText(event.target.value);
+          onText?.(event.target.value);
           setIsTyping(true);
           setActive(-1);
           setIsOpen(true);

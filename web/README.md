@@ -80,6 +80,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/023_push_android.sql` menambah jenis perangkat supaya APK juga bisa menerima notifikasi.
 
+`database/024_payroll.sql` membuat tabel `payrolls` dan `payroll_items` untuk gaji per periode. Tabel `payslips` yang lama tidak dipakai lagi.
+
 ## Notifikasi latar belakang
 
 Jalankan `npm run push:kunci` sekali untuk mengisi `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` di `.env.local`, lalu nyalakan ulang server. Tanpa kunci itu, notifikasi tetap ada di dalam aplikasi tetapi tidak dikirim saat aplikasi ditutup.
@@ -119,7 +121,8 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/layanan` | Ringkasan semua layanan dan kiriman yang belum dijawab |
 | `/layanan/tiket` | Jawab tiket dari karyawan dan kunci percakapan yang sudah selesai. Kuncinya bisa dibuka lagi |
 | `/layanan/medical` | Klaim biaya berobat, foto kuitansi, dan keputusannya |
-| `/layanan/slip-gaji` | Unggah slip gaji per karyawan setiap bulan (PDF, paling besar 8 MB) |
+| `/layanan/payroll` | Gaji setiap karyawan per periode, tanggal 21 sampai 20, berupa struk atau tabel. Bisa disalin dari periode lalu |
+| `/layanan/payroll/[id]` | Atur gaji, rekening, penambah, dan pengurang. Slipnya baru terlihat karyawan setelah diterbitkan |
 | `/layanan/dokumen` | Kelengkapan dokumen setiap karyawan. Filenya dibuka dari detail karyawan |
 | `/layanan/plan-route` | Catatan rencana karyawan, hanya bisa dilihat |
 | `/layanan/kinerja` | Target, pencapaian, dan hasil kerja yang dikirim karyawan |
@@ -179,7 +182,7 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | POST | `/tickets/{id}/messages` | Balas tiket |
 | GET, POST | `/medical` | Klaim sendiri, kirim klaim dan foto kuitansi |
 | DELETE | `/medical/{id}` | Batalkan klaim yang belum diputuskan |
-| GET | `/payslips` | Slip gaji sendiri dan tautan filenya yang berlaku satu jam |
+| GET | `/payslips` | Slip gaji sendiri yang sudah terbit, dengan komponennya dan tautan PDF yang berlaku satu jam |
 | GET, POST | `/documents` | Dokumen pribadi sendiri, unggah atau ganti (foto atau PDF, paling besar 8 MB) |
 | DELETE | `/documents/{id}` | Hapus dokumen sendiri |
 | GET, POST | `/plans` | Plan sendiri, tambah plan |

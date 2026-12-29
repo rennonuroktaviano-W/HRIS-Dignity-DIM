@@ -238,6 +238,7 @@ const DELETE_STEPS = [
     "tickets",
     "medical_claims",
     "payslips",
+    "payrolls",
     "employee_documents",
     "plans",
     "performance_reports",

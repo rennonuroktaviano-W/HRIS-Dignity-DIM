@@ -52,7 +52,7 @@ export async function saveUpload(
 /** Seperti `saveUpload`, khusus dokumen PDF. */
 export async function saveDocument(
   file: File,
-  folder: "peraturan" | "slip-gaji",
+  folder: "peraturan",
 ): Promise<string> {
   if (file.size === 0 || file.size > MAX_DOCUMENT_MB * 1024 * 1024) {
     throw invalid(`Ukuran PDF paling besar ${MAX_DOCUMENT_MB} MB.`, "file_size");

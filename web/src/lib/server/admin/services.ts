@@ -28,7 +28,7 @@ export async function servicesOverview(user: CurrentUser) {
       `SELECT
          (SELECT COUNT(*) FROM employees WHERE company_id = ? AND is_active)
            AS employees,
-         (SELECT COUNT(*) FROM payslips p
+         (SELECT COUNT(p.published_at) FROM payrolls p
           JOIN employees e ON e.id = p.employee_id AND e.is_active
           WHERE e.company_id = ? AND p.period = ?) AS payslips,
          (SELECT COUNT(*) FROM employees e

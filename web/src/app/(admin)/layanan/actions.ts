@@ -3,7 +3,12 @@
 import { runHrAction } from "@/lib/server/admin/action";
 import { readId } from "@/lib/server/admin/id";
 import { reviewClaim } from "@/lib/server/admin/medical";
-import { deletePayslip, savePayslip } from "@/lib/server/admin/payslips";
+import {
+  copyPayrolls,
+  deletePayroll,
+  publishPayrolls,
+  savePayroll,
+} from "@/lib/server/admin/payroll";
 import {
   addTarget,
   copyTargets,
@@ -17,6 +22,7 @@ import {
   reopenTicket,
 } from "@/lib/server/admin/tickets";
 import type { Decision } from "@/types/admin";
+import type { Payroll } from "@/utils/payroll";
 
 export async function answerTicketAction(id: number, form: FormData) {
   return runHrAction((user) => answerTicket(user, readId(id), form));
@@ -41,12 +47,33 @@ export async function reviewClaimAction(
   );
 }
 
-export async function savePayslipAction(form: FormData) {
-  return runHrAction((user) => savePayslip(user, form));
+export async function savePayrollAction(
+  employeeId: number,
+  input: { period: string; payroll: Payroll; publish: boolean },
+) {
+  return runHrAction((user) => savePayroll(user, readId(employeeId), input));
 }
 
-export async function deletePayslipAction(id: number) {
-  return runHrAction((user) => deletePayslip(user, readId(id)));
+/** Tanpa `employeeId`, semua slip di periode itu yang diterbitkan. */
+export async function publishPayrollsAction(
+  period: string,
+  employeeId?: number,
+) {
+  return runHrAction((user) =>
+    publishPayrolls(
+      user,
+      period,
+      employeeId === undefined ? undefined : readId(employeeId),
+    ),
+  );
+}
+
+export async function copyPayrollsAction(period: string) {
+  return runHrAction((user) => copyPayrolls(user, period));
+}
+
+export async function deletePayrollAction(id: number) {
+  return runHrAction((user) => deletePayroll(user, readId(id)));
 }
 
 export async function addTargetAction(

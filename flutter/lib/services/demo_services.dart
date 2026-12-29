@@ -212,10 +212,26 @@ class DemoServices implements EmployeeServices {
 
   @override
   Future<List<Payslip>> payslips() async => [
-    for (final month in [11, 10])
+    for (final month in [12, 11])
       Payslip(
-        period: DateTime(2026, month),
-        size: 180000,
+        start: DateTime(2026, month - 1, 21),
+        end: DateTime(2026, month, 20),
+        company: 'PT Contoh Sejahtera',
+        name: 'Karyawan Contoh',
+        number: '20202020',
+        account: 'BCA 20105779',
+        salary: 5000000,
+        additions: const [
+          (name: 'Tunjangan Transport', amount: 300000),
+          (name: 'Claim Medical', amount: 200000),
+        ],
+        deductions: const [
+          (name: 'Denda Keterlambatan', amount: 150000),
+          (name: 'Potongan Pajak', amount: 70000),
+        ],
+        added: 500000,
+        deducted: 220000,
+        takeHome: 5280000,
         file: Uri.parse('https://contoh.test/slip-$month.pdf'),
       ),
   ];

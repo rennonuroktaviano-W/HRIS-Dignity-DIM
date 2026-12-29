@@ -58,6 +58,15 @@ String formatRange(DateTime start, DateTime end) {
   return '${formatDate(start)} sampai ${formatDate(end)}';
 }
 
+/// Periode gaji, misalnya "21 Nov sampai 20 Des 2026".
+String formatPayPeriod(DateTime start, DateTime end) {
+  final month = _months[start.month - 1].substring(0, 3);
+  final first = start.year == end.year
+      ? '${start.day} $month'
+      : formatShortDate(start);
+  return '$first sampai ${formatShortDate(end)}';
+}
+
 bool isSameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
