@@ -1,5 +1,6 @@
 import "server-only";
 import type { Office } from "@/types/admin";
+import { parseCoordinates } from "@/utils/coordinates";
 import { ApiError, invalid, number, text } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query } from "../db";
@@ -17,26 +18,15 @@ export function listOffices(user: CurrentUser): Promise<Office[]> {
   );
 }
 
-/** Koordinat seperti yang disalin dari Google Maps: -6.200000, 106.816666 */
-function readCoordinates(value: unknown) {
-  const [, latitude, longitude] =
-    (typeof value === "string" ? value : "").match(
-      /^\s*\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?\s*$/,
-    ) ?? [];
-  const message = "Tulis koordinat seperti ini: -6.200000, 106.816666";
-  return {
-    latitude: number(latitude, message, -90, 90),
-    longitude: number(longitude, message, -180, 180),
-  };
-}
-
 export async function saveOffice(
   user: CurrentUser,
   id: number | null,
   form: FormData,
 ): Promise<number> {
   const name = text(form.get("name"), "Isi nama kantor", 100);
-  const { latitude, longitude } = readCoordinates(form.get("coordinates"));
+  const point = parseCoordinates(form.get("coordinates"));
+  if (!point) throw invalid("Tulis koordinat seperti ini: -6.200000, 106.816666");
+  const { latitude, longitude } = point;
   const message = `Isi jarak ${MIN_RADIUS} sampai ${MAX_RADIUS} meter`;
   const radius = number(form.get("radius"), message, MIN_RADIUS, MAX_RADIUS);
   if (!Number.isInteger(radius)) throw invalid(message);

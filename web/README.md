@@ -126,7 +126,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/pengumuman` | Tulis, jadwalkan, ubah, dan hapus pengumuman |
 | `/kantor` | Warna aplikasi, logo, dan profil perusahaan |
 | `/kantor/peraturan` | Tulis peraturan per bab dan pasal, atau unggah PDF paling besar 8 MB |
-| `/kantor/titik` | Titik kantor dan jarak absen |
+| `/kantor/titik` | Titik kantor dan jarak absen di Google Maps |
 | `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
 
 HR hanya bisa melihat dan mengubah data perusahaannya. Setiap server action memeriksa sesi dan perusahaan lagi. Password baru hanya tampil sekali dan tidak tersimpan sebagai teks biasa.
@@ -148,7 +148,7 @@ PIN 4 angka hanya punya 10.000 kemungkinan. Ganti PIN awal dan batasi akses ke `
 
 ## Berkas dan alamat
 
-Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta di detail absen memakai OpenStreetMap, jadi titik lokasi absen dikirim ke sana saat halaman dibuka.
+Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta di detail absen memakai OpenStreetMap, jadi titik lokasi absen dikirim ke sana saat halaman dibuka. Peta di titik kantor memakai Google Maps tanpa kunci API, jadi koordinat kantor dikirim ke Google.
 
 Isi `NEXT_PUBLIC_SITE_URL` dengan alamat `https://` saat dipasang di server, supaya cookie hanya dikirim lewat koneksi terenkripsi.
 

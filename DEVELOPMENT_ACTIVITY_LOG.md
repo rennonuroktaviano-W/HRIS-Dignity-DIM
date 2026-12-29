@@ -1687,3 +1687,43 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 **Commit terkait:**
 
 - Menambahkan latar beranimasi di halaman struktur
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Titik absen
+
+**Ringkasan:** Halaman titik absen menampilkan Google Maps dengan lingkaran radius sesuai skala peta.
+
+#### Fixed
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+
+- [x] Google Maps di `/kantor/titik`, menggantikan gambar lingkaran biasa.
+- [x] Lingkaran radius di atas peta yang mengikuti jarak absen.
+
+#### UI Update
+
+- [x] Tanpa koordinat, lingkarannya hilang dan peta menampilkan Indonesia dengan petunjuk mengisi koordinat.
+
+#### Logic Update
+
+- [x] Zoom peta menyesuaikan jarak absen, supaya lingkarannya selalu muat.
+- [x] Cara membaca koordinat dipakai bersama oleh peta dan server.
+
+#### Backend Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+
+- [x] Peta Google Maps dimuat tanpa kunci API.
+
+**Commit terkait:**
+
+- Menambahkan Google Maps dan lingkaran radius di titik absen

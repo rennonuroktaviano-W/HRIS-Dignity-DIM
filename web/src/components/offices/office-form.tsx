@@ -10,6 +10,7 @@ import { SaveBar } from "@/components/ui/save-bar";
 import { buttons, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { Office } from "@/types/admin";
+import { OfficeMap } from "./office-map";
 
 export function OfficeForm({ office }: { office?: Office }) {
   const router = useRouter();
@@ -57,7 +58,7 @@ export function OfficeForm({ office }: { office?: Office }) {
       }}
       className={`${panel} grid gap-4`}
     >
-      <OfficeArea radius={Number(radius)} />
+      <OfficeMap coordinates={coordinates} radius={Number(radius)} />
       <div className="grid items-start gap-3 sm:grid-cols-2">
         <TextField
           label="Nama kantor"
@@ -113,30 +114,5 @@ export function OfficeForm({ office }: { office?: Office }) {
         error={error}
       />
     </form>
-  );
-}
-
-/** Gambaran luas area absen, bukan peta sungguhan. */
-function OfficeArea({ radius }: { radius: number }) {
-  const ratio = Math.log(Math.min(5000, Math.max(20, radius || 20)) / 20);
-  const size = 110 + (ratio / Math.log(250)) * 130;
-  return (
-    <div
-      role="img"
-      aria-label={`Karyawan bisa absen sampai ${radius} meter dari titik kantor`}
-      className="relative grid h-64 place-items-center overflow-hidden rounded-3xl bg-deep text-white"
-    >
-      <div className="absolute size-[420px] rounded-full bg-deep-light" />
-      <div
-        style={{ width: size, height: size }}
-        className="absolute rounded-full border-3 border-dashed border-highlight bg-primary transition-all duration-500"
-      />
-      <div className="relative grid size-14 place-items-center rounded-[18px] bg-highlight text-content">
-        <Icon name="building" size={28} />
-      </div>
-      <p className="absolute bottom-4 left-5 text-sm font-semibold">
-        Sampai {radius} meter
-      </p>
-    </div>
   );
 }
