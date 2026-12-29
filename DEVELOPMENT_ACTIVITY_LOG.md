@@ -706,6 +706,7 @@
 - **Foto profil dan logo:** Data contoh hanya muncul kalau sengaja diminta, dan gambar yang filenya hilang diganti gambar bawaan.
 - **Payroll:** HR mengatur gaji, penambah, dan pengurang setiap karyawan per periode. THP dan slipnya dibuat otomatis tanpa unggah file. Versi naik menjadi 2.6.0.
 - **Slip gaji di aplikasi karyawan:** Karyawan melihat rincian gajinya berbentuk struk dan bisa menyimpannya sebagai PDF.
+- **Web admin, Struktur:** garis koordinasi putus-putus antar orang dan divisi di mode Pohon, Kota, dan Orbit
 
 #### Fixed
 
@@ -744,6 +745,11 @@
   - [x] Gaji bisa disalin dari periode lalu, dan semua slip bisa diterbitkan sekaligus.
 - **Slip gaji di aplikasi karyawan**
   - [x] Slip tampil lengkap dengan komponennya, dan slip bulan lalu bisa dibuka lagi.
+- **Struktur**
+  - [x] HR bisa menambah garis koordinasi dari orang atau divisi ke orang atau divisi lain, dengan keterangan urusan yang boleh kosong
+  - [x] Garis tampil di mode Pohon, Kota, dan Orbit, bisa disembunyikan, dan yang bukan milik orang terpilih diredupkan
+  - [x] Daftar garis dan tombol hapusnya ada di panel orang dan di jendela divisi
+  - [x] Garis komando dan atasan karyawan tidak berubah
 
 #### UI Update
 
@@ -819,6 +825,8 @@
 - Tidak ada perubahan pada bagian ini.
 - **Payroll**
   - [x] `024_payroll.sql` menambah tabel `payrolls` dan `payroll_items`. Tabel `payslips` lama tidak dipakai lagi.
+- **Struktur**
+  - [x] Tabel `coordinations` di `025_garis_koordinasi.sql`
 
 #### Integration Update
 
@@ -841,3 +849,4 @@
 - Mencegah data contoh ikut ke versi rilis aplikasi karyawan
 - Mengelompokkan menu web admin dan memperbaiki foto yang hilang
 - Menambahkan payroll dengan slip gaji otomatis
+- Menambahkan garis koordinasi di halaman struktur

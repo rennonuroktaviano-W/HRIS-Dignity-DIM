@@ -28,6 +28,8 @@
   --color-chart-late: #e89a1c;
   --color-chart-leave: #4f9fe6;
   --color-chart-absent: #c9402c;
+  /* Garis koordinasi di Struktur, harus beda dari semua warna perusahaan. */
+  --color-coordination: #b4500f;
   --ease-spring: cubic-bezier(0.34, 1.5, 0.5, 1);
   --default-transition-duration: 220ms;
   --animate-rise: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;

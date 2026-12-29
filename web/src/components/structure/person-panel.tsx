@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { savePlacementAction } from "@/app/(admin)/struktur/actions";
 import { CheckField, TextField } from "@/components/ui/field";
 import Link from "@/components/ui/link";
@@ -21,11 +21,14 @@ export function PersonPanel({
   isHead,
   data,
   onClose,
+  children,
 }: {
   person: OrgPerson;
   isHead: boolean;
   data: OrgData;
   onClose: () => void;
+  /** Bagian tambahan di bawah formulir. */
+  children: ReactNode;
 }) {
   const [division, setDivision] = useState(String(person.divisionId ?? ""));
   const [willLead, setWillLead] = useState(isHead);
@@ -160,6 +163,7 @@ export function PersonPanel({
           error={save.error}
         />
       </form>
+      {children}
       <Link
         href={`/karyawan/${person.id}`}
         className="text-[15px] font-semibold text-primary underline"

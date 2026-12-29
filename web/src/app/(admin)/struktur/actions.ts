@@ -1,6 +1,10 @@
 "use server";
 
 import { runHrAction } from "@/lib/server/admin/action";
+import {
+  deleteCoordination,
+  saveCoordination,
+} from "@/lib/server/admin/coordinations";
 import { readId } from "@/lib/server/admin/id";
 import {
   deleteDepartment,
@@ -44,4 +48,12 @@ export async function deletePositionAction(id: number) {
 
 export async function savePlacementAction(id: number, form: FormData) {
   return runHrAction((user) => savePlacement(user, readId(id), form));
+}
+
+export async function saveCoordinationAction(form: FormData) {
+  return runHrAction((user) => saveCoordination(user, form));
+}
+
+export async function deleteCoordinationAction(id: number) {
+  return runHrAction((user) => deleteCoordination(user, readId(id)));
 }

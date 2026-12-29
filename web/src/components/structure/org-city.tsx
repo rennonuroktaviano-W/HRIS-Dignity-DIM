@@ -1,11 +1,12 @@
 import { useCallback, useMemo } from "react";
 import { usePanZoom } from "@/hooks/use-pan-zoom";
 import type { OrgPerson } from "@/types/structure";
-import { layoutOrgCity } from "@/utils/org-city";
+import { layoutCityLines, layoutOrgCity } from "@/utils/org-city";
 import { SkylineBackdrop } from "./backdrop-skyline";
 import { CityBuilding } from "./city-building";
 import { CityGround } from "./city-ground";
 import { CitySign } from "./city-sign";
+import { CoordinationLines } from "./coordination-lines";
 import { NameTip } from "./name-tip";
 import { StructureStage } from "./structure-stage";
 import { usePointedPerson } from "./use-pointed-person";
@@ -18,6 +19,7 @@ export function OrgCity({
   data,
   tree: { root },
   company,
+  coordinations,
   selected,
   panel,
   isFresh,
@@ -25,6 +27,10 @@ export function OrgCity({
   onOpenUnit,
 }: StructureViewProps) {
   const city = useMemo(() => layoutOrgCity(root), [root]);
+  const lines = useMemo(
+    () => layoutCityLines(coordinations, city),
+    [coordinations, city],
+  );
   const panZoom = usePanZoom(city.bounds, 0.45);
   const { centerOn } = panZoom;
   const { pointed, watch } = usePointedPerson();
@@ -72,6 +78,7 @@ export function OrgCity({
             onOpenUnit={onOpenUnit}
           />
         ))}
+        <CoordinationLines lines={lines} data={data} selected={selected} />
         <NameTip person={shown} at={city.seats.get(shown?.id ?? 0)} />
       </div>
     </StructureStage>

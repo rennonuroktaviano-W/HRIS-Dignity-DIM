@@ -18,7 +18,9 @@ const MAX_PEOPLE = 500;
 
 const notFound = () => new ApiError(404, "not_found", "Data tidak ditemukan.");
 
-export async function listStructure(user: CurrentUser): Promise<OrgData> {
+export async function listStructure(
+  user: CurrentUser,
+): Promise<Omit<OrgData, "coordinations">> {
   const company = [user.companyId];
   const [people, departments, divisions, positions] = await Promise.all([
     query<OrgPerson>(
@@ -72,7 +74,7 @@ export async function structureNames(user: CurrentUser) {
 }
 
 /** Mengunci perusahaan, supaya dua HR tidak mengubah susunan bersamaan. */
-function change<T>(
+export function change<T>(
   user: CurrentUser,
   action: (db: PoolConnection) => Promise<T>,
 ) {

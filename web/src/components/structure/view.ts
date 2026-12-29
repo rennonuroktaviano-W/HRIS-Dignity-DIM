@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { OrgData, OrgPerson } from "@/types/structure";
+import type { OrgCoordination, OrgData, OrgPerson } from "@/types/structure";
 import type { buildOrgTree } from "@/utils/org-tree";
 
 export type Company = { name: string; logo: string | null };
@@ -12,6 +12,8 @@ export type StructureViewProps = {
   data: OrgData;
   tree: ReturnType<typeof buildOrgTree>;
   company: Company;
+  /** Garis koordinasi yang tampil. Kosong kalau sedang disembunyikan. */
+  coordinations: OrgCoordination[];
   /** Orang yang panelnya terbuka. */
   selected: OrgPerson | undefined;
   /** Panel orang terpilih. */

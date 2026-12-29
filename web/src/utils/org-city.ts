@@ -1,4 +1,11 @@
-import type { OrgPerson } from "@/types/structure";
+import type { OrgCoordination, OrgEnd, OrgPerson } from "@/types/structure";
+import {
+  curvePath,
+  labelPlacer,
+  onCurve,
+  type CoordinationLine,
+  type Point,
+} from "./coordination";
 import type { BoardNode, OrgNode } from "./org-tree";
 
 /** Lebar satu langkah datar di layar pada sudut pandang miring. */
@@ -233,3 +240,43 @@ export function layoutOrgCity(root: BoardNode) {
 }
 
 export type OrgCityLayout = ReturnType<typeof layoutOrgCity>;
+
+/** Garis koordinasi melengkung di atas gedung, seperti kabel. */
+export function layoutCityLines(
+  coordinations: OrgCoordination[],
+  { buildings, seats }: OrgCityLayout,
+): CoordinationLine[] {
+  const find = ({ type, id }: OrgEnd): Point | undefined => {
+    if (type === "person") {
+      const seat = seats.get(id);
+      // Berhenti di atas jendela, supaya wajahnya tidak tertutup.
+      return seat && { x: seat.x, y: seat.y - 22 };
+    }
+    const building = buildings.find(({ node }) => node.key === `divisi-${id}`);
+    return building && { x: building.x, y: building.y - building.height };
+  };
+  const placeLabel = labelPlacer();
+  return coordinations.flatMap((coordination, index) => {
+    const from = find(coordination.from);
+    const to = find(coordination.to);
+    if (!from || !to) return [];
+    const top =
+      Math.min(from.y, to.y) -
+      24 -
+      Math.abs(to.x - from.x) * 0.3 -
+      (index % 4) * 16;
+    const curve = [
+      from,
+      { x: from.x + (to.x - from.x) * 0.2, y: top },
+      { x: to.x - (to.x - from.x) * 0.2, y: top },
+      to,
+    ];
+    return [
+      {
+        coordination,
+        path: curvePath(curve),
+        label: placeLabel(coordination.note, (t) => onCurve(curve, t)),
+      },
+    ];
+  });
+}

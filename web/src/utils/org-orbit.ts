@@ -1,4 +1,10 @@
-import type { OrgPerson } from "@/types/structure";
+import type {
+  OrgCoordination,
+  OrgData,
+  OrgEnd,
+  OrgPerson,
+} from "@/types/structure";
+import { labelPlacer, pointsPath, type CoordinationLine } from "./coordination";
 import type { OrgNode } from "./org-tree";
 
 const PERSON_GAP = 43;
@@ -217,4 +223,75 @@ export function fitLabel(text: string, radius: number, arc: Arc, size: number) {
   );
   if (text.length <= room) return text;
   return room < 4 ? "" : `${text.slice(0, room - 1).trim()}…`;
+}
+
+const smooth = (value: number) => value * value * (3 - 2 * value);
+const STEPS = 48;
+
+/** Garis koordinasi mengitari orbit di luar wajah, supaya nama tetap terbaca. */
+export function layoutOrbitLines(
+  coordinations: OrgCoordination[],
+  { people, divisions }: OrgData,
+  { sectors, seats, radii }: ReturnType<typeof layoutOrgOrbit>,
+): CoordinationLine[] {
+  const ring = (radii.division.inner + radii.division.outer) / 2 + 6;
+
+  /** Sudut null berarti di pusat, jadi bisa ditarik dari arah mana saja. */
+  function find({ type, id }: OrgEnd) {
+    const seat = type === "person" ? seats.get(id) : undefined;
+    if (seat) return { radius: Math.hypot(seat.x, seat.y), angle: seat.angle };
+    if (type === "person") {
+      const person = people.find((item) => item.id === id);
+      if (person?.boardLevel) return { radius: radii.center, angle: null };
+    }
+    const divisionId =
+      type === "division"
+        ? id
+        : divisions.find(({ headId }) => headId === id)?.id;
+    const sector = sectors.find(({ node }) => node.key === `divisi-${divisionId}`);
+    if (!sector) return undefined;
+    const middle = (sector.start + sector.end) / 2;
+    return type === "person"
+      ? { radius: ring + 22, angle: middle }
+      : { radius: radii.division.outer, angle: middle + (sector.end - middle) / 2 };
+  }
+
+  const placeLabel = labelPlacer();
+  return coordinations.flatMap((coordination, index) => {
+    const from = find(coordination.from);
+    const to = find(coordination.to);
+    if (!from || !to) return [];
+    // Dua orang BOD sama-sama di pusat, tidak ada jarak untuk digambar.
+    if (from.angle === null && to.angle === null) return [];
+    const isSpoke = from.angle === null || to.angle === null;
+    const start = from.angle ?? to.angle!;
+    const turn = ((((to.angle ?? start) - start + 180) % 360) + 360) % 360 - 180;
+    const isInner =
+      from.radius <= radii.division.outer && to.radius <= radii.division.outer;
+    const rim = isInner
+      ? radii.division.outer + 4
+      : radii.outer + 6 + (Math.abs(turn) / 180) * 40 + (index % 4) * 8;
+    // Berhenti di tepi wajah: sisi luar, atau sisi dalam kalau dari pusat.
+    const edge = (radius: number) =>
+      radius > radii.division.outer ? radius + (isSpoke ? -20 : 20) : radius;
+    const [near, far] = [edge(from.radius), edge(to.radius)];
+    const points = Array.from({ length: STEPS + 1 }, (_, step) => {
+      const t = step / STEPS;
+      const base = near + (far - near) * t;
+      // Keluar dari kursinya dulu, berputar, lalu masuk ke tujuannya.
+      const lift = isSpoke ? 0 : smooth(Math.min(1, Math.min(t, 1 - t) * 5));
+      const along = smooth(Math.min(1, Math.max(0, (t - 0.1) / 0.8)));
+      return onCircle(base + (rim - base) * lift, start + turn * along);
+    });
+    return [
+      {
+        coordination,
+        path: pointsPath(points),
+        label: placeLabel(
+          coordination.note,
+          (t) => points[Math.round(t * STEPS)],
+        ),
+      },
+    ];
+  });
 }

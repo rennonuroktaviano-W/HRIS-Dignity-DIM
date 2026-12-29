@@ -2,7 +2,9 @@ import { useCallback, useMemo, useState } from "react";
 import { usePanZoom } from "@/hooks/use-pan-zoom";
 import type { OrgPerson } from "@/types/structure";
 import { layoutOrgTree, pathToRoot, type PlacedNode } from "@/utils/org-tree";
+import { layoutTreeLines } from "@/utils/org-tree-lines";
 import { ForestBackdrop } from "./backdrop-forest";
+import { CoordinationLines } from "./coordination-lines";
 import { StructureStage } from "./structure-stage";
 import { TreeBranches } from "./tree-branches";
 import { TreeNode } from "./tree-node";
@@ -12,8 +14,9 @@ const LEVEL_DELAY = 0.12;
 
 export function OrgTree({
   data,
-  tree: { root, cards },
+  tree,
   company,
+  coordinations,
   selected,
   panel,
   isFresh,
@@ -21,10 +24,15 @@ export function OrgTree({
   onSelect,
   onOpenUnit,
 }: StructureViewProps) {
+  const { root, cards } = tree;
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const { placed, branches, bounds } = useMemo(
     () => layoutOrgTree(root, collapsed),
     [root, collapsed],
+  );
+  const lines = useMemo(
+    () => layoutTreeLines(coordinations, tree, placed),
+    [coordinations, tree, placed],
   );
   const panZoom = usePanZoom(bounds);
   const { centerOn } = panZoom;
@@ -115,6 +123,12 @@ export function OrgTree({
           />
         ))}
       </ul>
+      <CoordinationLines
+        lines={lines}
+        data={data}
+        selected={selected}
+        hasNotes
+      />
     </StructureStage>
   );
 }

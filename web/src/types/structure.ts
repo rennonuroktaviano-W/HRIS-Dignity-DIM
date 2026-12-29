@@ -29,9 +29,21 @@ export type OrgPosition = {
   employees: number;
 };
 
+/** Ujung garis koordinasi: satu orang atau satu divisi. */
+export type OrgEnd = { type: "person" | "division"; id: number };
+
+/** Garis putus-putus. Hasil kerja `from` juga dilaporkan ke `to`. */
+export type OrgCoordination = {
+  id: number;
+  from: OrgEnd;
+  to: OrgEnd;
+  note: string | null;
+};
+
 export type OrgData = {
   people: OrgPerson[];
   departments: OrgDepartment[];
   divisions: OrgDivision[];
   positions: OrgPosition[];
+  coordinations: OrgCoordination[];
 };

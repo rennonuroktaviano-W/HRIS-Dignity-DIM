@@ -3,11 +3,13 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { usePanZoom } from "@/hooks/use-pan-zoom";
 import type { OrgPerson } from "@/types/structure";
 import {
+  layoutOrbitLines,
   layoutOrgOrbit,
   onCircle,
   type OrbitSector,
 } from "@/utils/org-orbit";
 import { SpaceBackdrop } from "./backdrop-space";
+import { CoordinationLines } from "./coordination-lines";
 import { DivisionPanel } from "./division-panel";
 import { NameTip } from "./name-tip";
 import { OrbitCenter } from "./orbit-center";
@@ -21,6 +23,7 @@ export function OrgOrbit({
   data,
   tree: { root },
   company,
+  coordinations,
   selected,
   panel,
   isFresh,
@@ -29,6 +32,10 @@ export function OrgOrbit({
   onOpenUnit,
 }: StructureViewProps) {
   const orbit = useMemo(() => layoutOrgOrbit(root), [root]);
+  const lines = useMemo(
+    () => layoutOrbitLines(coordinations, data, orbit),
+    [coordinations, data, orbit],
+  );
   const { sectors, seats, middle, radii } = orbit;
   const panZoom = usePanZoom(orbit.bounds, 0.5);
   // Divisi yang menyala dan rinciannya terbuka.
@@ -153,6 +160,7 @@ export function OrgOrbit({
           isAnimated={isAnimated}
           onSelect={open}
         />
+        <CoordinationLines lines={lines} data={data} selected={selected} />
         {!shown?.boardLevel && <NameTip person={shown} at={seatOf(shown)} />}
       </div>
     </StructureStage>

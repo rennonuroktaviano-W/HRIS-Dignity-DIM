@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   deleteDivisionAction,
   saveDivisionAction,
@@ -19,12 +20,15 @@ export function DivisionDialog({
   data,
   onAddDepartment,
   onClose,
+  children,
 }: {
   /** Kosong berarti membuat divisi baru. */
   division?: OrgDivision;
   data: OrgData;
   onAddDepartment: () => void;
   onClose: () => void;
+  /** Bagian tambahan di bawah formulir. */
+  children: ReactNode;
 }) {
   const save = useServerAction(saveDivisionAction, onClose);
   const names = new Map(data.divisions.map(({ id, name }) => [id, name]));
@@ -90,6 +94,7 @@ export function DivisionDialog({
           </button>
         </div>
       </form>
+      {children}
       {division && (
         <div className="grid gap-3 border-t border-line pt-5">
           <button
