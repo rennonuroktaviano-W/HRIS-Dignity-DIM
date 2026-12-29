@@ -39,6 +39,8 @@ class OutsideWork {
   String get summary => place ?? note;
 }
 
+typedef MapPoint = ({double latitude, double longitude});
+
 /// Hasil pengecekan lokasi sebelum selfie.
 class LocationCheck {
   const LocationCheck({
@@ -47,6 +49,7 @@ class LocationCheck {
     required this.distance,
     required this.radius,
     required this.checkedAt,
+    this.office,
   });
 
   /// Lama hasil pengecekan boleh dipakai sampai absen dikirim.
@@ -59,6 +62,9 @@ class LocationCheck {
   final double distance;
   final double radius;
   final DateTime checkedAt;
+
+  /// Titik kantor untuk peta. Kosong di mode contoh.
+  final MapPoint? office;
 
   bool get isInside => distance <= radius;
 

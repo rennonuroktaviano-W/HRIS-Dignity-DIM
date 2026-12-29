@@ -1727,3 +1727,43 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 **Commit terkait:**
 
 - Menambahkan Google Maps dan lingkaran radius di titik absen
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Cek lokasi absen di aplikasi karyawan
+
+**Ringkasan:** Karyawan yang berada di area kantor melihat Google Maps dengan lingkaran area absen dan posisinya.
+
+#### Fixed
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+
+- [x] Google Maps di layar cek lokasi, untuk aplikasi Android dan web.
+- [x] Lingkaran area absen dan penanda posisi karyawan di atas peta.
+
+#### UI Update
+
+- [x] Di luar area kantor, tampilannya tetap gambar lingkaran seperti sebelumnya.
+- [x] Selama peta belum termuat, gambar lingkaran yang lama tetap tampil.
+
+#### Logic Update
+
+- [x] Zoom peta menyesuaikan jarak absen kantor.
+
+#### Backend Update
+
+- [x] Cek lokasi mengirim titik kantor ke aplikasi.
+
+#### Database Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+
+- [x] Paket `webview_flutter` dan `web` dipakai untuk menampilkan Google Maps tanpa kunci API.
+
+**Commit terkait:**
+
+- Menampilkan Google Maps dan area absen di aplikasi karyawan

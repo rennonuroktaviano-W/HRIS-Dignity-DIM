@@ -179,6 +179,13 @@ class ApiBackend implements HrisBackend {
       distance: (json['distance']! as num).toDouble(),
       radius: (json['radius']! as num).toDouble(),
       checkedAt: now,
+      office: switch (json) {
+        {'latitude': final num latitude, 'longitude': final num longitude} => (
+          latitude: latitude.toDouble(),
+          longitude: longitude.toDouble(),
+        ),
+        _ => null,
+      },
     );
   }
 

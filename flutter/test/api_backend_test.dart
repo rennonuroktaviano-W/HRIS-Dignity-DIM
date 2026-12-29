@@ -8,6 +8,9 @@ import 'package:hris_dignity_dim/app/app_state.dart';
 import 'package:hris_dignity_dim/core/theme/app_colors.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance.dart';
 import 'package:hris_dignity_dim/features/attendance/domain/attendance_proof.dart';
+import 'package:hris_dignity_dim/features/attendance/presentation/location_check_page.dart';
+import 'package:hris_dignity_dim/features/attendance/presentation/widgets/location_radar.dart';
+import 'package:hris_dignity_dim/features/attendance/presentation/widgets/office_map.dart';
 import 'package:hris_dignity_dim/features/document/domain/employee_document.dart';
 import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
 import 'package:hris_dignity_dim/features/medical/domain/medical_claim.dart';
@@ -135,6 +138,7 @@ void main() {
   late List<http.Request> requests;
   late bool sessionEnded;
   late bool ticketLocked;
+  late int officeDistance;
   late List<Map<String, Object?>> announcements;
   Future<void>? likeDelay;
   late FakePush push;
@@ -145,6 +149,7 @@ void main() {
     requests = [];
     sessionEnded = false;
     ticketLocked = false;
+    officeDistance = 40;
     announcements = [];
     likeDelay = null;
   });
@@ -235,6 +240,14 @@ void main() {
                     'files': <Object>[],
                   },
               ],
+            },
+            '/attendance/location' => {
+              'office': 'Kantor Uji',
+              'latitude': -6.2,
+              'longitude': 106.8,
+              'distance': officeDistance,
+              'radius': 100,
+              'isInside': officeDistance <= 100,
             },
             '/tickets' || '/tickets/4' || '/tickets/4/messages' => {
               'id': 4,
@@ -758,6 +771,33 @@ void main() {
     expect(find.text('Sesi berakhir. Silakan masuk lagi.'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
     expect(tokens.token, isNull);
+  });
+
+  testWidgets('peta tampil hanya di dalam area kantor', (tester) async {
+    tokens.token = 'abc';
+    await open(tester);
+    addTearDown(() => AppColors.brand = BrandTheme.daun);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    Future<void> check() async {
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const LocationCheckPage()),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await check();
+    expect(find.text('Kamu di area kantor'), findsOneWidget);
+    expect(find.byType(OfficeMap), findsOneWidget);
+    navigator.pop();
+    await tester.pumpAndSettle();
+
+    officeDistance = 4400;
+    await check();
+    expect(find.text('Kamu di luar area kantor'), findsOneWidget);
+    expect(find.byType(OfficeMap), findsNothing);
+    expect(find.byType(LocationRadar), findsOneWidget);
   });
 
   testWidgets('percakapan yang dikunci HR tidak bisa dibalas', (tester) async {

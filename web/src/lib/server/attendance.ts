@@ -63,6 +63,8 @@ export async function checkLocation(user: CurrentUser, point: Point) {
   }
   return {
     office: nearest.office.name,
+    latitude: nearest.office.latitude,
+    longitude: nearest.office.longitude,
     distance: nearest.meters,
     radius: nearest.office.radius_m,
     isInside: nearest.meters <= nearest.office.radius_m,

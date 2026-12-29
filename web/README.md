@@ -148,7 +148,7 @@ PIN 4 angka hanya punya 10.000 kemungkinan. Ganti PIN awal dan batasi akses ke `
 
 ## Berkas dan alamat
 
-Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta di detail absen memakai OpenStreetMap, jadi titik lokasi absen dikirim ke sana saat halaman dibuka. Peta di titik kantor memakai Google Maps tanpa kunci API, jadi koordinat kantor dikirim ke Google.
+Selfie dan lampiran hanya bisa dibuka lewat sesi HR perusahaan yang sama. Peta di detail absen memakai OpenStreetMap, jadi titik lokasi absen dikirim ke sana saat halaman dibuka. Peta di titik kantor memakai Google Maps tanpa kunci API, jadi koordinat kantor dikirim ke Google. Aplikasi karyawan memakai peta yang sama saat karyawan berada di area kantor.
 
 Isi `NEXT_PUBLIC_SITE_URL` dengan alamat `https://` saat dipasang di server, supaya cookie hanya dikirim lewat koneksi terenkripsi.
 
@@ -166,7 +166,7 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | POST, DELETE | `/me/photo` | Unggah foto profil, atau kembali ke gambar awal |
 | GET | `/photo/{id}` | Foto profil karyawan di perusahaan yang sama |
 | GET | `/company` | Profil dan logo perusahaan |
-| POST | `/attendance/location` | Cek jarak ke kantor |
+| POST | `/attendance/location` | Cek jarak ke kantor, beserta titik kantornya |
 | GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |
 | GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan ke HR atau head divisi |
 | POST | `/leave/team/{id}` | Keputusan head divisi untuk pengajuan anggotanya |

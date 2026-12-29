@@ -72,7 +72,7 @@ Syarat di APK:
 
 ## Absen dengan lokasi dan selfie
 
-1. Lokasi dicek. Absen kantor berlaku sampai 100 meter dari titik kantor.
+1. Lokasi dicek. Absen kantor berlaku sampai jarak yang diatur HR. Di dalam area, aplikasi menampilkan Google Maps dengan lingkaran area absen.
 2. Karyawan yang diizinkan HR bisa absen dari luar untuk kerja lapangan atau WFH.
 3. Selfie diambil dengan kamera depan, lalu diperiksa sebelum dikirim.
 4. Lampiran cuti dan izin hanya berupa foto dari kamera atau galeri. Foto dikecilkan sebelum dikirim.

@@ -16,6 +16,7 @@ import 'outside_form_page.dart';
 import 'selfie_page.dart';
 import 'widgets/device_problem_view.dart';
 import 'widgets/location_radar.dart';
+import 'widgets/office_map.dart';
 
 /// Langkah pertama absen: memastikan lokasi karyawan.
 class LocationCheckPage extends StatefulWidget {
@@ -85,7 +86,12 @@ class _LocationCheckPageState extends State<LocationCheckPage> {
         height: MediaQuery.sizeOf(context).height * 0.52,
         child: Stack(
           children: [
-            Positioned.fill(top: 30, child: LocationRadar(state: state)),
+            if (check case LocationCheck(isInside: true, :final office?))
+              Positioned.fill(
+                child: OfficeMap(check: check, office: office),
+              )
+            else
+              Positioned.fill(top: 30, child: LocationRadar(state: state)),
             Positioned(
               left: 22,
               top: MediaQuery.paddingOf(context).top + 20,
