@@ -82,6 +82,10 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/024_payroll.sql` membuat tabel `payrolls` dan `payroll_items` untuk gaji per periode. Tabel `payslips` yang lama tidak dipakai lagi.
 
+`database/025_garis_koordinasi.sql` membuat tabel `coordinations` untuk garis koordinasi di struktur.
+
+`database/026_peminjaman_barang.sql` membuat tabel `facility_items` dan `facility_loans` untuk peminjaman barang kantor.
+
 ## Notifikasi latar belakang
 
 Jalankan `npm run push:kunci` sekali untuk mengisi `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` di `.env.local`, lalu nyalakan ulang server. Tanpa kunci itu, notifikasi tetap ada di dalam aplikasi tetapi tidak dikirim saat aplikasi ditutup.
@@ -110,7 +114,7 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/karyawan/tambah` | Tambah karyawan, password dibuat otomatis |
 | `/karyawan/{id}` | Detail, reset password, izin absen luar, nonaktifkan |
 | `/karyawan/resign` | Pengajuan resign dan karyawan yang sudah keluar |
-| `/struktur` | Struktur perusahaan dalam tiga mode (Pohon, Kota, Orbit), atur BOD, divisi, head divisi, departemen, dan jabatan |
+| `/struktur` | Struktur perusahaan dalam tiga mode (Pohon, Kota, Orbit), atur BOD, divisi, head divisi, departemen, jabatan, dan garis koordinasi |
 | `/absen` | Absen semua karyawan per tanggal, termasuk yang belum absen |
 | `/absen/{id}` | Selfie, waktu, dan lokasi absen, serta keputusan absen luar |
 | `/absen/rekap` | Rekap setahun, sebulan, atau rentang tanggal lain, lengkap dengan grafik dan unduhan PDF |
@@ -131,6 +135,9 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/kantor/peraturan` | Tulis peraturan per bab dan pasal, atau unggah PDF paling besar 8 MB |
 | `/kantor/titik` | Titik kantor dan jarak absen di Google Maps |
 | `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
+| `/peminjaman` | Setujui atau tolak pinjaman, serahkan barang, dan terima kembali |
+| `/peminjaman/riwayat` | Pinjaman yang sudah selesai, bisa diunduh sebagai CSV |
+| `/peminjaman/barang` | Barang dan fasilitas yang bisa dipinjam, beserta stok dan kondisinya |
 
 Atasan karyawan otomatis mengikuti head divisinya di `/struktur`. Atasan yang dipilih manual hanya berlaku untuk head divisi, BOD, dan karyawan yang divisinya belum punya head.
 
@@ -183,6 +190,9 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET, POST | `/medical` | Klaim sendiri, kirim klaim dan foto kuitansi |
 | DELETE | `/medical/{id}` | Batalkan klaim yang belum diputuskan |
 | GET | `/payslips` | Slip gaji sendiri yang sudah terbit, dengan komponennya dan tautan PDF yang berlaku satu jam |
+| GET | `/facilities` | Barang yang bisa dipinjam dan pinjaman sendiri |
+| POST | `/facilities/loans` | Ajukan pinjaman |
+| DELETE | `/facilities/loans/{id}` | Batalkan pinjaman yang barangnya belum diterima |
 | GET, POST | `/documents` | Dokumen pribadi sendiri, unggah atau ganti (foto atau PDF, paling besar 8 MB) |
 | DELETE | `/documents/{id}` | Hapus dokumen sendiri |
 | GET, POST | `/plans` | Plan sendiri, tambah plan |

@@ -12,6 +12,7 @@ import '../../../shared/widgets/press_scale.dart';
 import '../../company/presentation/company_page.dart';
 import '../../company/presentation/regulation_page.dart';
 import '../../document/presentation/document_page.dart';
+import '../../facility/presentation/facility_page.dart';
 import '../../medical/presentation/medical_page.dart';
 import '../../notification/domain/app_notification.dart';
 import '../../payslip/presentation/payslip_page.dart';
@@ -35,6 +36,9 @@ enum HomeService {
   document('Dokumen', Icons.folder_outlined, DocumentPage()),
   performance('Kinerja', Icons.bar_chart_rounded, PerformancePage(), [
     NotificationType.performance,
+  ]),
+  facility('Pinjam barang', Icons.inventory_2_outlined, FacilityPage(), [
+    NotificationType.facility,
   ]),
   resign('Resign', Icons.door_front_door_outlined, ResignPage(), [
     NotificationType.resign,
@@ -133,6 +137,13 @@ class ServicesPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                // Baris terakhir yang belum penuh tetap selebar baris lain.
+                for (
+                  var index = services.length;
+                  index < start + _perRow;
+                  index++
+                )
+                  const Expanded(child: SizedBox()),
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import '../features/document/domain/employee_document.dart';
+import '../features/facility/domain/facility.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
 import '../features/performance/domain/performance.dart';
@@ -62,6 +63,14 @@ abstract interface class EmployeeServices {
   });
 
   Future<List<Plan>> deletePlan(int id);
+
+  /// Barang kantor yang bisa dipinjam dan pinjaman sendiri.
+  Future<FacilityOverview> facilities();
+
+  Future<FacilityOverview> requestLoan(LoanDraft draft);
+
+  /// Membatalkan pinjaman yang barangnya belum diterima.
+  Future<FacilityOverview> cancelLoan(int id);
 
   Future<PerformanceOverview> performance();
 

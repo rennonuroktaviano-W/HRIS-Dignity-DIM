@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/document/domain/employee_document.dart';
+import '../features/facility/domain/facility.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
@@ -65,6 +66,41 @@ class DemoServices implements EmployeeServices {
       description: 'Tambal gigi',
       status: LeaveStatus.approved,
       approvedAmount: 400000,
+    ),
+  ];
+
+  static const _items = [
+    FacilityItem(
+      id: 1,
+      name: 'Laptop Lenovo',
+      category: 'Elektronik',
+      icon: 'laptop',
+      stock: 5,
+      available: 3,
+    ),
+    FacilityItem(
+      id: 2,
+      name: 'Mobil Avanza',
+      category: 'Kendaraan',
+      icon: 'car',
+      stock: 1,
+      available: 0,
+    ),
+  ];
+
+  late List<FacilityLoan> _loans = [
+    FacilityLoan(
+      id: 1,
+      name: 'Proyektor Epson',
+      icon: 'projector',
+      quantity: 1,
+      borrowOn: DateTime(2026, 12, 21),
+      returnOn: DateTime(2026, 12, 29),
+      purpose: 'Pelatihan tim',
+      status: LoanStatus.borrowed,
+      submittedAt: DateTime(2026, 12, 20, 9, 12),
+      reviewedAt: DateTime(2026, 12, 20, 10, 40),
+      handedAt: DateTime(2026, 12, 21, 8, 5),
     ),
   ];
 
@@ -209,6 +245,51 @@ class DemoServices implements EmployeeServices {
             )
           : claim,
   ];
+
+  @override
+  Future<FacilityOverview> facilities() async =>
+      FacilityOverview(items: _items, loans: _loans);
+
+  @override
+  Future<FacilityOverview> requestLoan(LoanDraft draft) {
+    final item = _items.firstWhere((item) => item.id == draft.itemId);
+    _loans = [
+      FacilityLoan(
+        id: ++_lastId,
+        name: item.name,
+        icon: item.icon,
+        quantity: draft.quantity,
+        borrowOn: draft.borrowOn,
+        returnOn: draft.returnOn,
+        purpose: draft.purpose,
+        status: LoanStatus.pending,
+        submittedAt: _clock(),
+      ),
+      ..._loans,
+    ];
+    return facilities();
+  }
+
+  @override
+  Future<FacilityOverview> cancelLoan(int id) {
+    _loans = [
+      for (final loan in _loans)
+        loan.id == id
+            ? FacilityLoan(
+                id: id,
+                name: loan.name,
+                icon: loan.icon,
+                quantity: loan.quantity,
+                borrowOn: loan.borrowOn,
+                returnOn: loan.returnOn,
+                purpose: loan.purpose,
+                status: LoanStatus.cancelled,
+                submittedAt: loan.submittedAt,
+              )
+            : loan,
+    ];
+    return facilities();
+  }
 
   @override
   Future<List<Payslip>> payslips() async => [

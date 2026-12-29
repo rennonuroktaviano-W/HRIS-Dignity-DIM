@@ -19,6 +19,7 @@ extension NotificationLink on NotificationType {
     NotificationType.performance => HomeService.performance,
     NotificationType.resign => HomeService.resign,
     NotificationType.regulation => HomeService.regulation,
+    NotificationType.facility => HomeService.facility,
     _ => null,
   };
 

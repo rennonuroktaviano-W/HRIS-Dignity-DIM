@@ -9,7 +9,8 @@ enum NotificationType {
   payslip('payslip'),
   performance('performance'),
   resign('resign'),
-  regulation('regulation');
+  regulation('regulation'),
+  facility('facility');
 
   const NotificationType(this.code);
 

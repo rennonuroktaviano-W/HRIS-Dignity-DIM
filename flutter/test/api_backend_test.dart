@@ -14,6 +14,7 @@ import 'package:hris_dignity_dim/features/attendance/presentation/widgets/locati
 import 'package:hris_dignity_dim/features/attendance/presentation/widgets/office_map.dart';
 import 'package:hris_dignity_dim/features/document/domain/employee_document.dart';
 import 'package:hris_dignity_dim/features/leave/domain/leave_request.dart';
+import 'package:hris_dignity_dim/features/facility/domain/facility.dart';
 import 'package:hris_dignity_dim/features/medical/domain/medical_claim.dart';
 import 'package:hris_dignity_dim/features/notification/domain/app_notification.dart';
 import 'package:hris_dignity_dim/features/performance/domain/performance.dart';
@@ -282,6 +283,36 @@ void main() {
                   'status': isPost ? 'pending' : 'cancelled',
                   'approvedAmount': null,
                   'reviewNote': null,
+                },
+              ],
+            },
+            '/facilities' || '/facilities/loans' || '/facilities/loans/8' => {
+              'items': [
+                {
+                  'id': 3,
+                  'name': 'Laptop',
+                  'category': 'Elektronik',
+                  'icon': 'laptop',
+                  'stock': 5,
+                  'available': 3,
+                },
+              ],
+              'loans': [
+                {
+                  'id': 8,
+                  'name': 'Laptop',
+                  'icon': 'laptop',
+                  'quantity': 2,
+                  'borrowOn': '2026-12-30',
+                  'returnOn': '2027-01-02',
+                  'purpose': 'Presentasi',
+                  'status': isPost ? 'pending' : 'cancelled',
+                  'reviewNote': null,
+                  'isLate': false,
+                  'submittedAt': '2026-12-28T09:12:00',
+                  'reviewedAt': null,
+                  'handedAt': null,
+                  'returnedAt': null,
                 },
               ],
             },
@@ -567,6 +598,33 @@ void main() {
     expect(claims.single.status, LeaveStatus.pending);
     await state.ask((services) => services.cancelClaim(6));
     expect(requests.last.method, 'DELETE');
+
+    expect(
+      (await state.ask((services) => services.facilities())).items.single.stock,
+      5,
+    );
+    final facilities = await state.ask(
+      (services) => services.requestLoan(
+        LoanDraft(
+          itemId: 3,
+          quantity: 2,
+          borrowOn: DateTime(2026, 12, 30),
+          returnOn: DateTime(2027, 1, 2),
+          purpose: 'Presentasi',
+        ),
+      ),
+    );
+    expect(jsonDecode(requests.last.body), {
+      'itemId': 3,
+      'quantity': 2,
+      'borrowOn': '2026-12-30',
+      'returnOn': '2027-01-02',
+      'purpose': 'Presentasi',
+    });
+    expect(facilities.loans.single.status, LoanStatus.pending);
+    await state.ask((services) => services.cancelLoan(8));
+    expect(requests.last.method, 'DELETE');
+    expect(requests.last.url.path, '/facilities/loans/8');
 
     final payslip = (await state.ask((services) => services.payslips())).single;
     expect(

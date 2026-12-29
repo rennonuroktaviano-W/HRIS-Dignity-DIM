@@ -32,6 +32,12 @@ const ITEMS: { key: keyof Pending; icon: IconName; label: string; href: string }
       href: "/layanan/medical?status=pending",
     },
     {
+      key: "facility",
+      icon: "box",
+      label: "Peminjaman barang",
+      href: "/peminjaman?status=pending",
+    },
+    {
       key: "performance",
       icon: "chart",
       label: "Hasil kerja karyawan",

@@ -243,6 +243,7 @@ const DELETE_STEPS = [
     "plans",
     "performance_reports",
     "performance_targets",
+    "facility_loans",
   ].map(
     (table) =>
       `DELETE x FROM ${table} x
@@ -252,6 +253,7 @@ const DELETE_STEPS = [
    JOIN employees e ON e.id = q.employee_id WHERE e.company_id = ?`,
   "DELETE FROM announcements WHERE company_id = ?",
   "DELETE FROM company_regulations WHERE company_id = ?",
+  "DELETE FROM facility_items WHERE company_id = ?",
   "DELETE FROM holidays WHERE company_id = ?",
   "DELETE FROM users WHERE company_id = ?",
   "DELETE FROM divisions WHERE company_id = ?",

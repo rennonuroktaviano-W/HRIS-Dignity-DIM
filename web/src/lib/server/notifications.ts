@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPES = [
   "performance",
   "resign",
   "regulation",
+  "facility",
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

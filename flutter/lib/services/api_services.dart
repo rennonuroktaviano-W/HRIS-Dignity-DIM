@@ -1,5 +1,6 @@
 import '../features/announcement/domain/announcement_comment.dart';
 import '../features/document/domain/employee_document.dart';
+import '../features/facility/domain/facility.dart';
 import '../features/leave/domain/leave_request.dart';
 import '../features/medical/domain/medical_claim.dart';
 import '../features/payslip/domain/payslip.dart';
@@ -112,6 +113,62 @@ class ApiServices implements EmployeeServices {
         reviewNote: json['reviewNote'] as String?,
       ),
   ];
+
+  @override
+  Future<FacilityOverview> facilities() async =>
+      _facilities(await _api.request('GET', 'facilities'));
+
+  @override
+  Future<FacilityOverview> requestLoan(LoanDraft draft) async => _facilities(
+    await _api.request(
+      'POST',
+      'facilities/loans',
+      body: {
+        'itemId': draft.itemId,
+        'quantity': draft.quantity,
+        'borrowOn': jsonDate(draft.borrowOn),
+        'returnOn': jsonDate(draft.returnOn),
+        'purpose': draft.purpose,
+      },
+    ),
+  );
+
+  @override
+  Future<FacilityOverview> cancelLoan(int id) async =>
+      _facilities(await _api.request('DELETE', 'facilities/loans/$id'));
+
+  FacilityOverview _facilities(Object? response) => FacilityOverview(
+    items: [
+      for (final json in jsonList(response, 'items'))
+        FacilityItem(
+          id: json['id']! as int,
+          name: json['name']! as String,
+          category: json['category']! as String,
+          icon: json['icon']! as String,
+          stock: json['stock']! as int,
+          available: json['available']! as int,
+        ),
+    ],
+    loans: [
+      for (final json in jsonList(response, 'loans'))
+        FacilityLoan(
+          id: json['id']! as int,
+          name: json['name']! as String,
+          icon: json['icon']! as String,
+          quantity: json['quantity']! as int,
+          borrowOn: jsonTime(json['borrowOn']),
+          returnOn: jsonTime(json['returnOn']),
+          purpose: json['purpose']! as String,
+          status: LoanStatus.values.byName(json['status']! as String),
+          isLate: json['isLate']! as bool,
+          reviewNote: json['reviewNote'] as String?,
+          submittedAt: jsonTime(json['submittedAt']),
+          reviewedAt: jsonOptionalTime(json['reviewedAt']),
+          handedAt: jsonOptionalTime(json['handedAt']),
+          returnedAt: jsonOptionalTime(json['returnedAt']),
+        ),
+    ],
+  );
 
   @override
   Future<List<Payslip>> payslips() async => [

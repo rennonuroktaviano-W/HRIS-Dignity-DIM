@@ -53,7 +53,22 @@ export function AdminNav({
             },
           ],
         },
-        { href: "/kantor", label: "Kantor", short: "Kantor", icon: "building" },
+        {
+          href: "/kantor",
+          label: "Kantor",
+          short: "Kantor",
+          icon: "building",
+          waiting: pending.facility,
+          roots: [
+            { href: "/kantor", label: "Konfigurasi Kantor", icon: "building" },
+            {
+              href: "/peminjaman",
+              label: "Peminjaman Fasilitas",
+              icon: "box",
+              waiting: pending.facility,
+            },
+          ],
+        },
         {
           href: "/layanan",
           label: "Layanan",

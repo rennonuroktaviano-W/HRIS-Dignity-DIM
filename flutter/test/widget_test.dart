@@ -487,6 +487,61 @@ void main() {
     expect(find.text('Simpan PDF'), findsOneWidget);
   });
 
+  testWidgets('barang kantor diajukan lalu dibatalkan', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await openService(tester, 'Pinjam barang');
+    expect(find.text('Kembalikan besok, 29 Des 2026'), findsOneWidget);
+
+    await tapText(tester, 'Ajukan pinjaman');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(find.text('Pilih barangnya'), findsOneWidget);
+    expect(find.text('Pilih kedua tanggalnya'), findsOneWidget);
+    expect(find.text('Isi keperluannya'), findsOneWidget);
+
+    await tapText(tester, 'Pilih barang');
+    await tapText(tester, 'Mobil Avanza');
+    await tapText(tester, 'Tanggal pinjam');
+    await tapText(tester, 'OKE');
+    expect(find.textContaining('Dipinjam semua hari ini. '), findsOneWidget);
+    // Unitnya cuma satu, jadi tidak bisa ditambah.
+    await tester.tap(find.byTooltip('Tambah jumlah'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 unit'), findsOneWidget);
+
+    await tapText(tester, 'Ganti');
+    await tapText(tester, 'Laptop Lenovo');
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byTooltip('Tambah jumlah'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Hari ini hanya tersisa 3 unit'), findsOneWidget);
+    await tester.tap(find.byTooltip('Kurangi jumlah'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 unit'), findsOneWidget);
+    await tapText(tester, 'Rencana kembali');
+    await tapText(tester, 'OKE');
+    await tester.enterText(find.byType(TextFormField), 'Presentasi klien');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(find.text('Menunggu'), findsOneWidget);
+    // Pesan di bawah layar hilang dulu, karena menutupi tombol.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tapText(tester, 'Laptop Lenovo');
+    expect(find.text('3 unit, Presentasi klien'), findsOneWidget);
+    expect(find.text('Menunggu keputusan HR'), findsOneWidget);
+    await tapText(tester, 'Batalkan pinjaman');
+    await tapText(tester, 'Ya, batalkan');
+    expect(find.text('Riwayat'), findsOneWidget);
+    expect(find.text('Dibatalkan'), findsOneWidget);
+
+    await tapText(tester, 'Proyektor Epson');
+    expect(find.text('21 Des 2026, 08.05'), findsOneWidget);
+    // Barangnya sudah di tangan, jadi tinggal dikembalikan.
+    expect(find.text('Batalkan pinjaman'), findsNothing);
+  });
+
   testWidgets('lampiran bisa ditambah dan dilepas di tiket', (tester) async {
     final picker = FileSelectorPlatform.instance;
     FileSelectorPlatform.instance = _FakePdfPicker();
@@ -769,6 +824,8 @@ void main() {
         ('Plan route', 'Tambah plan'),
         ('Plan route', 'Ketemu PT Contoh Makmur'),
         ('Medical', 'Ajukan klaim'),
+        ('Pinjam barang', 'Ajukan pinjaman'),
+        ('Pinjam barang', 'Proyektor Epson'),
         ('Kinerja', 'Kirim hasil kerja'),
         ('Kinerja', 'November 2026'),
         ('Slip gaji', null),
