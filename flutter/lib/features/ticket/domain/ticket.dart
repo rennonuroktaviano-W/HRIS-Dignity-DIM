@@ -16,7 +16,7 @@ enum TicketCategory {
 enum TicketStatus {
   open('Menunggu HR'),
   answered('Sudah dijawab'),
-  closed('Selesai');
+  closed('Dikunci');
 
   const TicketStatus(this.label);
 

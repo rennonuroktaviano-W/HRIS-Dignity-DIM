@@ -15,6 +15,7 @@ import 'package:hris_dignity_dim/features/notification/domain/app_notification.d
 import 'package:hris_dignity_dim/features/performance/domain/performance.dart';
 import 'package:hris_dignity_dim/features/plan/domain/plan.dart';
 import 'package:hris_dignity_dim/features/ticket/domain/ticket.dart';
+import 'package:hris_dignity_dim/features/ticket/presentation/ticket_detail_page.dart';
 import 'package:hris_dignity_dim/services/api_backend.dart';
 import 'package:hris_dignity_dim/services/api_client.dart';
 import 'package:hris_dignity_dim/services/push/push_service.dart';
@@ -133,6 +134,7 @@ void main() {
   late MemoryTokenStore tokens;
   late List<http.Request> requests;
   late bool sessionEnded;
+  late bool ticketLocked;
   late List<Map<String, Object?>> announcements;
   Future<void>? likeDelay;
   late FakePush push;
@@ -142,6 +144,7 @@ void main() {
     tokens = MemoryTokenStore();
     requests = [];
     sessionEnded = false;
+    ticketLocked = false;
     announcements = [];
     likeDelay = null;
   });
@@ -167,6 +170,12 @@ void main() {
             );
           }
           final isPost = request.method == 'POST';
+          if (request.url.path == '/tickets/4/messages' && ticketLocked) {
+            return http.Response(
+              '{"error":{"code":"closed","message":"Sudah dikunci."}}',
+              409,
+            );
+          }
           if (request.url.path == '/announcements/7/like') {
             await likeDelay;
             final liked = (jsonDecode(request.body) as Map)['liked'] as bool;
@@ -231,7 +240,7 @@ void main() {
               'id': 4,
               'category': 'payroll',
               'subject': 'Slip gaji',
-              'status': 'open',
+              'status': ticketLocked ? 'closed' : 'open',
               'updatedAt': '2026-12-28T07:52:00',
               'messages': [
                 {
@@ -749,6 +758,32 @@ void main() {
     expect(find.text('Sesi berakhir. Silakan masuk lagi.'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
     expect(tokens.token, isNull);
+  });
+
+  testWidgets('percakapan yang dikunci HR tidak bisa dibalas', (tester) async {
+    tokens.token = 'abc';
+    await open(tester);
+    addTearDown(() => AppColors.brand = BrandTheme.daun);
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator).last)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => const TicketDetailPage(id: 4),
+            ),
+          ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Percakapan dikunci HR'), findsNothing);
+
+    // HR mengunci saat karyawan masih menulis balasan.
+    ticketLocked = true;
+    await tester.enterText(find.byType(TextField), 'Halo');
+    await tester.tap(find.byTooltip('Kirim balasan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sudah dikunci.'), findsOneWidget);
+    expect(find.text('Percakapan dikunci HR'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('token kedaluwarsa membuka halaman login', (tester) async {

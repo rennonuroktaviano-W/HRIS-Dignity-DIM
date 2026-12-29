@@ -38,7 +38,8 @@ class TicketDetailPage extends StatelessWidget {
           CommentBubble(key: ValueKey(message.id), comment: message, now: now),
         if (ticket.status == TicketStatus.closed)
           const AppTile(
-            title: 'Tiket ini sudah selesai',
+            icon: Icons.lock_outline_rounded,
+            title: 'Percakapan dikunci HR',
             subtitle: 'Buat tiket baru kalau ada pertanyaan lain.',
           ),
       ],
@@ -81,8 +82,18 @@ class _ComposerState extends State<_Composer> {
       widget.onSent(ticket);
     } on ApiException catch (error) {
       if (mounted) showApiError(context, error);
+      if (error.code == 'closed') await _reload(state);
     }
     if (mounted) setState(() => _isSending = false);
+  }
+
+  /// HR bisa mengunci percakapan saat balasan sedang ditulis.
+  Future<void> _reload(AppState state) async {
+    try {
+      widget.onSent(await state.ask((services) => services.ticket(widget.id)));
+    } on ApiException {
+      // Pesan penolakannya sudah tampil.
+    }
   }
 
   @override

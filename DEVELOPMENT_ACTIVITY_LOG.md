@@ -1563,3 +1563,48 @@ Karyawan memilih mengirim cuti atau izin ke HR atau ke head divisinya.
 **Commit terkait:**
 
 - Menambahkan notifikasi latar belakang untuk APK Android
+
+---
+
+## 29 Desember 2026
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Tiket HR
+
+**Ringkasan:** HR bisa mengunci percakapan tiket yang sudah selesai dengan tombol yang jelas, dan karyawan melihat bahwa percakapannya dikunci.
+
+#### Fixed
+
+- [x] Kolom balasan di aplikasi karyawan langsung hilang kalau HR mengunci percakapan saat balasan sedang ditulis.
+
+#### Add
+
+- [x] Tes percakapan yang dikunci HR di aplikasi karyawan.
+
+#### UI Update
+
+- [x] Tombol "Tandai selesai" di `/layanan/tiket/{id}` menjadi "Kunci percakapan" dengan ikon gembok dan penjelasan akibatnya.
+- [x] Status dan saringan tiket "Selesai" menjadi "Dikunci" di web admin dan aplikasi karyawan.
+- [x] Keterangan percakapan terkunci memakai ikon gembok di web admin dan aplikasi karyawan.
+
+#### Logic Update
+
+- [x] Aplikasi karyawan memuat ulang tiket saat balasannya ditolak karena percakapan sudah dikunci.
+
+#### Backend Update
+
+- [x] Pesan penolakan balasan dan judul notifikasi menyebut percakapan dikunci HR.
+
+#### Database Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+
+- Memperjelas kunci percakapan tiket HR di web admin
+- Menampilkan percakapan tiket yang dikunci HR di aplikasi karyawan
