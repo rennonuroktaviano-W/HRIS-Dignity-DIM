@@ -5,12 +5,9 @@ import '../../../shared/widgets/sent_page.dart';
 import '../domain/leave_request.dart';
 
 class LeaveSentPage extends StatelessWidget {
-  const LeaveSentPage({required this.request, this.head, super.key});
+  const LeaveSentPage({required this.request, super.key});
 
   final LeaveRequest request;
-
-  /// Nama head divisinya.
-  final String? head;
 
   @override
   Widget build(BuildContext context) => SentPage(
@@ -24,7 +21,7 @@ class LeaveSentPage extends StatelessWidget {
     waiting: (
       title: 'Menunggu persetujuan',
       subtitle:
-          '${request.sendTo == LeaveApprover.head ? head ?? 'Head divisi' : 'HR'} '
+          '${request.approver ?? request.sendTo.label} '
           'akan memeriksa pengajuanmu',
     ),
     buttonLabel: 'Kembali ke halaman cuti',

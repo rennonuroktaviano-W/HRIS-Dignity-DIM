@@ -76,6 +76,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/019_persetujuan_head_divisi.sql` menambah kolom `send_to` di `leave_requests` untuk pengajuan ke HR atau head divisi.
 
+`database/028_persetujuan_karyawan.sql` menambah kolom `approver_id` di `leave_requests` untuk pengajuan ke rekan kerja pilihan.
+
 `database/020_lampiran_pengumuman.sql` mengizinkan lampiran di pengumuman.
 
 `database/021_jam_kerja_di_absen.sql` menyimpan jam kerja di setiap absen, supaya hitungan terlambat tidak berubah saat jam kerja kantor diganti.
@@ -186,8 +188,9 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET | `/company` | Profil dan logo perusahaan |
 | POST | `/attendance/location` | Cek jarak ke kantor, beserta titik kantornya |
 | GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |
-| GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan ke HR atau head divisi |
-| POST | `/leave/team/{id}` | Keputusan head divisi untuk pengajuan anggotanya |
+| GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan ke HR, head divisi, atau rekan kerja |
+| GET | `/leave/approvers` | Rekan kerja yang bisa dipilih untuk menyetujui |
+| POST | `/leave/team/{id}` | Keputusan head divisi atau rekan yang dipilih |
 | GET, POST, DELETE | `/resign` | Riwayat, kirim, dan batalkan pengajuan resign |
 | GET | `/regulations` | Bab dan pasal peraturan, serta tautan PDF yang berlaku satu jam |
 | GET, POST | `/tickets` | Daftar tiket sendiri, buat tiket |

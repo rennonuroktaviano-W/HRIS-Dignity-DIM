@@ -236,10 +236,25 @@ class ApiBackend implements HrisBackend {
         'end': jsonDate(draft.end),
         'reason': draft.reason,
         'sendTo': draft.sendTo.name,
+        if (draft.approver case final approver?) 'approverId': '${approver.id}',
       },
       files: {'attachment': ?draft.photo},
     ),
   );
+
+  @override
+  Future<List<Colleague>> leaveApprovers() async => [
+    for (final json in jsonList(
+      await _api.request('GET', 'leave/approvers') as Json,
+      'employees',
+    ))
+      Colleague(
+        id: json['id']! as int,
+        name: json['name']! as String,
+        position: json['position']! as String,
+        picture: _picture(json),
+      ),
+  ];
 
   @override
   Future<LeaveOverview> reviewLeave(
@@ -531,6 +546,7 @@ class ApiBackend implements HrisBackend {
     submittedAt: jsonTime(json['submittedAt']),
     status: LeaveStatus.values.byName(json['status']! as String),
     sendTo: LeaveApprover.values.byName(json['sendTo'] as String? ?? 'head'),
+    approver: json['approver'] as String?,
     reviewer: json['reviewer'] as String?,
     reviewNote: json['reviewNote'] as String?,
   );

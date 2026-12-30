@@ -692,7 +692,7 @@ void main() {
       findsOneWidget,
     );
     await tapText(tester, 'Kembali ke halaman cuti');
-    expect(find.textContaining('Dikirim ke Head divisi'), findsOneWidget);
+    expect(find.textContaining('Dikirim ke Sari Wulandari'), findsOneWidget);
   });
 
   testWidgets('head divisi memutuskan cuti anggotanya', (tester) async {
@@ -710,7 +710,38 @@ void main() {
     await back(tester);
     expect(find.text('Tidak ada yang menunggu'), findsOneWidget);
     await tapText(tester, 'Ajukan cuti atau izin');
-    expect(find.text('Dikirim ke HR'), findsOneWidget);
+    expect(find.text('Kamu head-nya'), findsOneWidget);
+    await tapText(tester, 'Head divisi');
+    await tapText(tester, 'Karyawan');
+    expect(find.text('Karyawan yang menyetujui'), findsOneWidget);
+  });
+
+  testWidgets('cuti dikirim ke karyawan pilihan', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tapText(tester, 'Cuti');
+    await tapText(tester, 'Ajukan cuti atau izin');
+    await tapText(tester, 'Karyawan');
+    await tapText(tester, 'Mulai');
+    await tester.tap(find.text('30'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'OKE');
+    await tester.enterText(find.byType(TextFormField), 'Acara keluarga');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(find.text('Pilih karyawan yang menyetujui'), findsOneWidget);
+
+    await tapText(tester, 'Karyawan yang menyetujui');
+    await tester.enterText(find.byType(TextFormField).last, 'tono');
+    await tester.pumpAndSettle();
+    expect(find.text('Rina Marlina'), findsNothing);
+    await tapText(tester, 'Tono Hidayat');
+    await tapText(tester, 'Kirim pengajuan');
+    expect(
+      find.text('Tono Hidayat akan memeriksa pengajuanmu'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Kembali ke halaman cuti');
+    expect(find.textContaining('Dikirim ke Tono Hidayat'), findsOneWidget);
   });
 
   testWidgets('foto profil diganti dengan avatar lalu dihapus', (tester) async {

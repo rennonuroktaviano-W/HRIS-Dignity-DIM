@@ -58,6 +58,7 @@ class OptionTiles<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.descriptionOf,
+    this.isEnabled,
     this.columns = 3,
     super.key,
   });
@@ -66,6 +67,9 @@ class OptionTiles<T> extends StatelessWidget {
   final String Function(T option) labelOf;
   final IconData Function(T option) iconOf;
   final String Function(T option)? descriptionOf;
+
+  /// Pilihan yang tidak bisa dipakai tampil redup.
+  final bool Function(T option)? isEnabled;
   final T selected;
   final ValueChanged<T> onChanged;
   final int columns;
@@ -94,15 +98,21 @@ class OptionTiles<T> extends StatelessWidget {
 
   Widget _tile(T option) {
     final isSelected = option == selected;
+    final canPick = isEnabled?.call(option) ?? true;
     return Semantics(
       button: true,
+      enabled: canPick,
       selected: isSelected,
       child: AppCard(
-        color: isSelected ? AppColors.deep : null,
+        color: isSelected
+            ? AppColors.deep
+            : canPick
+            ? null
+            : AppColors.surface.withValues(alpha: 0.5),
         radius: 24,
         padding: const EdgeInsets.all(14),
         hasSparks: true,
-        onTap: () => onChanged(option),
+        onTap: canPick ? () => onChanged(option) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -110,7 +120,11 @@ class OptionTiles<T> extends StatelessWidget {
               child: Icon(
                 iconOf(option),
                 size: 26,
-                color: isSelected ? AppColors.highlight : AppColors.primary,
+                color: isSelected
+                    ? AppColors.highlight
+                    : canPick
+                    ? AppColors.primary
+                    : AppColors.muted,
               ),
             ),
             const SizedBox(height: 18),
@@ -120,7 +134,11 @@ class OptionTiles<T> extends StatelessWidget {
                 fontSize: 15,
                 height: 1.35,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : AppColors.text,
+                color: isSelected
+                    ? Colors.white
+                    : canPick
+                    ? AppColors.text
+                    : AppColors.muted,
               ),
             ),
             if (descriptionOf case final descriptionOf?)

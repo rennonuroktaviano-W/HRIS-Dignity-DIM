@@ -27,8 +27,9 @@ enum LeaveStatus {
 
 /// Yang memutuskan pengajuan cuti.
 enum LeaveApprover {
-  hr('HR'),
-  head('Head divisi');
+  head('Head divisi'),
+  employee('Karyawan'),
+  hr('HR');
 
   const LeaveApprover(this.label);
 
@@ -45,6 +46,7 @@ class LeaveRequest {
     required this.submittedAt,
     required this.status,
     this.sendTo = LeaveApprover.hr,
+    this.approver,
     this.reviewer,
     this.reviewNote,
   });
@@ -59,12 +61,30 @@ class LeaveRequest {
 
   final LeaveApprover sendTo;
 
+  /// Nama head divisi atau rekan yang diminta memutuskan.
+  final String? approver;
+
   /// Nama yang memutuskan pengajuan.
   final String? reviewer;
   final String? reviewNote;
 }
 
-/// Pengajuan dari anggota divisi, untuk diputuskan head-nya.
+/// Rekan kerja yang bisa dipilih untuk menyetujui cuti.
+class Colleague {
+  const Colleague({
+    required this.id,
+    required this.name,
+    required this.position,
+    this.picture,
+  });
+
+  final int id;
+  final String name;
+  final String position;
+  final ImageProvider? picture;
+}
+
+/// Pengajuan orang lain yang dikirim ke pengguna untuk diputuskan.
 class TeamLeave {
   const TeamLeave({
     required this.id,
@@ -103,6 +123,7 @@ class LeaveDraft {
     required this.end,
     required this.reason,
     this.sendTo = LeaveApprover.hr,
+    this.approver,
     this.photo,
   });
 
@@ -111,6 +132,9 @@ class LeaveDraft {
   final DateTime end;
   final String reason;
   final LeaveApprover sendTo;
+
+  /// Diisi kalau dikirim ke karyawan.
+  final Colleague? approver;
   final Uint8List? photo;
 }
 
@@ -148,7 +172,8 @@ class LeaveOverview {
   /// Kosong kalau divisinya belum punya head, atau ia sendiri head-nya.
   final ({String name, String position})? head;
 
-  /// Kosong kalau ia bukan head divisi.
+  /// Kosong kalau tidak ada yang perlu ia putuskan. `division` berisi teks
+  /// kosong kalau ia bukan head divisi.
   final ({String division, List<TeamLeave> requests})? team;
 
   int workdays(DateTime start, DateTime end) =>

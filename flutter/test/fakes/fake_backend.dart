@@ -279,6 +279,12 @@ class FakeBackend implements HrisBackend {
     );
   }
 
+  @override
+  Future<List<Colleague>> leaveApprovers() async => const [
+    Colleague(id: 11, name: 'Rina Marlina', position: 'Staf klaim'),
+    Colleague(id: 12, name: 'Tono Hidayat', position: 'Staf lapangan'),
+  ];
+
   /// Kode perusahaan "head" membuka layar persetujuan head divisi.
   bool get _leadsDivision => _companyCode == 'HEAD';
 
@@ -340,6 +346,11 @@ class FakeBackend implements HrisBackend {
         submittedAt: _clock(),
         status: LeaveStatus.pending,
         sendTo: draft.sendTo,
+        approver: switch (draft.sendTo) {
+          LeaveApprover.head => 'Sari Wulandari',
+          LeaveApprover.employee => draft.approver!.name,
+          LeaveApprover.hr => null,
+        },
       ),
     );
     return leave();

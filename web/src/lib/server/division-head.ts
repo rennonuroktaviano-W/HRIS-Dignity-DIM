@@ -18,8 +18,16 @@ export const MANAGER_OF_EMPLOYEE = `${HEAD_OF_EMPLOYEE}
 /** Head yang menjadi atasan. BOD berada di atas divisi, jadi tidak punya head. */
 export const LEADING_HEAD = "IF(ps.board_level IS NULL, h.name, NULL)";
 
-/** Pengajuan yang harus diputuskan HR karena tidak ada head yang menerimanya. */
-export const WAITS_FOR_HR = "(r.send_to = 'hr' OR h.id IS NULL)";
+/**
+ * Penyetuju `p` dari pengajuan cuti `r` milik karyawan `e`: head divisinya atau
+ * rekan yang ia pilih. Kosong kalau HR yang memutuskan, termasuk saat
+ * penyetujunya sudah tidak aktif.
+ */
+export const APPROVER_OF_LEAVE = `${HEAD_OF_EMPLOYEE}
+  LEFT JOIN employees p
+    ON p.id = IF(r.send_to = 'head', h.id, r.approver_id) AND p.is_active`;
+
+export const WAITS_FOR_HR = "p.id IS NULL";
 
 export async function divisionHead(employeeId: number) {
   const [head] = await query<{ name: string | null; position: string }>(

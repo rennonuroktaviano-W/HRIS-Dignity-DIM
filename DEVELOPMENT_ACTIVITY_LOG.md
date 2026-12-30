@@ -883,7 +883,7 @@
 
 ### Project: HRIS Dignity DIM
 
-**Modul/Halaman:** Data karyawan dan login
+**Modul/Halaman:** Data karyawan, login, serta cuti dan izin
 
 **Ringkasan:**
 
@@ -891,6 +891,7 @@
 - Detail karyawan dibagi menjadi tab, dan setiap bagian datanya bisa diisi HR. Versi naik ke 2.9.0.
 - Menambahkan tombol Impor Excel untuk mengisi data karyawan sekaligus dari Excel HR. Versi naik ke 2.10.0.
 - Login aplikasi karyawan dan web admin memakai username dari nama depan. Versi naik ke 2.11.0.
+- Cuti dan izin bisa dikirim ke head divisi, karyawan pilihan, atau HR. Versi naik ke 2.12.0.
 
 #### Fixed
 
@@ -903,6 +904,8 @@
   - [x] Riwayat kontrak dengan addendum: tambah, ubah, dan hapus.
   - [x] Bar kelengkapan data dan jumlah field yang belum diisi di setiap bagian.
   - [x] Halaman Impor Excel: unggah file, cek daftar nama yang cocok, lalu isi semua data sekaligus.
+- **Cuti dan izin**
+  - [x] Tujuan pengajuan Karyawan, dengan halaman pilih rekan dan pencarian nama.
 
 #### UI Update
 
@@ -912,6 +915,9 @@
   - [x] Tautan dari Layanan Dokumen langsung membuka tab Dokumen.
 - **Login**
   - [x] Isian Nama diganti Username di aplikasi karyawan dan web admin, termasuk pesan salahnya.
+- **Cuti dan izin**
+  - [x] Tiga pilihan tujuan selalu tampil. Head divisi redup kalau divisinya belum punya head.
+  - [x] Web admin menampilkan nama head atau karyawan yang ditunggu keputusannya.
 
 #### Logic Update
 
@@ -925,12 +931,17 @@
   - [x] Username akun baru dibuat dari nama depan. Kalau sudah dipakai, ditambah nama belakang.
   - [x] HR bisa mengganti username di form karyawan, tanpa spasi dan tidak boleh kembar.
   - [x] Nama pemeriksa pengajuan dan daftar akun HR tetap menampilkan nama orangnya.
+- **Cuti dan izin**
+  - [x] Karyawan yang dipilih mendapat notifikasi, lalu bisa menyetujui atau menolak dengan alasan.
+  - [x] HR tetap bisa memutuskan semua pengajuan. Kalau karyawan yang dipilih nonaktif, pengajuannya pindah ke HR.
 
 #### Backend Update
 
 - **Data karyawan**
   - [x] Simpan data per bagian dengan pemeriksaan isi, hanya untuk karyawan di perusahaan HR yang masuk.
   - [x] Hapus perusahaan ikut menghapus isi delapan tabel data karyawan.
+- **Cuti dan izin**
+  - [x] API `/leave/approvers` untuk daftar rekan aktif yang punya akun di perusahaan yang sama.
 
 #### Database Update
 
@@ -939,6 +950,8 @@
   - [x] Kedelapan tabel sudah dibuat di database `hris_v2` dan masih kosong.
 - **Login**
   - [x] Username 27 akun di `hris_v2` diganti dari nama lengkap menjadi nama depan. Password tidak berubah.
+- **Cuti dan izin**
+  - [x] `028_persetujuan_karyawan.sql` menambah kolom `approver_id` di `leave_requests`, sudah dijalankan di `hris_v2`.
 
 #### Integration Update
 
@@ -954,3 +967,4 @@
 - Mencatat data karyawan diisi manual
 - Menambahkan tombol impor Excel di data karyawan
 - Mengubah login memakai username nama depan
+- Menambahkan persetujuan cuti oleh karyawan pilihan

@@ -86,7 +86,10 @@ abstract interface class HrisBackend {
 
   Future<LeaveOverview> submitLeave(LeaveDraft draft);
 
-  /// Keputusan head divisi untuk pengajuan anggotanya.
+  /// Rekan kerja yang bisa dipilih untuk menyetujui.
+  Future<List<Colleague>> leaveApprovers();
+
+  /// Keputusan untuk pengajuan yang dikirim ke pengguna.
   Future<LeaveOverview> reviewLeave(
     int id, {
     required bool isApproved,

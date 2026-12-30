@@ -18,17 +18,15 @@ import '../../../shared/widgets/refresh.dart';
 import '../domain/leave_request.dart';
 import 'leave_labels.dart';
 
-/// Pengajuan cuti anggota divisi untuk head-nya.
+/// Pengajuan cuti yang dikirim ke pengguna sebagai head atau rekan pilihan.
 class TeamLeavePage extends StatelessWidget {
   const TeamLeavePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final team = AppStateScope.of(context).leave.team;
-    final requests = team?.requests ?? const [];
+    final requests = AppStateScope.of(context).leave.team?.requests ?? const [];
     return AppPage(
-      title: 'Pengajuan divisi',
-      subtitle: team?.division,
+      title: 'Pengajuan untukmu',
       showBack: true,
       onRefresh: () => refreshPage(context),
       spacing: 12,
@@ -82,7 +80,7 @@ class _ReviewPageState extends State<_ReviewPage> with FormSubmit {
   }
 
   Future<void> _decide({required bool isApproved}) async {
-    // Penolakan harus punya alasan supaya jelas untuk anggotanya.
+    // Penolakan harus punya alasan supaya jelas untuk pengajunya.
     _isRejecting = !isApproved;
     if (!_formKey.currentState!.validate()) return;
     await submit(

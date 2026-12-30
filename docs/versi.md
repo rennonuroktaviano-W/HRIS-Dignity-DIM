@@ -1,6 +1,6 @@
 # Versi
 
-Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.11.0**.
+Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.12.0**.
 
 ## Arti angkanya
 
@@ -18,6 +18,7 @@ Nomor sebelum 2.4.0 disusun belakangan dari riwayat commit. APK yang dibangun se
 
 | Versi | Tanggal | Isi |
 | --- | --- | --- |
+| 2.12.0 | 30 Desember 2026 | Cuti dan izin bisa dikirim ke head divisi, karyawan pilihan, atau HR |
 | 2.11.0 | 30 Desember 2026 | Login memakai username dari nama depan, bukan nama lengkap |
 | 2.10.0 | 30 Desember 2026 | Tombol Impor Excel untuk mengisi data karyawan sekaligus dari Excel HR |
 | 2.9.0 | 30 Desember 2026 | Data karyawan lengkap: detail bertab, form ubah per bagian, serta riwayat kontrak dan addendum |

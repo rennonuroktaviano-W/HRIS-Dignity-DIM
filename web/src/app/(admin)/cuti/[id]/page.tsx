@@ -51,9 +51,11 @@ export default async function LeaveDetailPage({
               ["Diajukan", dateTime(leave.submittedAt)],
               [
                 "Dikirim ke",
-                leave.sendTo === "head"
-                  ? `Head divisi${leave.head ? `, ${leave.head}` : " (belum ada)"}`
-                  : "HR",
+                {
+                  hr: "HR",
+                  head: `Head divisi${leave.approver ? `, ${leave.approver}` : " (belum ada)"}`,
+                  employee: `Karyawan${leave.approver ? `, ${leave.approver}` : " (sudah tidak aktif)"}`,
+                }[leave.sendTo],
               ],
               [
                 `Sisa cuti ${leave.start.slice(0, 4)}`,
@@ -75,10 +77,10 @@ export default async function LeaveDetailPage({
               ["Catatan", leave.reviewNote],
             ]}
           />
-          {leave.status === "pending" && leave.sendTo === "head" && leave.head && (
+          {leave.status === "pending" && leave.approver && (
             <p className="rounded-2xl bg-info-soft px-4 py-3 text-[15px] text-info">
-              Menunggu keputusan {leave.head}. Kamu tetap bisa memutuskannya
-              kalau head divisi sedang tidak ada.
+              Menunggu keputusan {leave.approver}. Kamu tetap bisa
+              memutuskannya kalau ia sedang tidak ada.
             </p>
           )}
           {leave.status === "pending" && (

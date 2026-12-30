@@ -308,6 +308,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   });
 
+  Future<List<Colleague>> leaveApprovers() => _guard(_backend.leaveApprovers);
+
   Future<void> reviewLeave(
     int id, {
     required bool isApproved,

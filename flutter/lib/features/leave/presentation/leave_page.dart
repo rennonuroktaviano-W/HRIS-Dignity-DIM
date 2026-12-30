@@ -96,7 +96,7 @@ class LeavePage extends StatelessWidget {
                   subtitle: [
                     formatRange(request.start, request.end),
                     if (request.status == LeaveStatus.pending)
-                      'Dikirim ke ${request.sendTo.label}',
+                      'Dikirim ke ${request.approver ?? request.sendTo.label}',
                     if (request.reviewNote case final note?)
                       'Catatan ${request.reviewer ?? 'HR'}: $note',
                   ].join('\n'),
@@ -109,7 +109,7 @@ class LeavePage extends StatelessWidget {
   }
 }
 
-/// Pintu ke pengajuan anggota, khusus head divisi.
+/// Pintu ke pengajuan yang perlu diputuskan pengguna.
 class _TeamCard extends StatelessWidget {
   const _TeamCard({required this.division, required this.requests});
 
@@ -124,7 +124,9 @@ class _TeamCard extends StatelessWidget {
     return AppTile(
       icon: Icons.supervisor_account_outlined,
       tone: waiting == 0 ? Tone.neutral : Tone.highlight,
-      title: 'Pengajuan divisi $division',
+      title: division.isEmpty
+          ? 'Pengajuan rekan kerja'
+          : 'Pengajuan divisi $division',
       subtitle: waiting == 0
           ? 'Tidak ada yang menunggu'
           : '$waiting menunggu keputusanmu',
