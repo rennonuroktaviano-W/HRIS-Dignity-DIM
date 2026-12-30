@@ -7,13 +7,15 @@ import { execute, query, transaction } from "../db";
 import { registerNames } from "../org-names.mjs";
 import { hashPassword, newPassword } from "../password.mjs";
 import { toLocal } from "../time";
+import { freeUsername } from "../username.mjs";
 import { paginate, searchPattern } from "../list";
 import { OWNER_TIMEZONE } from "./timezone";
 
 const FROM = `FROM admins a
   JOIN users u ON u.company_id = a.company_id AND u.login_name = a.login_name
   JOIN companies c ON c.id = a.company_id
-  WHERE (u.login_name LIKE ? OR c.name LIKE ? OR c.code LIKE ?)`;
+  LEFT JOIN employees e ON e.id = u.employee_id
+  WHERE (COALESCE(e.name, u.login_name) LIKE ? OR c.name LIKE ? OR c.code LIKE ?)`;
 
 export async function listHr(search: string, pageInput: number) {
   const values = Array<string>(3).fill(searchPattern(search));
@@ -30,9 +32,9 @@ export async function listHr(search: string, pageInput: number) {
     is_active: number;
     last_login_at: Date | null;
   }>(
-    `SELECT u.id, u.login_name AS name, c.name AS company, c.code,
+    `SELECT u.id, COALESCE(e.name, u.login_name) AS name, c.name AS company, c.code,
             u.is_active AND c.is_active AS is_active, u.last_login_at
-     ${FROM} ORDER BY c.name, c.id, u.login_name ${limit}`,
+     ${FROM} ORDER BY c.name, c.id, name ${limit}`,
     values,
   );
   return {
@@ -74,22 +76,23 @@ export async function createHr(form: FormData): Promise<NewLogin> {
       [companyId, number, name],
       db,
     );
+    const username = await freeUsername(db, companyId, name);
     await execute(
       `INSERT INTO users (company_id, employee_id, login_name, password_hash)
        VALUES (?, ?, ?, ?)`,
-      [companyId, employee.insertId, name, passwordHash],
+      [companyId, employee.insertId, username, passwordHash],
       db,
     );
     await execute(
       "INSERT INTO admins (company_id, login_name) VALUES (?, ?)",
-      [companyId, name],
+      [companyId, username],
       db,
     );
     await registerNames(db, companyId);
     return {
       employeeId: employee.insertId,
       companyCode: company.code,
-      name,
+      name: username,
       password,
     };
   }).catch(explainDuplicate);

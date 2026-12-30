@@ -883,13 +883,14 @@
 
 ### Project: HRIS Dignity DIM
 
-**Modul/Halaman:** Data karyawan
+**Modul/Halaman:** Data karyawan dan login
 
 **Ringkasan:**
 
 - Menyiapkan tabel untuk data karyawan lengkap mengikuti kolom Excel HR.
 - Detail karyawan dibagi menjadi tab, dan setiap bagian datanya bisa diisi HR. Versi naik ke 2.9.0.
 - Menambahkan tombol Impor Excel untuk mengisi data karyawan sekaligus dari Excel HR. Versi naik ke 2.10.0.
+- Login aplikasi karyawan dan web admin memakai username dari nama depan. Versi naik ke 2.11.0.
 
 #### Fixed
 
@@ -909,6 +910,8 @@
   - [x] Detail karyawan memakai sepuluh tab, kartu profil tetap di kiri pada layar lebar.
   - [x] NIK KTP, NPWP, dan nomor rekening disamarkan sampai tombol lihat ditekan.
   - [x] Tautan dari Layanan Dokumen langsung membuka tab Dokumen.
+- **Login**
+  - [x] Isian Nama diganti Username di aplikasi karyawan dan web admin, termasuk pesan salahnya.
 
 #### Logic Update
 
@@ -918,6 +921,10 @@
   - [x] Alamat domisili bisa disamakan dengan alamat KTP.
   - [x] Impor mencocokkan karyawan dari NIK atau nama. Nama yang berbeda dipilih HR, atau dilewati.
   - [x] Impor hanya mengisi data yang masih kosong, jadi isian HR tidak tertimpa.
+- **Login**
+  - [x] Username akun baru dibuat dari nama depan. Kalau sudah dipakai, ditambah nama belakang.
+  - [x] HR bisa mengganti username di form karyawan, tanpa spasi dan tidak boleh kembar.
+  - [x] Nama pemeriksa pengajuan dan daftar akun HR tetap menampilkan nama orangnya.
 
 #### Backend Update
 
@@ -930,6 +937,8 @@
 - **Data karyawan**
   - [x] `027_data_karyawan_lengkap.sql` menambah tabel `employee_profiles`, `employee_addresses`, `employee_families`, `employee_educations`, `employee_contracts`, `employee_increments`, `employee_assets`, dan `employee_exits`.
   - [x] Kedelapan tabel sudah dibuat di database `hris_v2` dan masih kosong.
+- **Login**
+  - [x] Username 27 akun di `hris_v2` diganti dari nama lengkap menjadi nama depan. Password tidak berubah.
 
 #### Integration Update
 
@@ -944,3 +953,4 @@
 - Menambahkan perintah impor data karyawan dari Excel
 - Mencatat data karyawan diisi manual
 - Menambahkan tombol impor Excel di data karyawan
+- Mengubah login memakai username nama depan

@@ -48,7 +48,7 @@ export function HrForm({
           label="Nama HR"
           name="name"
           maxLength={150}
-          hint="Dipakai untuk login. Passwordnya dibuat otomatis."
+          hint="Username dari nama depan dan password dibuat otomatis."
           required
         />
         <TextField

@@ -87,7 +87,7 @@ void main() {
   }) async {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), code);
-    await tester.enterText(fields.at(1), 'Budi Santoso');
+    await tester.enterText(fields.at(1), 'budi');
     await tester.enterText(fields.at(2), password);
     await tester.pump();
   }
@@ -133,7 +133,7 @@ void main() {
     await open(tester);
     await tapText(tester, 'Masuk');
     expect(find.text('Isi kode perusahaan'), findsOneWidget);
-    expect(find.text('Isi nama'), findsOneWidget);
+    expect(find.text('Isi username'), findsOneWidget);
     expect(find.text('Isi password'), findsOneWidget);
   });
 
@@ -141,16 +141,16 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(find.text('Nama kamu'), findsOneWidget);
+    expect(find.text('Username kamu'), findsOneWidget);
     await fillLogin(tester, password: 'salah');
-    expect(find.text('Nama kamu'), findsNothing);
+    expect(find.text('Username kamu'), findsNothing);
     expect(find.text('DIM01'), findsOneWidget);
 
     await tapText(tester, 'Masuk');
-    expect(find.text('Nama atau password tidak cocok'), findsOneWidget);
+    expect(find.text('Username atau password tidak cocok'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).at(2), 'baru');
     await tester.pump();
-    expect(find.text('Nama atau password tidak cocok'), findsNothing);
+    expect(find.text('Username atau password tidak cocok'), findsNothing);
   });
 
   testWidgets('absen masuk dan pulang tercatat di riwayat', (tester) async {
@@ -787,7 +787,7 @@ void main() {
       findsOneWidget,
     );
     await tapText(tester, 'Keluar');
-    expect(find.text('Nama kamu'), findsOneWidget);
+    expect(find.text('Username kamu'), findsOneWidget);
   });
 
   for (final (name, size, scale) in [

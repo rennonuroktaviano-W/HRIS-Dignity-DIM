@@ -66,7 +66,7 @@ export function EmployeeForm({
             required
           />
           <TextField
-            label="Nama untuk login"
+            label="Username"
             name="loginName"
             defaultValue={employee?.loginName ?? ""}
             disabled={employee?.loginName === null}
@@ -76,7 +76,7 @@ export function EmployeeForm({
                 ? "Buat akunnya dulu di halaman detail."
                 : employee
                   ? "Kalau diganti, beri tahu karyawannya."
-                  : "Kosongkan kalau sama dengan nama lengkap."
+                  : "Kosongkan supaya dibuat dari nama depan."
             }
           />
           <TextField
@@ -171,7 +171,7 @@ export function EmployeeForm({
       </form>
       {login && (
         <NewLoginDialog
-          title={`${login.name} siap memakai aplikasi`}
+          title="Akun siap dipakai"
           login={login}
           onDone={() => {
             setLogin(null);

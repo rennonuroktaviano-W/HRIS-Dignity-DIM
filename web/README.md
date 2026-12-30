@@ -33,6 +33,8 @@ Tanpa `DB_SSL`, password dan data karyawan lewat jaringan tanpa enkripsi. Pakai 
 1. Jalankan file di folder `database` berurutan di database kosong.
 2. Jalankan `npm run db:akun` untuk membuat perusahaan, titik kantor, dan akun. Ulangi untuk menambah karyawan.
 
+Username dibuat dari nama depan, misalnya `budi`. Kalau sudah dipakai, ditambah nama belakang. HR bisa menggantinya di form karyawan.
+
 Data karyawan lengkap diisi HR di web, lewat tombol Ubah di setiap bagian atau menu **Karyawan > Impor Excel**.
 
 Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_bergabung_opsional.sql`. Perintah impor menawarkannya secara otomatis.

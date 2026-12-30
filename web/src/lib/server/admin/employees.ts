@@ -10,6 +10,7 @@ import { hashPassword, newPassword } from "../password.mjs";
 import { PICTURE } from "../pictures";
 import { isDate, localDate } from "../time";
 import { registerNames } from "../org-names.mjs";
+import { freeUsername, isUsername } from "../username.mjs";
 import { parseId } from "./id";
 import {
   checkManager,
@@ -177,6 +178,16 @@ async function readOption(
   return id;
 }
 
+function readUsername(value: unknown) {
+  const username = text(value, "Isi username", 150).toLowerCase();
+  if (!isUsername(username)) {
+    throw invalid(
+      "Username hanya boleh huruf, angka, titik, atau strip, tanpa spasi",
+    );
+  }
+  return username;
+}
+
 async function readEmployee(user: CurrentUser, form: FormData) {
   const name = text(form.get("name"), "Isi nama lengkap", 150);
   const joinedOn = form.get("joinedOn") || null;
@@ -185,7 +196,6 @@ async function readEmployee(user: CurrentUser, form: FormData) {
   }
   return {
     name,
-    loginName: text(form.get("loginName") || name, "Isi nama login", 150),
     number: text(form.get("number"), "Isi NIK karyawan", 30),
     position: text(form.get("position"), "Isi jabatan", 100),
     division: text(form.get("division"), "Isi divisi", 100),
@@ -211,7 +221,7 @@ export function explainDuplicate(error: unknown): never {
   if (!isDuplicate(error)) throw error;
   throw invalid(
     String((error as Error).message).includes("uq_users_login")
-      ? "Nama login itu sudah dipakai. Tambahkan pembeda, ya."
+      ? "Username itu sudah dipakai. Tambahkan pembeda, ya."
       : "NIK karyawan itu sudah dipakai",
   );
 }
@@ -221,6 +231,8 @@ export async function createEmployee(
   form: FormData,
 ): Promise<NewLogin> {
   const input = await readEmployee(user, form);
+  const chosen = form.get("loginName");
+  const username = chosen ? readUsername(chosen) : null;
   const password = newPassword();
   const passwordHash = await hashPassword(password);
   try {
@@ -242,13 +254,15 @@ export async function createEmployee(
         ],
         db,
       );
+      const loginName =
+        username ?? (await freeUsername(db, user.companyId, input.name));
       await execute(
         `INSERT INTO users (company_id, employee_id, login_name, password_hash)
          VALUES (?, ?, ?, ?)`,
-        [user.companyId, insertId, input.loginName, passwordHash],
+        [user.companyId, insertId, loginName, passwordHash],
         db,
       );
-      await setHr(user, input.loginName, input.isHr, db);
+      await setHr(user, loginName, input.isHr, db);
       await registerNames(db, user.companyId);
       const [company] = await query<{ code: string }>(
         "SELECT code FROM companies WHERE id = ?",
@@ -258,7 +272,7 @@ export async function createEmployee(
       return {
         employeeId: insertId,
         companyCode: company.code,
-        name: input.loginName,
+        name: loginName,
         password,
       };
     });
@@ -338,14 +352,20 @@ export async function updateEmployee(
       await registerNames(db, user.companyId);
       await leaveOldDepartments(user, db);
       await dropOldHeads(user, [id], db);
-      if (account.userId === null) return;
-      // Nama di tabel admins ikut berubah lewat foreign key.
+      if (account.userId === null || account.loginName === null) return;
+      const typed = form.get("loginName");
+      // Username lama yang tidak diganti tidak diperiksa lagi.
+      const loginName =
+        !typed || typed === account.loginName
+          ? account.loginName
+          : readUsername(typed);
+      // Username di tabel admins ikut berubah lewat foreign key.
       await execute(
         "UPDATE users SET login_name = ? WHERE id = ?",
-        [input.loginName, account.userId],
+        [loginName, account.userId],
         db,
       );
-      await setHr(user, input.loginName, input.isHr, db);
+      await setHr(user, loginName, input.isHr, db);
     });
   } catch (error) {
     explainDuplicate(error);
@@ -419,7 +439,9 @@ export async function resetPassword(
     const login = {
       employeeId: id,
       companyCode: account.companyCode,
-      name: account.loginName ?? account.name,
+      name:
+        account.loginName ??
+        (await freeUsername(db, user.companyId, account.name)),
       password,
     };
     if (account.userId === null) {

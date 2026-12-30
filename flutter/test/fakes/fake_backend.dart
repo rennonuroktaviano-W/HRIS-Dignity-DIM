@@ -48,7 +48,7 @@ class FakeBackend implements HrisBackend {
   NotificationOverview _notifications = const NotificationOverview();
   Map<int, List<AnnouncementComment>> _comments = {};
   int _lastCommentId = 100;
-  String _name = '';
+  static const _name = 'Budi Santoso';
   ImageProvider? _picture;
 
   @override
@@ -62,7 +62,7 @@ class FakeBackend implements HrisBackend {
   }) async {
     if (password == wrongPassword) {
       throw const ApiException(
-        'Nama atau password tidak cocok',
+        'Username atau password tidak cocok',
         statusCode: 401,
         code: 'wrong_login',
       );
@@ -70,7 +70,6 @@ class FakeBackend implements HrisBackend {
     _companyCode = companyCode.toUpperCase();
     _office = null;
     _today = null;
-    _name = name;
     _picture = null;
     _resigns = [];
     _team = [
@@ -104,7 +103,7 @@ class FakeBackend implements HrisBackend {
     ];
     return Session(
       employee: Employee(
-        name: name,
+        name: _name,
         companyCode: _companyCode,
         employeeId: '2403017',
         position: 'Staf operasional',

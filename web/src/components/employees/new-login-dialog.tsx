@@ -18,7 +18,7 @@ export function NewLoginDialog({
   const [copyNote, setCopyNote] = useState("");
   const rows = [
     ["Kode perusahaan", login.companyCode],
-    ["Nama", login.name],
+    ["Username", login.name],
     ["Password", login.password],
   ];
 

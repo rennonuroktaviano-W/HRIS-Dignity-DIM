@@ -101,7 +101,7 @@ class _LoginPageState extends State<LoginPage> {
         child: Entrance(
           child: ExcludeSemantics(
             child: EmployeeCard(
-              name: name.isEmpty ? 'Nama kamu' : name,
+              name: name.isEmpty ? 'Username kamu' : name,
               caption: code.isEmpty ? 'KODE' : code,
               heading: 'Kartu karyawan',
               isBright: true,
@@ -160,14 +160,13 @@ class _LoginPageState extends State<LoginPage> {
               Entrance(
                 index: 3,
                 child: AppField(
-                  label: 'Nama',
-                  hint: 'Nama lengkap',
+                  label: 'Username',
+                  hint: 'Misalnya budi',
                   icon: Icons.person_outline_rounded,
                   controller: _name,
                   onChanged: _refresh,
                   autofillHint: AutofillHints.username,
-                  capitalization: TextCapitalization.words,
-                  validator: _required('Isi nama'),
+                  validator: _required('Isi username'),
                 ),
               ),
               const SizedBox(height: 12),

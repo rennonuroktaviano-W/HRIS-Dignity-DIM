@@ -44,11 +44,12 @@ export function LoginScreen({ version }: { version: string }) {
           required
         />
         <TextField
-          label="Nama"
+          label="Username"
           icon="user"
-          placeholder="Nama lengkap"
+          placeholder="Misalnya budi"
           name="name"
           autoComplete="username"
+          autoCapitalize="none"
           spellCheck={false}
           maxLength={150}
           required

@@ -102,12 +102,13 @@ export async function findLeave(user: CurrentUser, id: number) {
     `SELECT r.id, r.employee_id, e.name, ${PICTURE}, e.employee_number AS number,
             e.position, r.type, r.start_on AS start, r.end_on AS end, r.days,
             r.reason, r.status, r.attachment_path, r.created_at,
-            u.login_name AS reviewer, r.reviewed_at, r.review_note, r.send_to,
+            COALESCE(ue.name, u.login_name) AS reviewer, r.reviewed_at, r.review_note, r.send_to,
             h.name AS head
      FROM leave_requests r
      JOIN employees e ON e.id = r.employee_id
      ${HEAD_OF_EMPLOYEE}
      LEFT JOIN users u ON u.id = r.reviewed_by
+     LEFT JOIN employees ue ON ue.id = u.employee_id
      WHERE r.id = ? AND e.company_id = ?`,
     [id, user.companyId],
   );

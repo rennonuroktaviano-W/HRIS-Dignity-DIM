@@ -87,10 +87,12 @@ export async function findClient(id: number) {
     is_active: number;
     last_login_at: Date | null;
   }>(
-    `SELECT u.id, u.login_name AS name, u.is_active, u.last_login_at
+    `SELECT u.id, COALESCE(e.name, u.login_name) AS name, u.is_active,
+            u.last_login_at
      FROM admins a
      JOIN users u ON u.company_id = a.company_id AND u.login_name = a.login_name
-     WHERE a.company_id = ? ORDER BY u.is_active DESC, u.login_name`,
+     LEFT JOIN employees e ON e.id = u.employee_id
+     WHERE a.company_id = ? ORDER BY u.is_active DESC, name`,
     [id],
   );
   return {

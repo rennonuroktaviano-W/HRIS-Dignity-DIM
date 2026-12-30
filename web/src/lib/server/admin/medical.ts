@@ -62,11 +62,12 @@ export async function findClaim(user: CurrentUser, id: number) {
             e.employee_number AS number, e.position, m.type,
             m.treated_on AS treatedOn, m.amount, m.description, m.status,
             m.approved_amount AS approvedAmount, m.created_at,
-            u.login_name AS reviewer, m.reviewed_at,
+            COALESCE(ue.name, u.login_name) AS reviewer, m.reviewed_at,
             m.review_note AS reviewNote
      FROM medical_claims m
      JOIN employees e ON e.id = m.employee_id
      LEFT JOIN users u ON u.id = m.reviewed_by
+     LEFT JOIN employees ue ON ue.id = u.employee_id
      WHERE m.id = ? AND e.company_id = ?`,
     [id, user.companyId],
   );

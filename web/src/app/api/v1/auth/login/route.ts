@@ -5,7 +5,7 @@ import { MAX_PASSWORD_LENGTH } from "@/lib/server/password.mjs";
 export const POST = handle(async (request) => {
   const body = await readJson(request);
   const code = text(body.companyCode, "Isi kode perusahaan", 20);
-  const name = text(body.name, "Isi nama", 150);
+  const name = text(body.name, "Isi username", 150);
   const { password } = body;
   if (typeof password !== "string" || !password) throw invalid("Isi password");
   if (password.length > MAX_PASSWORD_LENGTH) {

@@ -213,11 +213,12 @@ export async function findAttendance(user: CurrentUser, id: number) {
             l.accuracy_m, l.distance_m, o.name AS office,
             o.latitude AS office_latitude, o.longitude AS office_longitude,
             o.radius_m, l.outside_type, l.outside_place, l.outside_note,
-            l.review_status, u.login_name AS reviewer, l.reviewed_at,
+            l.review_status, COALESCE(ue.name, u.login_name) AS reviewer, l.reviewed_at,
             l.review_note
      FROM attendance_logs l
      LEFT JOIN offices o ON o.id = l.office_id
      LEFT JOIN users u ON u.id = l.reviewed_by
+     LEFT JOIN employees ue ON ue.id = u.employee_id
      WHERE l.attendance_id = ? ORDER BY l.type`,
     [id],
   );

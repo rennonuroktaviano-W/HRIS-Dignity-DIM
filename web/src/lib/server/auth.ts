@@ -148,7 +148,7 @@ export async function checkPassword<
     throw new ApiError(
       401,
       "wrong_login",
-      table === "superadmin" ? "PIN salah" : "Nama atau password tidak cocok",
+      table === "superadmin" ? "PIN salah" : "Username atau password tidak cocok",
     );
   }
   return account;

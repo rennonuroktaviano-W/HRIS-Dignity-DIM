@@ -8,6 +8,7 @@ import {
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
 } from "../src/lib/server/password.mjs";
+import { freeUsername, isUsername } from "../src/lib/server/username.mjs";
 import {
   ask,
   askCompany,
@@ -44,14 +45,24 @@ async function main() {
     const { code, id: companyId } = await askCompany(db);
 
     console.log("\nData karyawan");
-    const name = await ask("Nama lengkap, dipakai untuk login", {
+    const name = await ask("Nama lengkap", {
       parse: maxLength(150),
+    });
+    const username = await ask("Username untuk login", {
+      fallback: await freeUsername(db, companyId, name),
+      parse(value) {
+        const username = maxLength(150)(value).toLowerCase();
+        if (!isUsername(username)) {
+          throw new Error("Pakai huruf, angka, titik, atau strip, tanpa spasi.");
+        }
+        return username;
+      },
     });
     const [[taken]] = await db.execute(
       "SELECT id FROM users WHERE company_id = ? AND login_name = ?",
-      [companyId, name],
+      [companyId, username],
     );
-    if (taken) throw new Error(`Akun ${name} sudah ada di ${code}.`);
+    if (taken) throw new Error(`Username ${username} sudah ada di ${code}.`);
     const number = await ask("NIK karyawan (bukan NIK KTP)", {
       parse: maxLength(30),
     });
@@ -78,17 +89,17 @@ async function main() {
     await db.execute(
       `INSERT INTO users (company_id, employee_id, login_name, password_hash)
        VALUES (?, ?, ?, ?)`,
-      [companyId, employee.insertId, name, await hashPassword(password)],
+      [companyId, employee.insertId, username, await hashPassword(password)],
     );
     if (isHr) {
       await db.execute(
         "INSERT INTO admins (company_id, login_name) VALUES (?, ?)",
-        [companyId, name],
+        [companyId, username],
       );
     }
     await registerNames(db, companyId);
     await db.commit();
-    console.log(`\nSelesai. Masuk dengan kode ${code} dan nama ${name}.`);
+    console.log(`\nSelesai. Masuk dengan kode ${code} dan username ${username}.`);
   } catch (error) {
     // Semua isian dibatalkan, jadi tidak ada data setengah jadi.
     await db.rollback();

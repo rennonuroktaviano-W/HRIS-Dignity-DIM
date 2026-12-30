@@ -69,7 +69,7 @@ export default async function EmployeePage({
   const isSelf = employee.id === user.employeeId;
 
   const facts = [
-    ["Nama login", employee.loginName ?? "Belum punya akun"],
+    ["Username", employee.loginName ?? "Belum punya akun"],
     ["NIK", employee.number],
     ["Divisi", employee.division],
     ["Departemen", employee.department ?? "Belum diatur"],

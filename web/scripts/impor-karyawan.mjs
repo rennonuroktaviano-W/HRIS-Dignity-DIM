@@ -11,6 +11,7 @@ import mysql from "mysql2/promise";
 import { connectionOptions } from "../src/lib/server/db-options.mjs";
 import { NO_DIVISION, registerNames } from "../src/lib/server/org-names.mjs";
 import { hashPassword, newPassword } from "../src/lib/server/password.mjs";
+import { freeUsername } from "../src/lib/server/username.mjs";
 import { ask, askCompany, parseYesNo, run, acceptDefaults } from "./tanya.mjs";
 
 const NONE = "tidak ada";
@@ -60,19 +61,18 @@ function fullName(row) {
         : word,
     )
     .join(" ");
-  return { login: tidy, name: [tidy, ...titles].join(",") };
+  return [tidy, ...titles].join(",");
 }
 
 function convert(row) {
   const listed = row.position_name || row.jabatan || "";
   const position = listed === "Employee" ? "" : listed;
   const isImported = /^(import|system|.*_seed)$/.test(row.create_by ?? "");
-  const { login, name } = fullName(row);
+  const name = fullName(row);
   return {
     id: Number(row.id),
     companyId: row.company_id,
     isActive: row.status === "1",
-    login,
     name,
     // Kolom nik lama kadang berisi nama akun, jadi harus mengandung angka.
     number: /\d/.test(row.nik ?? "")
@@ -82,7 +82,7 @@ function convert(row) {
     joinedOn: row.join_date,
     isHr: /\bHR\b/.test(position),
     looksTrial:
-      TRIAL.test(`${login} ${position}`) || (!isImported && !position),
+      TRIAL.test(`${name} ${position}`) || (!isImported && !position),
     worksOutside: /\bfield\b|luar kota/i.test(position),
   };
 }
@@ -169,6 +169,7 @@ async function main() {
     const accounts = [];
     for (const person of people) {
       const password = newPassword();
+      const username = await freeUsername(db, company.id, person.name);
       const [employee] = await db.execute(
         `INSERT INTO employees (company_id, employee_number, name, position,
            division, joined_on, can_work_outside)
@@ -189,17 +190,17 @@ async function main() {
         [
           company.id,
           employee.insertId,
-          person.login,
+          username,
           await hashPassword(password),
         ],
       );
       if (person.isHr) {
         await db.execute(
           "INSERT INTO admins (company_id, login_name) VALUES (?, ?)",
-          [company.id, person.login],
+          [company.id, username],
         );
       }
-      accounts.push([company.code, person.login, password]);
+      accounts.push([company.code, username, password]);
     }
     await registerNames(db, company.id);
     const isSure = await ask(
@@ -215,7 +216,7 @@ async function main() {
     await mkdir(folder, { recursive: true });
     await writeFile(
       accountFile,
-      `\uFEFF${[["Kode perusahaan", "Nama", "Password"], ...accounts]
+      `\uFEFF${[["Kode perusahaan", "Username", "Password"], ...accounts]
         .map((cells) => cells.map(csvCell).join(";"))
         .join("\r\n")}\r\n`,
     );

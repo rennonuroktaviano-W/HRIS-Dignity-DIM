@@ -71,11 +71,12 @@ export async function findResign(user: CurrentUser, id: number) {
     `SELECT r.id, r.employee_id, e.name, ${PICTURE}, e.employee_number AS number,
             e.position, e.division, e.joined_on AS joinedOn, e.is_active,
             r.last_day AS lastDay, r.reason, r.status, r.created_at,
-            u.login_name AS reviewer, r.reviewed_at,
+            COALESCE(ue.name, u.login_name) AS reviewer, r.reviewed_at,
             r.review_note AS reviewNote
      FROM resignations r
      JOIN employees e ON e.id = r.employee_id
      LEFT JOIN users u ON u.id = r.reviewed_by
+     LEFT JOIN employees ue ON ue.id = u.employee_id
      WHERE r.id = ? AND e.company_id = ?`,
     [id, user.companyId],
   );
