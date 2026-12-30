@@ -889,6 +889,7 @@
 
 - Menyiapkan tabel untuk data karyawan lengkap mengikuti kolom Excel HR.
 - Detail karyawan dibagi menjadi tab, dan setiap bagian datanya bisa diisi HR. Versi naik ke 2.9.0.
+- Menyiapkan perintah untuk mengisi data karyawan dari Excel HR. Isinya belum dimasukkan ke database `hris_v2`.
 
 #### Fixed
 
@@ -929,9 +930,14 @@
 
 #### Integration Update
 
-- Tidak ada perubahan pada bagian ini.
+- **Data karyawan**
+  - [x] Perintah `npm run db:data` membaca Excel HR, mencocokkan karyawan, lalu mengisi data yang masih kosong.
+  - [x] Pilihan `--cek` menampilkan daftar pencocokan tanpa menyimpan.
+  - [x] Penyimpanan ditolak kalau database lewat internet tanpa enkripsi.
+  - [ ] Isi Excel dimasukkan ke database `hris_v2`.
 
 **Commit terkait:**
 
 - Menambahkan tabel data karyawan lengkap
 - Menambahkan halaman data karyawan lengkap
+- Menambahkan perintah impor data karyawan dari Excel
