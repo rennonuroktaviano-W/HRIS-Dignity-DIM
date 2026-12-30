@@ -1,6 +1,6 @@
 {
   "name": "web",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,8 +10,7 @@
     "db:akun": "node --env-file=.env.local scripts/siapkan-akun.mjs",
     "db:superadmin": "node --env-file=.env.local scripts/superadmin.mjs",
     "push:kunci": "node scripts/push-kunci.mjs",
-    "db:impor": "node --env-file=.env.local scripts/impor-karyawan.mjs",
-    "db:data": "node --env-file=.env.local scripts/impor-data-karyawan.mjs"
+    "db:impor": "node --env-file=.env.local scripts/impor-karyawan.mjs"
   },
   "dependencies": {
     "mysql2": "^3.27.0",

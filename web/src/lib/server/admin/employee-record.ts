@@ -200,7 +200,7 @@ const marks = (values: Row) =>
     .map(() => "?")
     .join(", ");
 
-async function insertRow(table: string, values: Row, db: PoolConnection) {
+export async function insertRow(table: string, values: Row, db: PoolConnection) {
   return execute(
     `INSERT INTO ${table} (${Object.keys(values).join(", ")}) VALUES (${marks(values)})`,
     Object.values(values),

@@ -64,6 +64,10 @@ export default async function EmployeesPage({
               <Icon name="edit" size={20} />
               Edit karyawan
             </Link>
+            <Link href="/karyawan/impor" className={buttons.soft}>
+              <Icon name="document" size={20} />
+              Impor Excel
+            </Link>
             <Link href="/karyawan/tambah" className={buttons.primary}>
               <Icon name="plus" size={20} />
               Tambah karyawan

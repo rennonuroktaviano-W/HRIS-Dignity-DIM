@@ -889,7 +889,7 @@
 
 - Menyiapkan tabel untuk data karyawan lengkap mengikuti kolom Excel HR.
 - Detail karyawan dibagi menjadi tab, dan setiap bagian datanya bisa diisi HR. Versi naik ke 2.9.0.
-- Menyiapkan perintah untuk mengisi data karyawan dari Excel HR. Perintah ini tidak dijalankan, karena datanya diisi manual lewat web admin.
+- Menambahkan tombol Impor Excel untuk mengisi data karyawan sekaligus dari Excel HR. Versi naik ke 2.10.0.
 
 #### Fixed
 
@@ -901,6 +901,7 @@
   - [x] Form ubah per bagian: kepegawaian, pribadi, alamat, keluarga, pendidikan, kenaikan gaji, bank dan BPJS, aset, serta karyawan keluar.
   - [x] Riwayat kontrak dengan addendum: tambah, ubah, dan hapus.
   - [x] Bar kelengkapan data dan jumlah field yang belum diisi di setiap bagian.
+  - [x] Halaman Impor Excel: unggah file, cek daftar nama yang cocok, lalu isi semua data sekaligus.
 
 #### UI Update
 
@@ -915,6 +916,8 @@
   - [x] Status karyawan mengikuti kontrak terbaru yang sudah mulai.
   - [x] Umur, lama bekerja, dan sisa hari kontrak dihitung otomatis.
   - [x] Alamat domisili bisa disamakan dengan alamat KTP.
+  - [x] Impor mencocokkan karyawan dari NIK atau nama. Nama yang berbeda dipilih HR, atau dilewati.
+  - [x] Impor hanya mengisi data yang masih kosong, jadi isian HR tidak tertimpa.
 
 #### Backend Update
 
@@ -931,9 +934,8 @@
 #### Integration Update
 
 - **Data karyawan**
-  - [x] Perintah `npm run db:data` membaca Excel HR, mencocokkan karyawan, lalu mengisi data yang masih kosong.
-  - [x] Pilihan `--cek` menampilkan daftar pencocokan tanpa menyimpan.
-  - [x] Penyimpanan ditolak kalau database lewat internet tanpa enkripsi.
+  - [x] Excel HR dibaca langsung di server web tanpa library tambahan. Filenya tidak disimpan.
+  - [x] Perintah `npm run db:data` dihapus, diganti tombol Impor Excel.
 
 **Commit terkait:**
 
@@ -941,3 +943,4 @@
 - Menambahkan halaman data karyawan lengkap
 - Menambahkan perintah impor data karyawan dari Excel
 - Mencatat data karyawan diisi manual
+- Menambahkan tombol impor Excel di data karyawan

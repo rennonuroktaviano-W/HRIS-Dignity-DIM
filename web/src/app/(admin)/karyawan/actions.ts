@@ -1,6 +1,7 @@
 "use server";
 
-import { runHrAction } from "@/lib/server/admin/action";
+import { runAction, runHrAction } from "@/lib/server/admin/action";
+import { importEmployees, previewImport } from "@/lib/server/admin/employee-import";
 import {
   deleteContract,
   saveContract,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/server/admin/employees";
 import { ApiError } from "@/lib/server/api";
 import { readId } from "@/lib/server/admin/id";
+import { requireHr } from "@/lib/server/admin/session";
 import { isSection } from "@/utils/employee-record";
 
 export async function createEmployeeAction(form: FormData) {
@@ -23,6 +25,15 @@ export async function createEmployeeAction(form: FormData) {
 
 export async function updateEmployeeAction(id: number, form: FormData) {
   return runHrAction((user) => updateEmployee(user, readId(id), form));
+}
+
+/** Belum menyimpan apa pun, jadi halaman lain tidak perlu disegarkan. */
+export async function previewImportAction(form: FormData) {
+  return runAction(async () => previewImport(await requireHr(), form));
+}
+
+export async function importEmployeesAction(form: FormData) {
+  return runHrAction((user) => importEmployees(user, form));
 }
 
 export async function setWorkOutsideAction(id: number, isAllowed: boolean) {

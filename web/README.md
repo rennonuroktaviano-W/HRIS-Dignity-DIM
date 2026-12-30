@@ -33,7 +33,7 @@ Tanpa `DB_SSL`, password dan data karyawan lewat jaringan tanpa enkripsi. Pakai 
 1. Jalankan file di folder `database` berurutan di database kosong.
 2. Jalankan `npm run db:akun` untuk membuat perusahaan, titik kantor, dan akun. Ulangi untuk menambah karyawan.
 
-3. Untuk mengisi data karyawan lengkap dari Excel HR, jalankan `npm run db:data -- "lokasi/file.xlsx" --cek`. Nama yang ditulis berbeda dipasangkan dengan `--pasangan "NIK di Excel=NIK di database"`. Kalau daftarnya sudah benar, jalankan lagi tanpa `--cek`. Yang sudah diisi HR di web tidak ditimpa. Perintah ini menolak menyimpan lewat internet tanpa `DB_SSL`.
+Data karyawan lengkap diisi HR di web, lewat tombol Ubah di setiap bagian atau menu **Karyawan > Impor Excel**.
 
 Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_bergabung_opsional.sql`. Perintah impor menawarkannya secara otomatis.
 
