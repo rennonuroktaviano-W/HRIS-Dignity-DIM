@@ -86,6 +86,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/026_peminjaman_barang.sql` membuat tabel `facility_items` dan `facility_loans` untuk peminjaman barang kantor.
 
+`database/027_data_karyawan_lengkap.sql` membuat delapan tabel `employee_*` untuk data pribadi, alamat, keluarga, pendidikan, kontrak dan gaji, kenaikan gaji, aset, serta karyawan keluar.
+
 ## Notifikasi latar belakang
 
 Jalankan `npm run push:kunci` sekali untuk mengisi `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` di `.env.local`, lalu nyalakan ulang server. Tanpa kunci itu, notifikasi tetap ada di dalam aplikasi tetapi tidak dikirim saat aplikasi ditutup.

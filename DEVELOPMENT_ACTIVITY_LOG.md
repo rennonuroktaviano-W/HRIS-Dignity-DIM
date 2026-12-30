@@ -876,3 +876,49 @@
 - Menambahkan garis koordinasi di halaman struktur
 - Menambahkan peminjaman barang dan fasilitas kantor
 - Menghapus mode contoh dari aplikasi karyawan
+
+---
+
+## 30 Desember 2026
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Data karyawan
+
+**Ringkasan:**
+
+- Menyiapkan tabel untuk data karyawan lengkap mengikuti kolom Excel HR.
+
+#### Fixed
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+
+- **Data karyawan**
+  - [x] `027_data_karyawan_lengkap.sql` menambah tabel `employee_profiles`, `employee_addresses`, `employee_families`, `employee_educations`, `employee_contracts`, `employee_increments`, `employee_assets`, dan `employee_exits`.
+  - [x] Kedelapan tabel sudah dibuat di database `hris_v2` dan masih kosong.
+
+#### Integration Update
+
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+
+- Menambahkan tabel data karyawan lengkap
