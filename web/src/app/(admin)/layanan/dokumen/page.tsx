@@ -45,7 +45,7 @@ export default async function DocumentsPage({
           {result.rows.map((row) => (
             <li key={row.id}>
               <Link
-                href={`/karyawan/${row.id}#dokumen`}
+                href={`/karyawan/${row.id}?bagian=dokumen`}
                 className={`grid items-center gap-x-6 gap-y-2 md:grid-cols-2 ${list.row}`}
               >
                 <span className="flex min-w-0 items-center gap-3">

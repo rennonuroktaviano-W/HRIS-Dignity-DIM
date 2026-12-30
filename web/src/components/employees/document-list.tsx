@@ -13,7 +13,7 @@ export function DocumentList({ documents }: { documents: EmployeeDocument[] }) {
     string,
   ][];
   return (
-    <section id="dokumen" className={`${panel} scroll-mt-5`}>
+    <section className={panel}>
       <h2 className="font-display text-[21px] leading-7 font-bold">Dokumen</h2>
       <p className="mt-0.5 mb-3.5 text-[15px] text-muted">
         Diunggah karyawan dari aplikasi.

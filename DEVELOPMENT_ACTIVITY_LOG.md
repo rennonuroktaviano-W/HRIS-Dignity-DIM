@@ -888,6 +888,7 @@
 **Ringkasan:**
 
 - Menyiapkan tabel untuk data karyawan lengkap mengikuti kolom Excel HR.
+- Detail karyawan dibagi menjadi tab, dan setiap bagian datanya bisa diisi HR. Versi naik ke 2.9.0.
 
 #### Fixed
 
@@ -895,19 +896,30 @@
 
 #### Add
 
-- Tidak ada perubahan pada bagian ini.
+- **Data karyawan**
+  - [x] Form ubah per bagian: kepegawaian, pribadi, alamat, keluarga, pendidikan, kenaikan gaji, bank dan BPJS, aset, serta karyawan keluar.
+  - [x] Riwayat kontrak dengan addendum: tambah, ubah, dan hapus.
+  - [x] Bar kelengkapan data dan jumlah field yang belum diisi di setiap bagian.
 
 #### UI Update
 
-- Tidak ada perubahan pada bagian ini.
+- **Data karyawan**
+  - [x] Detail karyawan memakai sepuluh tab, kartu profil tetap di kiri pada layar lebar.
+  - [x] NIK KTP, NPWP, dan nomor rekening disamarkan sampai tombol lihat ditekan.
+  - [x] Tautan dari Layanan Dokumen langsung membuka tab Dokumen.
 
 #### Logic Update
 
-- Tidak ada perubahan pada bagian ini.
+- **Data karyawan**
+  - [x] Status karyawan mengikuti kontrak terbaru yang sudah mulai.
+  - [x] Umur, lama bekerja, dan sisa hari kontrak dihitung otomatis.
+  - [x] Alamat domisili bisa disamakan dengan alamat KTP.
 
 #### Backend Update
 
-- Tidak ada perubahan pada bagian ini.
+- **Data karyawan**
+  - [x] Simpan data per bagian dengan pemeriksaan isi, hanya untuk karyawan di perusahaan HR yang masuk.
+  - [x] Hapus perusahaan ikut menghapus isi delapan tabel data karyawan.
 
 #### Database Update
 
@@ -922,3 +934,4 @@
 **Commit terkait:**
 
 - Menambahkan tabel data karyawan lengkap
+- Menambahkan halaman data karyawan lengkap

@@ -1,6 +1,6 @@
 # Versi
 
-Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.8.0**.
+Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.9.0**.
 
 ## Arti angkanya
 
@@ -18,6 +18,7 @@ Nomor sebelum 2.4.0 disusun belakangan dari riwayat commit. APK yang dibangun se
 
 | Versi | Tanggal | Isi |
 | --- | --- | --- |
+| 2.9.0 | 30 Desember 2026 | Data karyawan lengkap: detail bertab, form ubah per bagian, serta riwayat kontrak dan addendum |
 | 2.8.0 | 29 Desember 2026 | Peminjaman barang dan fasilitas kantor, dari pengajuan di aplikasi sampai barang kembali |
 | 2.7.0 | 29 Desember 2026 | Garis koordinasi putus-putus di Struktur, dari orang atau divisi ke orang atau divisi lain |
 | 2.6.0 | 29 Desember 2026 | Payroll: komponen gaji bebas, THP dihitung otomatis, dan slip berbentuk struk tanpa unggah file |

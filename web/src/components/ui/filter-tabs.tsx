@@ -5,7 +5,7 @@ export function FilterTabs({
   items,
 }: {
   label: string;
-  items: { label: string; count: number; href: string; isActive: boolean }[];
+  items: { label: string; count?: number; href: string; isActive: boolean }[];
 }) {
   return (
     <nav aria-label={label} className="flex flex-wrap gap-2">
@@ -22,9 +22,11 @@ export function FilterTabs({
           }`}
         >
           {item.label}
-          <span className={item.isActive ? "text-highlight" : "text-muted"}>
-            {item.count}
-          </span>
+          {item.count !== undefined && (
+            <span className={item.isActive ? "text-highlight" : "text-muted"}>
+              {item.count}
+            </span>
+          )}
         </Link>
       ))}
     </nav>

@@ -244,6 +244,14 @@ const DELETE_STEPS = [
     "performance_reports",
     "performance_targets",
     "facility_loans",
+    "employee_profiles",
+    "employee_addresses",
+    "employee_families",
+    "employee_educations",
+    "employee_contracts",
+    "employee_increments",
+    "employee_assets",
+    "employee_exits",
   ].map(
     (table) =>
       `DELETE x FROM ${table} x
