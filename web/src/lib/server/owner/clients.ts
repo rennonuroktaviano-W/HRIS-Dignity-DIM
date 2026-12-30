@@ -317,9 +317,12 @@ export async function deleteClient(id: number, typedCode: unknown) {
        SELECT a.file_path FROM attachments a
        JOIN employees e ON e.id = a.employee_id WHERE e.company_id = ?
        UNION ALL
+       SELECT photo_path FROM facility_items
+       WHERE company_id = ? AND photo_path IS NOT NULL
+       UNION ALL
        SELECT picture FROM employees
        WHERE company_id = ? AND picture NOT LIKE 'avatar/%'`,
-      Array.from({ length: 9 }, () => id),
+      Array.from({ length: 10 }, () => id),
       db,
     );
     for (const sql of DELETE_STEPS) await execute(sql, [id], db);

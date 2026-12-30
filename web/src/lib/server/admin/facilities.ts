@@ -2,17 +2,18 @@ import "server-only";
 import type { PoolConnection } from "mysql2/promise";
 import type {
   FacilityCategory,
-  FacilityCondition,
+  FacilityUnit,
   LoanStatus,
 } from "@/types/facility";
-import { CATEGORIES, CONDITIONS, LOAN, MAX_STOCK } from "@/utils/facility";
+import { CATEGORIES, LOAN } from "@/utils/facility";
 import { longDate, shortDate } from "@/utils/format";
-import { ApiError, choice, invalid, number, text } from "../api";
+import { ApiError, invalid } from "../api";
 import type { CurrentUser } from "../auth";
 import { execute, query, transaction } from "../db";
-import { checkStock, lockItem } from "../facilities";
+import { checkStock, lockItem, UNIT } from "../facilities";
 import { decided, notify, withNote } from "../notifications";
 import { localDate, toLocal } from "../time";
+import { unitsOut } from "./facility-items";
 import { type ListInput, listRequests } from "./requests";
 import { readDecision } from "./review";
 
@@ -21,9 +22,12 @@ export type LoanRow = {
   name: string;
   picture: string | null;
   position: string;
+  itemId: number;
   itemName: string;
   category: FacilityCategory;
   quantity: number;
+  /** Nomor dan serial number unit yang diserahkan. */
+  units: string | null;
   borrowOn: string;
   returnOn: string;
   purpose: string;
@@ -32,13 +36,21 @@ export type LoanRow = {
   isLate: 0 | 1;
 };
 
+/** Unit yang diserahkan untuk peminjaman `l`, misalnya `LPT-001 (SN 8K21)`. */
+const LOAN_UNITS = `(SELECT GROUP_CONCAT(
+    CONCAT(u.unit_number, IF(u.serial_number IS NULL, '', CONCAT(' (SN ', u.serial_number, ')')))
+    ORDER BY u.unit_number SEPARATOR ', ')
+  FROM facility_loan_units x JOIN facility_units u ON u.id = x.unit_id
+  WHERE x.loan_id = l.id)`;
+
 /** Tabel `r` untuk `listRequests`, sudah berisi nama barangnya. */
 const loansIn = (statuses: string) =>
-  `(SELECT l.*, i.name AS itemName, i.category
+  `(SELECT l.*, i.name AS itemName, i.category, ${LOAN_UNITS} AS units
     FROM facility_loans l JOIN facility_items i ON i.id = l.item_id
     WHERE l.status IN (${statuses}))`;
 
-const COLUMNS = `r.itemName, r.category, r.quantity, r.borrow_on AS borrowOn,
+const COLUMNS = `r.item_id AS itemId, r.itemName, r.category, r.quantity,
+  r.units, r.borrow_on AS borrowOn,
   r.return_on AS returnOn, r.purpose, r.status, r.review_note AS reviewNote`;
 
 /** Peminjaman yang belum selesai. */
@@ -58,7 +70,7 @@ export async function listActiveLoans(user: CurrentUser, input: ListInput) {
     },
     columns: `${COLUMNS}, (${isLate}) AS isLate`,
     order: `r.status = 'pending' DESC, (${isLate}) DESC, r.borrow_on, r.id`,
-    searchColumns: ["r.itemName"],
+    searchColumns: ["r.itemName", "r.units"],
   });
 }
 
@@ -75,7 +87,7 @@ export async function listPastLoans(user: CurrentUser, input: ListInput) {
     },
     columns: `${COLUMNS}, 0 AS isLate, r.returned_at`,
     order: "r.id DESC",
-    searchColumns: ["r.itemName"],
+    searchColumns: ["r.itemName", "r.units"],
   });
   return {
     ...result,
@@ -100,6 +112,7 @@ export async function loansCsv(user: CurrentUser) {
     itemName: string;
     category: FacilityCategory;
     quantity: number;
+    units: string | null;
     borrowOn: string;
     returnOn: string;
     purpose: string;
@@ -108,7 +121,7 @@ export async function loansCsv(user: CurrentUser) {
     note: string | null;
   }>(
     `SELECT e.name, e.division, i.name AS itemName, i.category, l.quantity,
-            l.borrow_on AS borrowOn, l.return_on AS returnOn, l.purpose,
+            ${LOAN_UNITS} AS units, l.borrow_on AS borrowOn, l.return_on AS returnOn, l.purpose,
             l.status, l.returned_at, l.review_note AS note
      FROM facility_loans l
      JOIN facility_items i ON i.id = l.item_id
@@ -123,6 +136,7 @@ export async function loansCsv(user: CurrentUser) {
     row.itemName,
     CATEGORIES[row.category],
     row.quantity,
+    row.units ?? "",
     row.borrowOn,
     row.returnOn,
     row.returned_at ? toLocal(row.returned_at, user.timezone).replace("T", " ") : "",
@@ -137,6 +151,7 @@ export async function loansCsv(user: CurrentUser) {
     "Barang",
     "Kategori",
     "Jumlah",
+    "Unit",
     "Tanggal pinjam",
     "Rencana kembali",
     "Dikembalikan",
@@ -146,93 +161,6 @@ export async function loansCsv(user: CurrentUser) {
   ];
   // Titik koma dan BOM, supaya Excel berbahasa Indonesia membukanya rapi.
   return `\uFEFF${[head, ...lines].map((line) => line.map(csvCell).join(";")).join("\r\n")}`;
-}
-
-export async function saveItem(
-  user: CurrentUser,
-  id: number | null,
-  form: FormData,
-) {
-  const name = text(form.get("name"), "Isi nama barangnya", 100);
-  const category = choice(
-    form.get("category"),
-    Object.keys(CATEGORIES) as FacilityCategory[],
-    "Pilih kategorinya",
-  );
-  const condition = choice(
-    form.get("condition"),
-    Object.keys(CONDITIONS) as FacilityCondition[],
-    "Pilih kondisinya",
-  );
-  const stock = number(
-    form.get("stock"),
-    `Stok antara 1 dan ${MAX_STOCK}`,
-    1,
-    MAX_STOCK,
-  );
-  if (!Number.isInteger(stock)) throw invalid("Stok tanpa koma");
-  await transaction(async (db) => {
-    if (id !== null) {
-      await lockItem(user, id, db);
-      const out = await unitsOut(id, db);
-      if (stock < out) throw invalid(`${out} unit masih dipinjam`);
-    }
-    const [same] = await query(
-      `SELECT id FROM facility_items
-       WHERE company_id = ? AND is_active AND name = ? AND id <> ?`,
-      [user.companyId, name, id ?? 0],
-      db,
-    );
-    if (same) throw invalid("Barang dengan nama itu sudah ada");
-    if (id === null) {
-      await execute(
-        `INSERT INTO facility_items
-           (company_id, name, category, stock, item_condition)
-         VALUES (?, ?, ?, ?, ?)`,
-        [user.companyId, name, category, stock, condition],
-        db,
-      );
-    } else {
-      await execute(
-        `UPDATE facility_items
-         SET name = ?, category = ?, stock = ?, item_condition = ? WHERE id = ?`,
-        [name, category, stock, condition, id],
-        db,
-      );
-    }
-  });
-}
-
-/** Unit yang sedang berada di tangan karyawan. */
-async function unitsOut(itemId: number, db: PoolConnection) {
-  const loans = await query<{ quantity: number }>(
-    "SELECT quantity FROM facility_loans WHERE item_id = ? AND status = 'borrowed'",
-    [itemId],
-    db,
-  );
-  return loans.reduce((sum, { quantity }) => sum + quantity, 0);
-}
-
-/** Riwayatnya tetap ada. Ditolak selama masih ada peminjaman yang berjalan. */
-export async function deleteItem(user: CurrentUser, id: number) {
-  await transaction(async (db) => {
-    const item = await lockItem(user, id, db);
-    const [active] = await query(
-      `SELECT id FROM facility_loans
-       WHERE item_id = ? AND status IN ('pending', 'approved', 'borrowed')
-       LIMIT 1`,
-      [id],
-      db,
-    );
-    if (active) {
-      throw invalid(`${item.name} masih punya peminjaman yang belum selesai`);
-    }
-    await execute(
-      "UPDATE facility_items SET is_active = 0 WHERE id = ?",
-      [id],
-      db,
-    );
-  });
 }
 
 type Loan = {
@@ -333,16 +261,72 @@ export async function reviewLoan(
   );
 }
 
-/** Boleh diserahkan lebih awal. Tanggal pinjamnya ikut maju. */
-export async function handOverLoan(user: CurrentUser, id: number) {
+/** Unit yang ada di kantor dan tidak rusak, dari barang-barang ini. */
+export async function listFreeUnits(user: CurrentUser, itemIds: number[]) {
+  if (itemIds.length === 0) return [];
+  return query<FacilityUnit & { itemId: number }>(
+    `SELECT ${UNIT}, item_id AS itemId FROM facility_units
+     WHERE company_id = ? AND is_active AND unit_condition <> 'broken'
+       AND item_id IN (${itemIds.map(() => "?").join(", ")})
+       AND id NOT IN (${BORROWED_UNITS})
+     ORDER BY unit_number`,
+    [user.companyId, ...itemIds],
+  );
+}
+
+const BORROWED_UNITS = `SELECT x.unit_id FROM facility_loan_units x
+  JOIN facility_loans l ON l.id = x.loan_id WHERE l.status = 'borrowed'`;
+
+/** Memeriksa unit yang dipilih HR untuk diserahkan. */
+async function checkUnits(
+  item: Awaited<ReturnType<typeof lockItem>>,
+  quantity: number,
+  input: unknown,
+  db: PoolConnection,
+) {
+  if (item.units.length === 0) {
+    throw invalid(`Isi dulu data unit ${item.name} di bagian Barang`);
+  }
+  const chosen = new Set(Array.isArray(input) ? input : []);
+  if (chosen.size !== quantity) throw invalid(`Pilih ${quantity} unit`);
+  const units = item.units.filter(({ id }) => chosen.has(id));
+  if (units.length !== quantity) {
+    throw invalid("Data unitnya sudah berubah. Muat ulang, ya.");
+  }
+  const broken = units.find(({ condition }) => condition === "broken");
+  if (broken) throw invalid(`${broken.number} sedang rusak`);
+  const borrowed = await query<{ unit_id: number }>(BORROWED_UNITS, [], db);
+  const taken = units.find(({ id }) =>
+    borrowed.some(({ unit_id }) => unit_id === id),
+  );
+  if (taken) throw invalid(`${taken.number} belum dikembalikan`);
+  return units;
+}
+
+/**
+ * Menyerahkan unit yang dipilih. Boleh lebih awal, tanggal pinjamnya ikut maju.
+ */
+export async function handOverLoan(
+  user: CurrentUser,
+  id: number,
+  unitIds: unknown,
+) {
   const today = localDate(new Date(), user.timezone);
   const loan = await changeLoan(user, id, ["approved"], async (current, item, db) => {
     if (current.returnOn < today) {
       throw invalid("Tanggal pinjamnya sudah lewat. Batalkan saja, ya");
     }
-    const free = item.stock - (await unitsOut(item.id, db));
+    const free = item.usable - (await unitsOut(item.id, db));
     if (current.quantity > free) {
       throw invalid(`Sisa ${free} unit, yang lain belum dikembalikan`);
+    }
+    const units = await checkUnits(item, current.quantity, unitIds, db);
+    for (const unit of units) {
+      await execute(
+        "INSERT INTO facility_loan_units (loan_id, unit_id) VALUES (?, ?)",
+        [id, unit.id],
+        db,
+      );
     }
     await execute(
       `UPDATE facility_loans

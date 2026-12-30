@@ -148,7 +148,7 @@ function readField(field: Field, input: unknown, today: string): Value {
   }
 }
 
-const readGroup = (
+export const readGroup = (
   form: FormData,
   prefix: string,
   fields: readonly Field[],

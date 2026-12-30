@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  handOverLoanAction,
   returnLoanAction,
   reviewLoanAction,
 } from "@/app/(admin)/peminjaman/actions";
@@ -11,20 +10,30 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
 import { buttons } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
-import type { LoanStatus } from "@/types/facility";
+import type { FacilityUnit, LoanStatus } from "@/types/facility";
+import { HandOverButton } from "./hand-over-button";
 import { RejectButton } from "./reject-button";
 
 type Loan = {
   id: number;
   name: string;
+  itemId: number;
   itemName: string;
   quantity: number;
+  units: string | null;
   status: LoanStatus;
   isLate: 0 | 1;
 };
 
 /** Langkah berikutnya untuk satu peminjaman. */
-export function LoanActions({ loan }: { loan: Loan }) {
+export function LoanActions({
+  loan,
+  units,
+}: {
+  loan: Loan;
+  /** Unit barangnya yang siap diserahkan. */
+  units: FacilityUnit[];
+}) {
   if (loan.status === "pending") {
     return (
       <ReviewButtons
@@ -34,40 +43,20 @@ export function LoanActions({ loan }: { loan: Loan }) {
       />
     );
   }
-  const isApproved = loan.status === "approved";
-  return (
-    <div className="flex flex-wrap gap-2">
-      <StepButton
-        loan={loan}
-        action={isApproved ? handOverLoanAction : returnLoanAction}
-        label={isApproved ? "Serahkan barang" : "Terima kembali"}
-        text={
-          isApproved
-            ? `${loan.quantity} unit ${loan.itemName} diserahkan ke ${loan.name}. Stok yang tersedia berkurang.`
-            : `${loan.quantity} unit ${loan.itemName} dari ${loan.name} sudah kembali. Stok yang tersedia bertambah.`
-        }
-        isMain={isApproved || loan.isLate === 1}
-      />
-      {isApproved && <RejectButton loan={loan} />}
-    </div>
-  );
+  if (loan.status === "approved") {
+    return (
+      <div className="flex flex-wrap gap-2">
+        <HandOverButton loan={loan} units={units} />
+        <RejectButton loan={loan} />
+      </div>
+    );
+  }
+  return <ReturnButton loan={loan} />;
 }
 
-function StepButton({
-  loan,
-  action,
-  label,
-  text,
-  isMain,
-}: {
-  loan: Loan;
-  action: typeof handOverLoanAction;
-  label: string;
-  text: string;
-  isMain: boolean;
-}) {
+function ReturnButton({ loan }: { loan: Loan }) {
   const [isAsking, setIsAsking] = useState(false);
-  const { run, isPending, error } = useServerAction(action, () =>
+  const { run, isPending, error } = useServerAction(returnLoanAction, () =>
     setIsAsking(false),
   );
   return (
@@ -75,16 +64,16 @@ function StepButton({
       <button
         type="button"
         onClick={() => setIsAsking(true)}
-        className={isMain ? buttons.primary : buttons.soft}
+        className={loan.isLate ? buttons.primary : buttons.soft}
       >
-        <Icon name={loan.status === "approved" ? "arrow" : "check"} size={18} />
-        {label}
+        <Icon name="check" size={18} />
+        Terima kembali
       </button>
       {isAsking && (
         <ConfirmDialog
-          title={`${label}?`}
-          text={text}
-          confirmLabel={`Ya, ${label.toLowerCase()}`}
+          title="Terima kembali?"
+          text={`${loan.quantity} unit ${loan.itemName}${loan.units ? `, ${loan.units},` : ""} dari ${loan.name} sudah kembali. Stok yang tersedia bertambah.`}
+          confirmLabel="Ya, terima kembali"
           isPending={isPending}
           error={error}
           onConfirm={() => run(loan.id)}

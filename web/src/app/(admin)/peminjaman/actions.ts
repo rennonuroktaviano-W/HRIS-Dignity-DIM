@@ -2,12 +2,11 @@
 
 import { runHrAction } from "@/lib/server/admin/action";
 import {
-  deleteItem,
   handOverLoan,
   returnLoan,
   reviewLoan,
-  saveItem,
 } from "@/lib/server/admin/facilities";
+import { deleteItem, saveItem } from "@/lib/server/admin/facility-items";
 import { readId } from "@/lib/server/admin/id";
 import type { Decision } from "@/types/admin";
 
@@ -29,8 +28,8 @@ export async function reviewLoanAction(
   return runHrAction((user) => reviewLoan(user, readId(id), decision, note));
 }
 
-export async function handOverLoanAction(id: number) {
-  return runHrAction((user) => handOverLoan(user, readId(id)));
+export async function handOverLoanAction(id: number, unitIds: number[]) {
+  return runHrAction((user) => handOverLoan(user, readId(id), unitIds));
 }
 
 export async function returnLoanAction(id: number) {

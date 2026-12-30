@@ -12,7 +12,7 @@ import { daysBetween, facilityIcon, LOAN } from "@/utils/facility";
 import { shortDate } from "@/utils/format";
 
 const columns =
-  "lg:grid-cols-[1.1fr_1.4fr_0.8fr_0.7fr_1.5fr] lg:items-center lg:gap-4";
+  "xl:grid-cols-[1.1fr_1.4fr_0.8fr_0.7fr_1.5fr] xl:items-center xl:gap-4";
 
 /** Daftar peminjaman dengan saringan, pencarian, dan halaman. */
 export function LoanList<F extends string>({
@@ -72,7 +72,7 @@ export function LoanList<F extends string>({
         </Form>
         {rows.length > 0 ? (
           <div className={list.frame}>
-            <div aria-hidden="true" className={`${list.head} ${columns}`}>
+            <div aria-hidden="true" className={`${list.head} max-xl:hidden! ${columns}`}>
               {[
                 "Karyawan",
                 "Barang dan keperluan",
@@ -87,7 +87,7 @@ export function LoanList<F extends string>({
               {rows.map(({ loan, last }) => (
                 <li
                   key={loan.id}
-                  className={`grid gap-3 px-5 py-4 text-[15px] leading-[21px] lg:py-3 ${columns}`}
+                  className={`grid gap-3 px-5 py-4 text-[15px] leading-[21px] xl:py-3 ${columns}`}
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <PersonAvatar name={loan.name} picture={loan.picture} />
@@ -107,6 +107,11 @@ export function LoanList<F extends string>({
                       <span className="block text-[13px] text-muted">
                         {loan.quantity} unit, {loan.purpose}
                       </span>
+                      {loan.units && (
+                        <span className="block text-[13px] font-semibold">
+                          {loan.units}
+                        </span>
+                      )}
                     </span>
                   </span>
                   <span>

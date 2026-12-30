@@ -4,29 +4,10 @@ import { useRef, useState } from "react";
 import { saveLogoAction } from "@/app/(admin)/kantor/actions";
 import { buttons, heading, panel } from "@/components/ui/styles";
 import { useServerAction } from "@/hooks/use-server-action";
+import { shrinkImage } from "@/utils/shrink-image";
 import { CompanyLogo } from "./company-logo";
 
 const MAX_SIDE = 480;
-
-/** Mengecilkan logo di browser, supaya ringan dimuat di HP karyawan. */
-async function shrink(file: File): Promise<Blob> {
-  const image = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(image.width * scale));
-  canvas.height = Math.max(1, Math.round(image.height * scale));
-  canvas
-    .getContext("2d")!
-    .drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("Kosong"))),
-      "image/webp",
-      0.92,
-    ),
-  );
-}
 
 export function LogoForm({ src, name }: { src: string | null; name: string }) {
   const input = useRef<HTMLInputElement>(null);
@@ -41,7 +22,7 @@ export function LogoForm({ src, name }: { src: string | null; name: string }) {
     setFileError("");
     try {
       const form = new FormData();
-      form.set("logo", await shrink(file), "logo");
+      form.set("logo", await shrinkImage(file, MAX_SIDE), "logo");
       run(form);
     } catch {
       setFileError("Foto itu tidak bisa dibaca. Pakai PNG, JPG, atau WebP.");

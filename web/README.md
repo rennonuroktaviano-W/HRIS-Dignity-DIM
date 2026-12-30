@@ -92,6 +92,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/026_peminjaman_barang.sql` membuat tabel `facility_items` dan `facility_loans` untuk peminjaman barang kantor.
 
+`database/029_unit_barang.sql` menambah data barang yang lengkap, tabel `facility_units` untuk nomor barang, serial number, warna, dan kondisi tiap unit, serta `facility_loan_units` untuk unit yang diserahkan. Barang lama tetap bisa dipinjam dengan stoknya, tetapi unitnya harus diisi sebelum diserahkan.
+
 `database/027_data_karyawan_lengkap.sql` membuat delapan tabel `employee_*` untuk data pribadi, alamat, keluarga, pendidikan, kontrak dan gaji, kenaikan gaji, aset, serta karyawan keluar.
 
 ## Notifikasi latar belakang
@@ -143,9 +145,11 @@ Masuk di `/login` memakai akun HR. Sesi berlaku 12 jam dan disimpan di cookie ya
 | `/kantor/peraturan` | Tulis peraturan per bab dan pasal, atau unggah PDF paling besar 8 MB |
 | `/kantor/titik` | Titik kantor dan jarak absen di Google Maps |
 | `/kantor/jadwal` | Jam kerja, zona waktu, dan hari libur |
-| `/peminjaman` | Setujui atau tolak pinjaman, serahkan barang, dan terima kembali |
+| `/peminjaman` | Setujui atau tolak pinjaman, serahkan unit yang dipilih, dan terima kembali |
 | `/peminjaman/riwayat` | Pinjaman yang sudah selesai, bisa diunduh sebagai CSV |
 | `/peminjaman/barang` | Barang dan fasilitas yang bisa dipinjam, beserta stok dan kondisinya |
+| `/peminjaman/barang/tambah` | Tambah barang beserta data tiap unitnya |
+| `/peminjaman/barang/{id}` | Data lengkap barang, dan siapa yang memegang tiap unitnya |
 
 Atasan karyawan otomatis mengikuti head divisinya di `/struktur`. Atasan yang dipilih manual hanya berlaku untuk head divisi, BOD, dan karyawan yang divisinya belum punya head.
 

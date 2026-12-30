@@ -883,7 +883,7 @@
 
 ### Project: HRIS Dignity DIM
 
-**Modul/Halaman:** Data karyawan, login, serta cuti dan izin
+**Modul/Halaman:** Data karyawan, login, cuti dan izin, serta peminjaman fasilitas
 
 **Ringkasan:**
 
@@ -892,10 +892,12 @@
 - Menambahkan tombol Impor Excel untuk mengisi data karyawan sekaligus dari Excel HR. Versi naik ke 2.10.0.
 - Login aplikasi karyawan dan web admin memakai username dari nama depan. Versi naik ke 2.11.0.
 - Cuti dan izin bisa dikirim ke head divisi, karyawan pilihan, atau HR. Versi naik ke 2.12.0.
+- HR bisa mengisi data barang yang lengkap sampai tiap unitnya. Versi naik ke 2.13.0.
 
 #### Fixed
 
-- Tidak ada perubahan pada bagian ini.
+- **Peminjaman fasilitas**
+  - [x] Tombol Serahkan barang tidak lagi terpotong di layar sedang.
 
 #### Add
 
@@ -906,6 +908,10 @@
   - [x] Halaman Impor Excel: unggah file, cek daftar nama yang cocok, lalu isi semua data sekaligus.
 - **Cuti dan izin**
   - [x] Tujuan pengajuan Karyawan, dengan halaman pilih rekan dan pencarian nama.
+- **Peminjaman fasilitas**
+  - [x] Halaman tambah, detail, dan ubah barang, dengan foto, merek, model, lokasi, spesifikasi, serta data pembelian.
+  - [x] Data tiap unit: nomor barang, serial number, warna, dan kondisi.
+  - [x] Pilihan unit saat HR menyerahkan barang ke karyawan.
 
 #### UI Update
 
@@ -918,6 +924,9 @@
 - **Cuti dan izin**
   - [x] Tiga pilihan tujuan selalu tampil. Head divisi redup kalau divisinya belum punya head.
   - [x] Web admin menampilkan nama head atau karyawan yang ditunggu keputusannya.
+- **Peminjaman fasilitas**
+  - [x] Kartu barang menampilkan foto, merek, dan jumlah unit yang rusak atau perlu servis.
+  - [x] Daftar dan riwayat pinjaman menampilkan nomor barang dan serial number yang dibawa.
 
 #### Logic Update
 
@@ -934,6 +943,10 @@
 - **Cuti dan izin**
   - [x] Karyawan yang dipilih mendapat notifikasi, lalu bisa menyetujui atau menolak dengan alasan.
   - [x] HR tetap bisa memutuskan semua pengajuan. Kalau karyawan yang dipilih nonaktif, pengajuannya pindah ke HR.
+- **Peminjaman fasilitas**
+  - [x] Stok dihitung dari jumlah unit. Unit yang rusak tidak bisa dipinjam.
+  - [x] Nomor barang dan serial number tidak boleh kembar di satu perusahaan. Untuk Ruangan, serial number dan warna boleh kosong.
+  - [x] Unit yang sedang dipinjam tidak bisa dihapus atau ditandai rusak sebelum kembali.
 
 #### Backend Update
 
@@ -942,6 +955,9 @@
   - [x] Hapus perusahaan ikut menghapus isi delapan tabel data karyawan.
 - **Cuti dan izin**
   - [x] API `/leave/approvers` untuk daftar rekan aktif yang punya akun di perusahaan yang sama.
+- **Peminjaman fasilitas**
+  - [x] Harga dan data pembelian hanya untuk HR, tidak dikirim ke aplikasi karyawan.
+  - [x] Hapus perusahaan ikut menghapus unit dan foto barang.
 
 #### Database Update
 
@@ -952,6 +968,8 @@
   - [x] Username 27 akun di `hris_v2` diganti dari nama lengkap menjadi nama depan. Password tidak berubah.
 - **Cuti dan izin**
   - [x] `028_persetujuan_karyawan.sql` menambah kolom `approver_id` di `leave_requests`, sudah dijalankan di `hris_v2`.
+- **Peminjaman fasilitas**
+  - [x] `029_unit_barang.sql` menambah kolom data barang, tabel `facility_units`, dan tabel `facility_loan_units`, sudah dijalankan di `hris_v2`.
 
 #### Integration Update
 
@@ -968,3 +986,4 @@
 - Menambahkan tombol impor Excel di data karyawan
 - Mengubah login memakai username nama depan
 - Menambahkan persetujuan cuti oleh karyawan pilihan
+- Menambahkan data barang lengkap per unit

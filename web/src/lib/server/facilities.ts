@@ -4,6 +4,7 @@ import type {
   FacilityCategory,
   FacilityCondition,
   FacilityItem,
+  FacilityUnit,
   LoanStatus,
 } from "@/types/facility";
 import { CATEGORIES, facilityIcon, MAX_STOCK } from "@/utils/facility";
@@ -51,31 +52,71 @@ function peakUsage(usage: Usage[], start: string, end: string) {
   );
 }
 
+type Units = { total: number; broken: number; service: number };
+
+/** Jumlah unit. Barang lama tanpa data unit memakai stok dan kondisinya. */
+function countUnits(
+  { stock, condition }: { stock: number; condition: FacilityCondition },
+  units: Units | undefined,
+) {
+  const { total, broken, service } = units ?? {
+    total: stock,
+    broken: condition === "broken" ? stock : 0,
+    service: condition === "service" ? stock : 0,
+  };
+  return {
+    stock: total,
+    usable: total - broken,
+    service,
+    hasUnits: units !== undefined,
+  };
+}
+
 /** Barang yang masih ada, dengan jumlah yang tersedia hari ini. */
 export async function listItems(user: CurrentUser): Promise<FacilityItem[]> {
   const today = localDate(new Date(), user.timezone);
-  const [items, usage] = await Promise.all([
-    query<Omit<FacilityItem, "available">>(
-      `SELECT id, name, category, stock, item_condition AS \`condition\`
+  const [items, units, usage] = await Promise.all([
+    query<
+      Pick<FacilityItem, "id" | "name" | "category" | "brand" | "model"> & {
+        photo: string | null;
+        stock: number;
+        condition: FacilityCondition;
+      }
+    >(
+      `SELECT id, name, category, brand, model, stock,
+              item_condition AS \`condition\`,
+              CONCAT('/peminjaman/barang/foto/', id, '?v=',
+                     LEFT(MD5(photo_path), 8)) AS photo
        FROM facility_items WHERE company_id = ? AND is_active
        ORDER BY name, id`,
       [user.companyId],
     ),
+    query<Units & { itemId: number }>(
+      `SELECT item_id AS itemId, COUNT(*) AS total,
+              COUNT(IF(unit_condition = 'broken', 1, NULL)) AS broken,
+              COUNT(IF(unit_condition = 'service', 1, NULL)) AS service
+       FROM facility_units WHERE company_id = ? AND is_active
+       GROUP BY item_id`,
+      [user.companyId],
+    ),
     listUsage(user, today),
   ]);
-  return items.map((item) => ({
-    ...item,
-    available: Math.max(
-      0,
-      item.stock -
-        peakUsage(
-          usage.filter(({ itemId }) => itemId === item.id),
-          today,
-          today,
-        ),
-    ),
-  }));
+  return items.map(({ condition, stock, ...item }) => {
+    const counts = countUnits(
+      { stock, condition },
+      units.find(({ itemId }) => itemId === item.id),
+    );
+    const used = peakUsage(
+      usage.filter(({ itemId }) => itemId === item.id),
+      today,
+      today,
+    );
+    return { ...item, ...counts, available: Math.max(0, counts.usable - used) };
+  });
 }
+
+export const UNIT = `id, unit_number AS number, serial_number AS serial, color,
+  unit_condition AS \`condition\``;
 
 /** Mengunci satu barang, supaya unit terakhir tidak diberikan ke dua orang. */
 export async function lockItem(
@@ -96,7 +137,26 @@ export async function lockItem(
     db,
   );
   if (!item) throw new ApiError(404, "not_found", "Barang tidak ditemukan.");
-  return item;
+  // Dibaca sambil dikunci, supaya selalu yang terbaru di dalam transaksi.
+  const units = await query<FacilityUnit>(
+    `SELECT ${UNIT} FROM facility_units
+     WHERE item_id = ? AND is_active ORDER BY unit_number FOR UPDATE`,
+    [id],
+    db,
+  );
+  const counted = (condition: FacilityCondition) =>
+    units.filter((unit) => unit.condition === condition).length;
+  const { usable } = countUnits(
+    item,
+    units.length > 0
+      ? {
+          total: units.length,
+          broken: counted("broken"),
+          service: counted("service"),
+        }
+      : undefined,
+  );
+  return { id: item.id, name: item.name, usable, units };
 }
 
 /** Menolak kalau unitnya tidak cukup di rentang tanggal itu. */
@@ -106,15 +166,15 @@ export async function checkStock(
   loan: { quantity: number; borrowOn: string; returnOn: string },
   db: PoolConnection,
 ) {
-  if (item.condition === "broken") {
+  if (item.usable === 0) {
     throw invalid(`${item.name} sedang rusak, belum bisa dipinjam`);
   }
-  if (loan.quantity > item.stock) {
-    throw invalid(`${item.name} hanya ada ${item.stock} unit`);
+  if (loan.quantity > item.usable) {
+    throw invalid(`${item.name} hanya ada ${item.usable} unit`);
   }
   const usage = await listUsage(user, localDate(new Date(), user.timezone), db);
   const free =
-    item.stock -
+    item.usable -
     peakUsage(
       usage.filter(({ itemId }) => itemId === item.id),
       loan.borrowOn,
@@ -165,13 +225,13 @@ export async function listFacilities(user: CurrentUser) {
   const local = (date: Date | null) => date && toLocal(date, user.timezone);
   return {
     items: items
-      .filter(({ condition }) => condition !== "broken")
-      .map(({ id, name, category, stock, available }) => ({
+      .filter(({ usable }) => usable > 0)
+      .map(({ id, name, category, usable, available }) => ({
         id,
         name,
         category: CATEGORIES[category],
         icon: facilityIcon(name, category),
-        stock,
+        stock: usable,
         available,
       })),
     loans: loans.map(

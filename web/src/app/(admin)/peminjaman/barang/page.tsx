@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { FacilityHeader } from "@/components/facilities/facility-header";
-import { ItemButton } from "@/components/facilities/item-dialog";
 import { ItemCard } from "@/components/facilities/item-card";
-import { list } from "@/components/ui/styles";
+import { Icon } from "@/components/ui/icon";
+import Link from "@/components/ui/link";
+import { buttons, list } from "@/components/ui/styles";
 import { requireHr } from "@/lib/server/admin/session";
 import { listItems } from "@/lib/server/facilities";
 
@@ -13,7 +14,10 @@ export default async function ItemsPage() {
   return (
     <>
       <FacilityHeader description={`${items.length} barang dan fasilitas`}>
-        <ItemButton />
+        <Link href="/peminjaman/barang/tambah" className={buttons.primary}>
+          <Icon name="plus" size={20} />
+          Tambah barang
+        </Link>
       </FacilityHeader>
       {items.length > 0 ? (
         <ul className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
