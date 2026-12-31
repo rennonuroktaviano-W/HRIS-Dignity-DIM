@@ -9,13 +9,14 @@ import { SaveBar } from "@/components/ui/save-bar";
 import { SelectField } from "@/components/ui/select-field";
 import { useServerAction } from "@/hooks/use-server-action";
 import type { OrgData, OrgPerson } from "@/types/structure";
+import { CoordinationField } from "./coordination-field";
 
 const toOption = ({ id, name }: { id: number; name: string }) => ({
   value: id,
   label: name,
 });
 
-/** Tempat HR mengatur jabatan, divisi, departemen, dan atasan satu orang. */
+/** Tempat HR mengatur jabatan, divisi, atasan, dan koordinasi satu orang. */
 export function PersonPanel({
   person,
   isHead,
@@ -156,6 +157,11 @@ export function PersonPanel({
             ]}
           />
         )}
+        <CoordinationField
+          person={person}
+          data={data}
+          onRemove={() => setNote("")}
+        />
         <SaveBar
           label="Simpan"
           savedNote={note}

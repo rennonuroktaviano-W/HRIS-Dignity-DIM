@@ -987,3 +987,54 @@
 - Mengubah login memakai username nama depan
 - Menambahkan persetujuan cuti oleh karyawan pilihan
 - Menambahkan data barang lengkap per unit
+
+## 31 Desember 2026
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Struktur di web admin
+
+**Ringkasan:**
+
+- Garis komando dan garis koordinasi di mode Pohon dibuat lurus seperti bagan organisasi, dan HR bisa mengisi Koordinasi kepada langsung di panel karyawan. Versi naik ke 2.14.0.
+
+#### Fixed
+
+- **Struktur**
+  - [x] Tombol Tampilkan garis koordinasi selalu ada, tidak lagi menunggu garis pertama dibuat.
+
+#### Add
+
+- **Struktur**
+  - [x] Isian Koordinasi kepada di panel karyawan, di bawah Atasan. Semua karyawan bisa dicari dan dipilih, boleh lebih dari satu.
+
+#### UI Update
+
+- **Struktur**
+  - [x] Garis komando di mode Pohon menjadi garis lurus utuh dengan tebal yang sama.
+  - [x] Garis koordinasi di mode Pohon menjadi garis lurus putus-putus yang lewat di sela-sela kartu.
+  - [x] Petunjuk mengisi Koordinasi kepada tampil selama belum ada garis.
+  - [x] Mode Kota dan Orbit tidak berubah.
+
+#### Logic Update
+
+- **Struktur**
+  - [x] Jalur garis koordinasi menghindari kartu, garis komando, dan garis koordinasi lain.
+  - [x] Koordinasi bebas ke siapa saja dan tidak mengubah atasan. Memilih diri sendiri ditolak.
+
+#### Backend Update
+
+- **Struktur**
+  - [x] Koordinasi disimpan bersama penempatan karyawan, hanya untuk karyawan aktif di perusahaan yang sama.
+
+#### Database Update
+
+- Tidak ada perubahan pada kategori ini.
+
+#### Integration Update
+
+- Tidak ada perubahan pada kategori ini.
+
+**Commit terkait:**
+
+- Menambahkan isian koordinasi dan garis lurus di struktur

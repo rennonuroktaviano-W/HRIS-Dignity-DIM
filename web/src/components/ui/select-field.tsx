@@ -30,6 +30,7 @@ export function SelectField({
   value,
   defaultValue,
   required,
+  hasSearch,
   onChange,
 }: FieldProps & {
   options: SelectOption[];
@@ -38,6 +39,8 @@ export function SelectField({
   value?: string | number;
   defaultValue?: string | number;
   required?: boolean;
+  /** Kotak pencariannya selalu ada, juga di daftar pendek. */
+  hasSearch?: boolean;
   onChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
 }) {
   const id = useId();
@@ -134,6 +137,7 @@ export function SelectField({
           label={label}
           options={options}
           current={current}
+          hasSearch={hasSearch ?? options.length > SEARCHABLE}
           onPick={(picked) => {
             if (picked !== current) changeValue(select.current!, picked);
             popup.close();
@@ -148,11 +152,13 @@ function Options({
   label,
   options,
   current,
+  hasSearch,
   onPick,
 }: {
   label: string;
   options: SelectOption[];
   current: string;
+  hasSearch: boolean;
   onPick: (value: string) => void;
 }) {
   const id = useId();
@@ -211,7 +217,7 @@ function Options({
 
   return (
     <div onKeyDown={onKeyDown} className="flex min-h-0 flex-col">
-      {options.length > SEARCHABLE && (
+      {hasSearch && (
         <label className="mb-2 flex h-11 shrink-0 items-center gap-2.5 rounded-[14px] bg-field px-3 text-muted focus-within:ring-2 focus-within:ring-primary">
           <Icon name="search" size={18} />
           <input

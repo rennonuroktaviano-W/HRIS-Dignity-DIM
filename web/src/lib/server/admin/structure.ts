@@ -12,6 +12,7 @@ import type { CurrentUser } from "../auth";
 import { execute, isDuplicate, query, transaction } from "../db";
 import { NO_DIVISION } from "../org-names.mjs";
 import { PICTURE } from "../pictures";
+import { saveTargets } from "./coordination-targets";
 import { parseId, readId } from "./id";
 
 const MAX_PEOPLE = 500;
@@ -410,6 +411,7 @@ export async function savePlacement(
         db,
       );
     }
+    await saveTargets(user, id, form, db);
   });
 }
 

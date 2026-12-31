@@ -24,6 +24,8 @@ export function CoordinationList({
       title: "Juga melapor ke",
       rows: data.coordinations
         .filter(({ from }) => isSameEnd(from, end))
+        // Milik orang ke orang sudah ada di isian "Koordinasi kepada".
+        .filter(({ to }) => end.type === "division" || to.type === "division")
         .map(({ id, to, note }) => ({ id, other: to, note })),
     },
     {

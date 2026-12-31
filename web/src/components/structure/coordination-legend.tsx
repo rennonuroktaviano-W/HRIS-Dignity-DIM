@@ -18,11 +18,13 @@ export function LineSample({ isDashed = false }: { isDashed?: boolean }) {
 /** Arti garisnya, dan tombol untuk menyembunyikan garis koordinasi. */
 export function CoordinationLegend({
   hasCommand,
+  isEmpty,
   isShown,
   onChange,
 }: {
   /** Hanya pohon yang menggambar garis komando. */
   hasCommand: boolean;
+  isEmpty: boolean;
   isShown: boolean;
   onChange: (isShown: boolean) => void;
 }) {
@@ -47,6 +49,11 @@ export function CoordinationLegend({
         />
         Tampilkan garis koordinasi
       </label>
+      {isEmpty && (
+        <p className="w-full text-sm font-normal text-muted">
+          Belum ada garis koordinasi. Klik orangnya, lalu isi Koordinasi kepada.
+        </p>
+      )}
     </div>
   );
 }

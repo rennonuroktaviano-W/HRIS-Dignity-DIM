@@ -111,13 +111,12 @@ export function OrgStructure({
           </button>
         </div>
       </div>
-      {data.coordinations.length > 0 && (
-        <CoordinationLegend
-          hasCommand={mode === "pohon"}
-          isShown={hasLines}
-          onChange={setHasLines}
-        />
-      )}
+      <CoordinationLegend
+        hasCommand={mode === "pohon"}
+        isEmpty={data.coordinations.length === 0}
+        isShown={hasLines}
+        onChange={setHasLines}
+      />
       <View
         data={data}
         tree={tree}

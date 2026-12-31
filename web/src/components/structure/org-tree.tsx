@@ -26,13 +26,14 @@ export function OrgTree({
 }: StructureViewProps) {
   const { root, cards } = tree;
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const { placed, branches, bounds } = useMemo(
+  const layout = useMemo(
     () => layoutOrgTree(root, collapsed),
     [root, collapsed],
   );
+  const { placed, branches, bounds } = layout;
   const lines = useMemo(
-    () => layoutTreeLines(coordinations, tree, placed),
-    [coordinations, tree, placed],
+    () => layoutTreeLines(coordinations, tree, layout),
+    [coordinations, tree, layout],
   );
   const panZoom = usePanZoom(bounds);
   const { centerOn } = panZoom;

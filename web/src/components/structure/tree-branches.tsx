@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { pointsPath } from "@/utils/coordination";
 import type { Branch, PlacedNode } from "@/utils/org-tree";
 
 export const LEAF = "M0 0C5-10 18-11 24-1C17 8 6 8 0 0Z";
@@ -8,6 +9,9 @@ const LEAF_COLORS = [
   "fill-deep-light",
   "fill-highlight",
 ];
+
+/** Tebal garis komando. */
+const LINE = 4;
 
 /** Daun yang mengelilingi kotak BOD, seperti tajuk pohon. */
 function crownLeaves({ x, y, width, height }: PlacedNode) {
@@ -47,6 +51,11 @@ export const TreeBranches = memo(function TreeBranches({
   /** Jeda tumbuh per tingkat dalam detik. Null berarti tanpa animasi. */
   levelDelay: number | null;
 }) {
+  const isLit = ({ keys }: Branch) => keys.some((key) => path.has(key));
+  // Garis yang menyala digambar terakhir, supaya tidak tertutup garis lain.
+  const ordered = branches
+    .map((branch, index) => ({ branch, index }))
+    .sort((a, b) => Number(isLit(a.branch)) - Number(isLit(b.branch)));
   return (
     <svg
       aria-hidden="true"
@@ -54,6 +63,7 @@ export const TreeBranches = memo(function TreeBranches({
       height={1}
       fill="none"
       strokeLinecap="round"
+      strokeLinejoin="round"
       className="pointer-events-none absolute top-0 left-0 overflow-visible"
     >
       <g
@@ -72,44 +82,40 @@ export const TreeBranches = memo(function TreeBranches({
           />
         ))}
       </g>
-      {branches.map((branch, index) => {
-        const isLit = branch.keys.some((key) => path.has(key));
-        return (
-          <g key={branch.id}>
-            {/* Titik-titik menandai karyawan yang belum masuk divisi. */}
-            <path
-              d={branch.path}
-              className={isLit ? "stroke-content" : "stroke-primary"}
-              strokeWidth={branch.isLoose ? 5 : branch.width}
-              pathLength={branch.isLoose ? undefined : 1}
-              strokeDasharray={branch.isLoose ? "0.1 13" : 1}
-              style={
-                levelDelay === null
-                  ? undefined
-                  : {
-                      animation: `${branch.isLoose ? "appear" : "grow"} 0.4s ease-out ${branch.depth * levelDelay}s both`,
-                    }
-              }
-            />
-            {branch.leaf && (
-              <g
-                transform={`translate(${branch.leaf.x} ${branch.leaf.y}) scale(${branch.leaf.side * 1.3} 1.3)`}
-              >
-                <path
-                  d={LEAF}
-                  className={LEAF_COLORS[index % LEAF_COLORS.length]}
-                  transform="rotate(-28)"
-                />
-                <path
-                  d={LEAF}
-                  className={LEAF_COLORS[(index + 1) % LEAF_COLORS.length]}
-                  transform="rotate(-78) scale(0.7)"
-                />
-              </g>
-            )}
-          </g>
-        );
-      })}
+      {ordered.map(({ branch, index }) => (
+        <g key={branch.id}>
+          <path
+            d={pointsPath(branch.points)}
+            className={isLit(branch) ? "stroke-content" : "stroke-primary"}
+            strokeWidth={LINE}
+            pathLength={1}
+            strokeDasharray={1}
+            style={
+              levelDelay === null
+                ? undefined
+                : {
+                    animation: `grow 0.4s ease-out ${branch.depth * levelDelay}s both`,
+                  }
+            }
+          />
+          {branch.leaf && (
+            <g
+              transform={`translate(${branch.leaf.x} ${branch.leaf.y}) scale(${branch.leaf.side * 1.3} 1.3)`}
+            >
+              <path
+                d={LEAF}
+                className={LEAF_COLORS[index % LEAF_COLORS.length]}
+                transform="rotate(-28)"
+              />
+              <path
+                d={LEAF}
+                className={LEAF_COLORS[(index + 1) % LEAF_COLORS.length]}
+                transform="rotate(-78) scale(0.7)"
+              />
+            </g>
+          )}
+        </g>
+      ))}
     </svg>
   );
 });

@@ -4,6 +4,7 @@ import type {
   OrgDivision,
   OrgPerson,
 } from "@/types/structure";
+import type { Point } from "./coordination";
 
 export type OrgNode = {
   key: string;
@@ -158,7 +159,8 @@ function sizeOf(node: OrgNode) {
     height: header + people + padding * 2,
   };
 }
-const GAP_X = 28;
+/** Cukup lebar untuk garis koordinasi yang lewat di antara kartu. */
+const GAP_X = 44;
 const GAP_Y = 104;
 const ROW = 98;
 /** Jarak antara daun kiri dan kanan di satu ranting. */
@@ -176,15 +178,16 @@ export type PlacedNode = {
 
 export type Branch = {
   id: string;
-  path: string;
-  width: number;
+  /** Titik-titik garis lurusnya, dari atas ke bawah. */
+  points: Point[];
   depth: number;
   /** Simpul yang dilewati cabang ini. */
   keys: string[];
-  isLoose: boolean;
   /** Letak daun hiasan di ujung cabang. */
   leaf: { x: number; y: number; side: 1 | -1 } | null;
 };
+
+export type Box = { x: number; y: number; width: number; height: number };
 
 type Block =
   | { type: "branch"; node: OrgNode; width: number }
@@ -194,6 +197,8 @@ type Block =
 export function layoutOrgTree(root: OrgNode, collapsed: ReadonlySet<string>) {
   const placed: PlacedNode[] = [];
   const branches: Branch[] = [];
+  /** Lorong di antara dua kolom anggota, tempat batang dan rantingnya. */
+  const stems: Box[] = [];
 
   const isOpen = (node: OrgNode) =>
     node.children.length > 0 && !collapsed.has(node.key);
@@ -237,16 +242,19 @@ export function layoutOrgTree(root: OrgNode, collapsed: ReadonlySet<string>) {
     return Math.max(sizeOf(node).width, total(blocksOf(node)));
   }
 
-  const thickness = (size: number) => 4 + Math.min(20, Math.sqrt(size) * 3.6);
-
   function place(node: OrgNode, center: number, y: number, depth: number) {
     const { width, height } = sizeOf(node);
     placed.push({ node, x: center - width / 2, y, width, height, depth });
     const blocks = blocksOf(node);
     const bottom = y + height;
     const childY = bottom + GAP_Y;
-    const curve = (x: number, end: number) =>
-      `M${center} ${bottom}C${center} ${bottom + GAP_Y * 0.62} ${x} ${bottom + GAP_Y * 0.38} ${x} ${end}`;
+    /** Turun, mendatar di tengah jarak antar tingkat, lalu turun lagi. */
+    const elbow = (x: number, end: number): Point[] => [
+      { x: center, y: bottom },
+      { x: center, y: bottom + GAP_Y / 2 },
+      { x, y: bottom + GAP_Y / 2 },
+      { x, y: end },
+    ];
     let left = center - total(blocks) / 2;
     for (const block of blocks) {
       const x = left + block.width / 2;
@@ -254,26 +262,27 @@ export function layoutOrgTree(root: OrgNode, collapsed: ReadonlySet<string>) {
       if (block.type === "branch") {
         branches.push({
           id: block.node.key,
-          path: curve(x, childY),
-          width: thickness(block.node.size),
+          points: elbow(x, childY),
           depth,
           keys: [block.node.key],
-          isLoose: block.node.kind === "loose",
           leaf: { x, y: childY - 20, side: x < center ? -1 : 1 },
         });
         place(block.node, x, childY, depth + 1);
         continue;
       }
-      const isLoose = node.kind === "loose";
       const rowY = (index: number) =>
         childY + Math.floor(index / 2) * ROW + CARD.height / 2;
+      stems.push({
+        x: x - STEM_GAP / 2,
+        y: childY,
+        width: STEM_GAP,
+        height: rowY(block.leaves.length - 1) + CARD.height / 2 - childY,
+      });
       branches.push({
         id: `stem-${block.leaves[0].key}`,
-        path: `${curve(x, childY)}L${x} ${rowY(block.leaves.length - 1) - 30}`,
-        width: thickness(block.leaves.length),
+        points: elbow(x, rowY(block.leaves.length - 1)),
         depth,
         keys: block.leaves.map(({ key }) => key),
-        isLoose,
         leaf: null,
       });
       block.leaves.forEach((leaf, index) => {
@@ -282,11 +291,12 @@ export function layoutOrgTree(root: OrgNode, collapsed: ReadonlySet<string>) {
         const twigX = x + (side * STEM_GAP) / 2;
         branches.push({
           id: leaf.key,
-          path: `M${x} ${twigY - 30}Q${x} ${twigY} ${twigX} ${twigY}`,
-          width: 5,
+          points: [
+            { x, y: twigY },
+            { x: twigX, y: twigY },
+          ],
           depth: depth + 0.6 + Math.floor(index / 2) * 0.25,
           keys: [leaf.key],
-          isLoose,
           leaf: { x: x + side * 14, y: twigY - 9, side },
         });
         placed.push({
@@ -304,5 +314,10 @@ export function layoutOrgTree(root: OrgNode, collapsed: ReadonlySet<string>) {
   const left = Math.min(...placed.map(({ x }) => x));
   const right = Math.max(...placed.map(({ x, width }) => x + width));
   const height = Math.max(...placed.map((item) => item.y + item.height));
-  return { placed, branches, bounds: { left, width: right - left, height } };
+  return {
+    placed,
+    branches,
+    stems,
+    bounds: { left, width: right - left, height },
+  };
 }
