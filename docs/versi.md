@@ -1,6 +1,6 @@
 # Versi
 
-Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.14.0**.
+Web admin dan aplikasi karyawan memakai nomor versi yang sama. Versi sekarang **2.15.0**.
 
 ## Arti angkanya
 
@@ -18,6 +18,7 @@ Nomor sebelum 2.4.0 disusun belakangan dari riwayat commit. APK yang dibangun se
 
 | Versi | Tanggal | Isi |
 | --- | --- | --- |
+| 2.15.0 | 1 Januari 2027 | Cuti dan izin dikirim ke head divisi atau head pengganti yang dipilih HR |
 | 2.14.0 | 31 Desember 2026 | Garis komando dan koordinasi di mode Pohon jadi lurus, serta isian Koordinasi kepada di panel karyawan |
 | 2.13.0 | 30 Desember 2026 | Data barang lengkap per unit: nomor barang, serial number, warna, dan foto |
 | 2.12.0 | 30 Desember 2026 | Cuti dan izin bisa dikirim ke head divisi, karyawan pilihan, atau HR |

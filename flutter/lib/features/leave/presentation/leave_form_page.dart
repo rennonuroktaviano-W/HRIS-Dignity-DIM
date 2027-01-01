@@ -16,7 +16,6 @@ import '../../../shared/widgets/option_chips.dart';
 import '../../../shared/widgets/photo_field.dart';
 import '../../../shared/widgets/popups.dart';
 import '../domain/leave_request.dart';
-import 'approver_page.dart';
 import 'leave_labels.dart';
 import 'leave_sent_page.dart';
 
@@ -33,9 +32,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
   final _reason = TextEditingController();
 
   LeaveType _type = LeaveType.annual;
-  LeaveApprover _sendTo = LeaveApprover.hr;
-  Colleague? _approver;
-  bool _approverMissing = false;
+  LeaveApprover? _picked;
   DateTime? _start;
   DateTime? _end;
   String? _dateError;
@@ -77,17 +74,6 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
     });
   }
 
-  Future<void> _pickApprover() async {
-    FocusScope.of(context).unfocus();
-    final picked = await Navigator.of(context)
-        .push(AppRoutes.open<Colleague>(const ApproverPage()));
-    if (picked == null || !mounted) return;
-    setState(() {
-      _approver = picked;
-      _approverMissing = false;
-    });
-  }
-
   void _changeType(LeaveType type) {
     final today = dateOnly(AppStateScope.read(context).now);
     setState(() {
@@ -123,17 +109,8 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
     if (_sending) return;
     final state = AppStateScope.read(context);
     final dateError = _validateDates(state);
-    final approverMissing =
-        _sendTo == LeaveApprover.employee && _approver == null;
-    setState(() {
-      _dateError = dateError;
-      _approverMissing = approverMissing;
-    });
-    if (!_formKey.currentState!.validate() ||
-        dateError != null ||
-        approverMissing) {
-      return;
-    }
+    setState(() => _dateError = dateError);
+    if (!_formKey.currentState!.validate() || dateError != null) return;
 
     FocusScope.of(context).unfocus();
     setState(() => _sending = true);
@@ -144,8 +121,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
           start: _start!,
           end: _end!,
           reason: _reason.text.trim(),
-          sendTo: _sendTo,
-          approver: _sendTo == LeaveApprover.employee ? _approver : null,
+          sendTo: _recipient(state.leave),
           photo: _photo,
         ),
       );
@@ -164,49 +140,41 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
     );
   }
 
-  /// Head divisi, rekan pilihan, atau HR.
-  Widget _recipient(LeaveOverview leave) {
-    final head = leave.head;
-    final isHead = leave.team?.division.isNotEmpty ?? false;
+  /// Head divisi lebih dulu. HR hanya kalau keduanya belum ada.
+  LeaveApprover _recipient(LeaveOverview leave) =>
+      [
+        ?_picked,
+        LeaveApprover.head,
+        LeaveApprover.deputy,
+      ].where((approver) => leave.approverName(approver) != null).firstOrNull ??
+      LeaveApprover.hr;
+
+  Widget _recipientField(LeaveOverview leave) {
+    final recipient = _recipient(leave);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
         const Text('Kirim ke siapa?', style: AppText.item),
         OptionTiles(
-          options: LeaveApprover.values,
+          options: const [LeaveApprover.head, LeaveApprover.deputy],
+          columns: 2,
           labelOf: (approver) => approver.label,
-          iconOf: (approver) => switch (approver) {
-            LeaveApprover.head => Icons.supervisor_account_outlined,
-            LeaveApprover.employee => Icons.person_outline_rounded,
-            LeaveApprover.hr => Icons.support_agent_rounded,
-          },
-          descriptionOf: (approver) => switch (approver) {
-            LeaveApprover.head =>
-              head?.name ?? (isHead ? 'Kamu head-nya' : 'Belum ada'),
-            LeaveApprover.employee => 'Pilih rekan',
-            LeaveApprover.hr => 'Tim HR kantor',
-          },
-          isEnabled: (approver) =>
-              approver != LeaveApprover.head || head != null,
-          selected: _sendTo,
-          onChanged: (approver) => setState(() => _sendTo = approver),
+          iconOf: (approver) => approver == LeaveApprover.head
+              ? Icons.supervisor_account_outlined
+              : Icons.person_outline_rounded,
+          descriptionOf: (approver) =>
+              leave.approverName(approver) ??
+              (leave.ownRole == approver ? 'Kamu sendiri' : 'Belum ada'),
+          isEnabled: (approver) => leave.approverName(approver) != null,
+          selected: recipient,
+          onChanged: (approver) => setState(() => _picked = approver),
         ),
-        if (_sendTo == LeaveApprover.employee)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PickerField(
-                label: 'Karyawan yang menyetujui',
-                icon: Icons.person_outline_rounded,
-                value: _approver?.name,
-                hasError: _approverMissing,
-                onTap: _pickApprover,
-              ),
-              FieldError(
-                _approverMissing ? 'Pilih karyawan yang menyetujui' : null,
-              ),
-            ],
+        if (recipient == LeaveApprover.hr)
+          const Text(
+            'Belum ada yang bisa dipilih untukmu, jadi pengajuan ini '
+            'diperiksa HR.',
+            style: AppText.caption,
           ),
       ],
     );
@@ -267,7 +235,7 @@ class _LeaveFormPageState extends State<LeaveFormPage> {
               FieldError(_dateError),
             ],
           ),
-          _recipient(state.leave),
+          _recipientField(state.leave),
           AppField(
             label: 'Alasan',
             hint: 'Contoh: acara keluarga',

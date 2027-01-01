@@ -76,7 +76,7 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 
 `database/019_persetujuan_head_divisi.sql` menambah kolom `send_to` di `leave_requests` untuk pengajuan ke HR atau head divisi.
 
-`database/028_persetujuan_karyawan.sql` menambah kolom `approver_id` di `leave_requests` untuk pengajuan ke rekan kerja pilihan.
+`database/028_persetujuan_karyawan.sql` menambah kolom `approver_id` di `leave_requests` untuk pengajuan ke rekan kerja pilihan. Pilihan itu sudah diganti head pengganti, kolomnya hanya untuk pengajuan lama.
 
 `database/020_lampiran_pengumuman.sql` mengizinkan lampiran di pengumuman.
 
@@ -93,6 +93,8 @@ Untuk database yang dibuat sebelum 002 ada, jalankan juga `database/002_tanggal_
 `database/026_peminjaman_barang.sql` membuat tabel `facility_items` dan `facility_loans` untuk peminjaman barang kantor.
 
 `database/029_unit_barang.sql` menambah data barang yang lengkap, tabel `facility_units` untuk nomor barang, serial number, warna, dan kondisi tiap unit, serta `facility_loan_units` untuk unit yang diserahkan. Barang lama tetap bisa dipinjam dengan stoknya, tetapi unitnya harus diisi sebelum diserahkan.
+
+`database/030_head_pengganti.sql` menambah kolom `deputy_head_id` di `divisions` untuk head pengganti, yang memutuskan cuti dan izin saat head divisi tidak masuk.
 
 `database/027_data_karyawan_lengkap.sql` membuat delapan tabel `employee_*` untuk data pribadi, alamat, keluarga, pendidikan, kontrak dan gaji, kenaikan gaji, aset, serta karyawan keluar.
 
@@ -192,9 +194,8 @@ Semua alamat diawali `/api/v1`. Selain login, setiap permintaan memakai header `
 | GET | `/company` | Profil dan logo perusahaan |
 | POST | `/attendance/location` | Cek jarak ke kantor, beserta titik kantornya |
 | GET, POST | `/attendance` | Riwayat bulan ini, kirim absen dan selfie |
-| GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan ke HR, head divisi, atau rekan kerja |
-| GET | `/leave/approvers` | Rekan kerja yang bisa dipilih untuk menyetujui |
-| POST | `/leave/team/{id}` | Keputusan head divisi atau rekan yang dipilih |
+| GET, POST | `/leave` | Sisa cuti dan pengajuan, kirim pengajuan ke head divisi atau head pengganti. HR hanya kalau keduanya belum ada |
+| POST | `/leave/team/{id}` | Keputusan head divisi atau head pengganti |
 | GET, POST, DELETE | `/resign` | Riwayat, kirim, dan batalkan pengajuan resign |
 | GET | `/regulations` | Bab dan pasal peraturan, serta tautan PDF yang berlaku satu jam |
 | GET, POST | `/tickets` | Daftar tiket sendiri, buat tiket |

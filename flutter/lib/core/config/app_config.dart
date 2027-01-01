@@ -2,7 +2,7 @@ abstract final class AppConfig {
   static const appName = 'Dignity HRIS';
 
   /// Sama dengan `version` di pubspec.yaml, lihat `docs/versi.md`.
-  static const version = '2.14.0';
+  static const version = '2.15.0';
 
   /// Server lain dipilih melalui `--dart-define=API_BASE_URL=...`.
   static const apiBaseUrl = String.fromEnvironment(

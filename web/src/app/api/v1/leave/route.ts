@@ -26,6 +26,5 @@ export const POST = handle(async (request) => {
       LEAVE_APPROVERS,
       "Tujuan pengajuan tidak dikenal",
     ),
-    approverId: form.get("approverId"),
   });
 });

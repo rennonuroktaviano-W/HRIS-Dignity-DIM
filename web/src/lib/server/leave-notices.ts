@@ -44,7 +44,7 @@ export async function notifyLeaveDecision(id: number) {
   );
 }
 
-/** Kabar untuk head divisi atau rekan yang diminta memutuskan. */
+/** Kabar untuk head divisi atau head pengganti yang diminta memutuskan. */
 export async function notifyApprover(id: number) {
   const request = await findRequest(id);
   if (request.approver_id === null) return;

@@ -8,6 +8,13 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 
 type Row = Awaited<ReturnType<typeof listLeave>>["rows"][number];
 
+const APPROVER: Record<Row["sendTo"], string> = {
+  head: "Head divisi",
+  deputy: "Head pengganti",
+  employee: "Karyawan",
+  hr: "HR",
+};
+
 const columns =
   "lg:grid-cols-[1.6fr_0.6fr_2fr_0.7fr_1fr] lg:items-center lg:gap-4";
 
@@ -49,7 +56,7 @@ export function LeaveList({ rows }: { rows: Row[] }) {
                 </Tag>
                 {row.approver && (
                   <span className="text-[13px] text-muted">
-                    {row.sendTo === "head" ? "Head divisi" : "Karyawan"}:{" "}
+                    {APPROVER[row.sendTo]}:{" "}
                     {row.approver}
                   </span>
                 )}

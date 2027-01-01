@@ -201,12 +201,9 @@ void main() {
               'holidays': ['2027-01-01'],
               'requests': <Object>[],
               'head': {'name': 'Sari', 'position': 'Head'},
+              'deputy': {'name': 'Rina', 'position': 'Staf'},
+              'ownRole': null,
               'team': null,
-            },
-            '/leave/approvers' => {
-              'employees': [
-                {'id': 8, 'name': 'Rina', 'position': 'Staf', 'picture': null},
-              ],
             },
             '/leave/team/3' => {
               'balances': <Object>[],
@@ -701,24 +698,22 @@ void main() {
     expect(requests.last.method, 'DELETE');
   });
 
-  test('cuti dikirim ke rekan pilihan', () async {
+  test('cuti dikirim ke head pengganti', () async {
     final state = buildState();
     await state.signIn(companyCode: 'dim01', name: 'Budi', password: 'p');
-    final [colleague] = await state.leaveApprovers();
-    expect(colleague.name, 'Rina');
+    expect(state.leave.deputy?.name, 'Rina');
+    expect(state.leave.ownRole, isNull);
     await state.submitLeave(
       LeaveDraft(
         type: LeaveType.annual,
         start: DateTime(2027, 1, 4),
         end: DateTime(2027, 1, 4),
         reason: 'Acara',
-        sendTo: LeaveApprover.employee,
-        approver: colleague,
+        sendTo: LeaveApprover.deputy,
       ),
     );
     final body = latin1.decode(requests.last.bodyBytes);
-    expect(body, contains('name="sendTo"\r\n\r\nemployee'));
-    expect(body, contains('name="approverId"\r\n\r\n8'));
+    expect(body, contains('name="sendTo"\r\n\r\ndeputy'));
   });
 
   test('head divisi memutuskan cuti anggotanya', () async {

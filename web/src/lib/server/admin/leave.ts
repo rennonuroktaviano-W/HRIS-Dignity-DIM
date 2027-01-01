@@ -47,7 +47,7 @@ export async function listLeave(
     status: LeaveStatus;
     has_photo: number;
     sendTo: LeaveApprover;
-    /** Head divisi atau rekan yang ditunggu keputusannya. */
+    /** Head divisi atau head pengganti yang ditunggu keputusannya. */
     approver: string | null;
   }>(
     `SELECT r.id, e.name, ${PICTURE}, e.position, r.type, r.start_on AS start,

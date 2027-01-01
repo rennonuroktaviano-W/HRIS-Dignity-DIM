@@ -272,21 +272,22 @@ class FakeBackend implements HrisBackend {
     return LeaveOverview(
       balances: {year: _balance(year, 4), year + 1: _balance(year + 1, 0)},
       requests: List.of(_requests),
-      head: _leadsDivision
+      head: _leadsDivision || _hasNoDivision
           ? null
           : (name: 'Sari Wulandari', position: 'Head operasional'),
+      deputy: _hasNoDivision
+          ? null
+          : (name: 'Tono Hidayat', position: 'Staf lapangan'),
+      ownRole: _leadsDivision ? LeaveApprover.head : null,
       team: _leadsDivision ? (division: 'Operasional', requests: _team) : null,
     );
   }
 
-  @override
-  Future<List<Colleague>> leaveApprovers() async => const [
-    Colleague(id: 11, name: 'Rina Marlina', position: 'Staf klaim'),
-    Colleague(id: 12, name: 'Tono Hidayat', position: 'Staf lapangan'),
-  ];
-
   /// Kode perusahaan "head" membuka layar persetujuan head divisi.
   bool get _leadsDivision => _companyCode == 'HEAD';
+
+  /// Kode perusahaan "baru" belum mengatur divisi karyawannya.
+  bool get _hasNoDivision => _companyCode == 'BARU';
 
   @override
   Future<LeaveOverview> reviewLeave(
@@ -348,7 +349,7 @@ class FakeBackend implements HrisBackend {
         sendTo: draft.sendTo,
         approver: switch (draft.sendTo) {
           LeaveApprover.head => 'Sari Wulandari',
-          LeaveApprover.employee => draft.approver!.name,
+          LeaveApprover.deputy => 'Tono Hidayat',
           LeaveApprover.hr => null,
         },
       ),

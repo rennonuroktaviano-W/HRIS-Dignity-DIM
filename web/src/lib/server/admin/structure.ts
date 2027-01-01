@@ -42,7 +42,7 @@ export async function listStructure(
       company,
     ),
     query<OrgDivision>(
-      `SELECT id, name, head_id AS headId
+      `SELECT id, name, head_id AS headId, deputy_head_id AS deputyHeadId
        FROM divisions WHERE company_id = ? ORDER BY name`,
       company,
     ),
@@ -268,6 +268,10 @@ export async function saveDivision(
 ) {
   const name = readName(form.get("name"), "Isi nama divisi");
   const headId = optionalId(form.get("headId"));
+  const deputyHeadId = optionalId(form.get("deputyHeadId"));
+  if (deputyHeadId !== null && deputyHeadId === headId) {
+    throw invalid("Head pengganti harus orang yang berbeda dari head divisi");
+  }
   const members = readMembers(form);
   if (headId !== null) members.delete(headId);
   await change(user, async (db) => {
@@ -295,9 +299,17 @@ export async function saveDivision(
     await moveTo(user, [...members], name, db);
     // Head memimpin seluruh divisi, jadi tidak berada di satu departemen.
     if (headId !== null) await moveTo(user, [headId], name, db, null);
+    if (deputyHeadId !== null) {
+      const [deputy] = await query(
+        "SELECT id FROM employees WHERE id = ? AND company_id = ? AND is_active",
+        [deputyHeadId, user.companyId],
+        db,
+      );
+      if (!deputy) throw invalid("Head pengganti tidak aktif atau tidak dikenal");
+    }
     await execute(
-      "UPDATE divisions SET head_id = ? WHERE id = ?",
-      [headId, divisionId],
+      "UPDATE divisions SET head_id = ?, deputy_head_id = ? WHERE id = ?",
+      [headId, deputyHeadId, divisionId],
       db,
     );
   });
@@ -400,8 +412,10 @@ export async function savePlacement(
     );
     if (isHead) {
       await execute(
-        "UPDATE divisions SET head_id = ? WHERE id = ?",
-        [id, divisionId],
+        `UPDATE divisions
+         SET head_id = ?, deputy_head_id = NULLIF(deputy_head_id, ?)
+         WHERE id = ?`,
+        [id, id, divisionId],
         db,
       );
     } else {

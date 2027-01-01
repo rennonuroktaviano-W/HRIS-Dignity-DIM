@@ -7,7 +7,7 @@ import { APPROVER_OF_LEAVE, WAITS_FOR_HR } from "../division-head";
 
 const MAX_NOTE = 500;
 
-/** Keputusan HR, head divisi, atau rekan yang dipilih. Penolakan wajib disertai alasan. */
+/** Keputusan HR, head divisi, atau head pengganti. Penolakan wajib disertai alasan. */
 export function readDecision(value: unknown, note: unknown) {
   const decision = choice<Decision>(
     value,

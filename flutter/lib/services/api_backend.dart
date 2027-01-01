@@ -236,25 +236,10 @@ class ApiBackend implements HrisBackend {
         'end': jsonDate(draft.end),
         'reason': draft.reason,
         'sendTo': draft.sendTo.name,
-        if (draft.approver case final approver?) 'approverId': '${approver.id}',
       },
       files: {'attachment': ?draft.photo},
     ),
   );
-
-  @override
-  Future<List<Colleague>> leaveApprovers() async => [
-    for (final json in jsonList(
-      await _api.request('GET', 'leave/approvers') as Json,
-      'employees',
-    ))
-      Colleague(
-        id: json['id']! as int,
-        name: json['name']! as String,
-        position: json['position']! as String,
-        picture: _picture(json),
-      ),
-  ];
 
   @override
   Future<LeaveOverview> reviewLeave(
@@ -507,13 +492,9 @@ class ApiBackend implements HrisBackend {
         for (final date in response['holidays']! as List) jsonTime(date),
       },
       requests: jsonList(response, 'requests').map(_leaveRequest).toList(),
-      head: switch (response['head']) {
-        final Json head => (
-          name: head['name']! as String,
-          position: head['position']! as String,
-        ),
-        _ => null,
-      },
+      head: _approver(response['head']),
+      deputy: _approver(response['deputy']),
+      ownRole: LeaveApprover.values.asNameMap()[response['ownRole']],
       team: switch (response['team']) {
         final Json team => (
           division: team['division']! as String,
@@ -537,6 +518,14 @@ class ApiBackend implements HrisBackend {
     );
   }
 
+  static LeaveApproverPerson? _approver(Object? body) => switch (body) {
+    final Json person => (
+      name: person['name']! as String,
+      position: person['position']! as String,
+    ),
+    _ => null,
+  };
+
   LeaveRequest _leaveRequest(Json json) => LeaveRequest(
     type: LeaveType.values.byName(json['type']! as String),
     start: jsonTime(json['start']),
@@ -545,7 +534,10 @@ class ApiBackend implements HrisBackend {
     reason: json['reason']! as String,
     submittedAt: jsonTime(json['submittedAt']),
     status: LeaveStatus.values.byName(json['status']! as String),
-    sendTo: LeaveApprover.values.byName(json['sendTo'] as String? ?? 'head'),
+    // Pengajuan lama bisa dikirim ke rekan. Namanya tetap ada di `approver`.
+    sendTo:
+        LeaveApprover.values.asNameMap()[json['sendTo'] ?? 'head'] ??
+        LeaveApprover.hr,
     approver: json['approver'] as String?,
     reviewer: json['reviewer'] as String?,
     reviewNote: json['reviewNote'] as String?,

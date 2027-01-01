@@ -1038,3 +1038,57 @@
 **Commit terkait:**
 
 - Menambahkan isian koordinasi dan garis lurus di struktur
+
+## 1 Januari 2027
+
+### Project: HRIS Dignity DIM
+
+**Modul/Halaman:** Cuti dan izin, serta Struktur di web admin
+
+**Ringkasan:**
+
+- Cuti dan izin sekarang hanya dikirim ke head divisi atau head pengganti yang dipilih HR. Versi naik ke 2.15.0.
+
+#### Fixed
+
+- Tidak ada perubahan pada kategori ini.
+
+#### Add
+
+- **Struktur**
+  - [x] Isian Head pengganti di form divisi, dipilih HR dari semua karyawan aktif.
+
+#### UI Update
+
+- **Cuti dan izin**
+  - [x] Pilihan tujuan di aplikasi karyawan menjadi dua: Head divisi dan Head pengganti, masing-masing dengan nama orangnya.
+  - [x] Pilihan Karyawan dan HR dihapus, termasuk halaman pilih rekan.
+  - [x] Web admin menampilkan nama head pengganti yang ditunggu keputusannya.
+
+#### Logic Update
+
+- **Cuti dan izin**
+  - [x] Head divisi terpilih lebih dulu. Cuti milik head sendiri bisa dikirim ke penggantinya.
+  - [x] Kalau divisinya belum punya head dan pengganti, pengajuan otomatis diperiksa HR.
+  - [x] Head pengganti mendapat notifikasi, lalu bisa menyetujui atau menolak dengan alasan.
+  - [x] Head pengganti harus orang yang berbeda dari head divisi.
+
+#### Backend Update
+
+- **Cuti dan izin**
+  - [x] Pengajuan langsung ke HR ditolak selama head atau penggantinya ada.
+  - [x] API `/leave/approvers` dihapus karena karyawan tidak lagi memilih rekan.
+  - [x] Pengajuan lama yang dikirim ke rekan tetap bisa diputuskan.
+
+#### Database Update
+
+- **Struktur dan cuti**
+  - [x] `030_head_pengganti.sql` menambah kolom `deputy_head_id` di `divisions` dan tujuan `deputy` di `leave_requests`, sudah dijalankan di `hris_v2`.
+
+#### Integration Update
+
+- Tidak ada perubahan pada kategori ini.
+
+**Commit terkait:**
+
+- Mengubah tujuan cuti menjadi head divisi dan head pengganti

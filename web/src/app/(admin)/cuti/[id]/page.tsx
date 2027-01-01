@@ -54,6 +54,7 @@ export default async function LeaveDetailPage({
                 {
                   hr: "HR",
                   head: `Head divisi${leave.approver ? `, ${leave.approver}` : " (belum ada)"}`,
+                  deputy: `Head pengganti${leave.approver ? `, ${leave.approver}` : " (belum ada)"}`,
                   employee: `Karyawan${leave.approver ? `, ${leave.approver}` : " (sudah tidak aktif)"}`,
                 }[leave.sendTo],
               ],

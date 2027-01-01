@@ -20,6 +20,8 @@ export type OrgDivision = {
   id: number;
   name: string;
   headId: number | null;
+  /** Memutuskan cuti anggotanya saat head sedang tidak masuk. */
+  deputyHeadId: number | null;
 };
 
 export type OrgPosition = {

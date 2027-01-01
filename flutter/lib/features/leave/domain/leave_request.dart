@@ -28,7 +28,9 @@ enum LeaveStatus {
 /// Yang memutuskan pengajuan cuti.
 enum LeaveApprover {
   head('Head divisi'),
-  employee('Karyawan'),
+  deputy('Head pengganti'),
+
+  /// Hanya kalau divisinya belum punya head dan head pengganti.
   hr('HR');
 
   const LeaveApprover(this.label);
@@ -61,27 +63,12 @@ class LeaveRequest {
 
   final LeaveApprover sendTo;
 
-  /// Nama head divisi atau rekan yang diminta memutuskan.
+  /// Nama head divisi atau head pengganti yang diminta memutuskan.
   final String? approver;
 
   /// Nama yang memutuskan pengajuan.
   final String? reviewer;
   final String? reviewNote;
-}
-
-/// Rekan kerja yang bisa dipilih untuk menyetujui cuti.
-class Colleague {
-  const Colleague({
-    required this.id,
-    required this.name,
-    required this.position,
-    this.picture,
-  });
-
-  final int id;
-  final String name;
-  final String position;
-  final ImageProvider? picture;
 }
 
 /// Pengajuan orang lain yang dikirim ke pengguna untuk diputuskan.
@@ -123,7 +110,6 @@ class LeaveDraft {
     required this.end,
     required this.reason,
     this.sendTo = LeaveApprover.hr,
-    this.approver,
     this.photo,
   });
 
@@ -132,9 +118,6 @@ class LeaveDraft {
   final DateTime end;
   final String reason;
   final LeaveApprover sendTo;
-
-  /// Diisi kalau dikirim ke karyawan.
-  final Colleague? approver;
   final Uint8List? photo;
 }
 
@@ -153,12 +136,16 @@ class LeaveBalance {
   int get available => (remaining - pending).clamp(0, quota);
 }
 
+typedef LeaveApproverPerson = ({String name, String position});
+
 class LeaveOverview {
   const LeaveOverview({
     this.balances = const {},
     this.holidays = const {},
     this.requests = const [],
     this.head,
+    this.deputy,
+    this.ownRole,
     this.team,
   });
 
@@ -170,11 +157,24 @@ class LeaveOverview {
   final List<LeaveRequest> requests;
 
   /// Kosong kalau divisinya belum punya head, atau ia sendiri head-nya.
-  final ({String name, String position})? head;
+  final LeaveApproverPerson? head;
+
+  /// Kosong kalau HR belum memilih head pengganti, atau ia sendiri orangnya.
+  final LeaveApproverPerson? deputy;
+
+  /// Peran pengguna di divisinya sendiri, kalau ia head atau penggantinya.
+  final LeaveApprover? ownRole;
 
   /// Kosong kalau tidak ada yang perlu ia putuskan. `division` berisi teks
   /// kosong kalau ia bukan head divisi.
   final ({String division, List<TeamLeave> requests})? team;
+
+  /// Nama orang yang dituju.
+  String? approverName(LeaveApprover approver) => switch (approver) {
+    LeaveApprover.head => head?.name,
+    LeaveApprover.deputy => deputy?.name,
+    LeaveApprover.hr => null,
+  };
 
   int workdays(DateTime start, DateTime end) =>
       countWorkdays(start, end, holidays: holidays);

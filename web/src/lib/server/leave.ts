@@ -3,17 +3,20 @@ import type { PoolConnection } from "mysql2/promise";
 import { ApiError, invalid } from "./api";
 import type { CurrentUser } from "./auth";
 import { execute, query, transaction } from "./db";
-import { APPROVER_OF_LEAVE, divisionHead } from "./division-head";
+import { APPROVER_OF_LEAVE, leaveApprovers } from "./division-head";
 import { listHolidays } from "./holidays";
 import { notifyApprover } from "./leave-notices";
-import { readApprover, teamLeave } from "./team-leave";
+import { teamLeave } from "./team-leave";
 import { addDays, isDate, localDate, toLocal, workdays } from "./time";
 import { removeUpload, saveUpload } from "./uploads";
 
 export const LEAVE_TYPES = ["annual", "permit", "sick"] as const;
-export const LEAVE_APPROVERS = ["hr", "head", "employee"] as const;
+/** HR hanya untuk karyawan yang divisinya belum punya head dan pengganti. */
+export const LEAVE_APPROVERS = ["head", "deputy", "hr"] as const;
 
-export type LeaveApprover = (typeof LEAVE_APPROVERS)[number];
+type LeaveTarget = (typeof LEAVE_APPROVERS)[number];
+/** Pengajuan lama masih ada yang dikirim ke rekan pilihan. */
+export type LeaveApprover = LeaveTarget | "employee";
 
 /** Jatah yang berlaku kalau HR belum mengisi tahun itu. */
 export const DEFAULT_QUOTA = 12;
@@ -50,7 +53,7 @@ export async function leaveBalance(
 export async function leaveOverview(user: CurrentUser) {
   const today = localDate(new Date(), user.timezone);
   const year = Number(today.slice(0, 4));
-  const [balances, holidays, requests, head, team] = await Promise.all([
+  const [balances, holidays, requests, approvers, team] = await Promise.all([
     Promise.all([
       leaveBalance(user.employeeId, year),
       leaveBalance(user.employeeId, year + 1),
@@ -82,14 +85,16 @@ export async function leaveOverview(user: CurrentUser) {
        ORDER BY r.created_at DESC, r.id DESC LIMIT 50`,
       [user.employeeId],
     ),
-    divisionHead(user.employeeId),
+    leaveApprovers(user.employeeId),
     teamLeave(user),
   ]);
   return {
     balances,
     holidays: holidays.map((holiday) => holiday.date),
-    // Kosong kalau divisinya belum punya head, atau ia sendiri head-nya.
-    head,
+    // Kosong kalau belum dipilih HR, atau ia sendiri orangnya.
+    head: approvers.head,
+    deputy: approvers.deputy,
+    ownRole: approvers.ownRole,
     // Kosong kalau tidak ada pengajuan yang perlu ia putuskan.
     team,
     requests: requests.map((request) => ({
@@ -117,9 +122,7 @@ export async function submitLeave(
     end: unknown;
     reason: string;
     attachment: File | null;
-    sendTo: LeaveApprover;
-    /** Rekan yang dipilih, hanya untuk tujuan `employee`. */
-    approverId: unknown;
+    sendTo: LeaveTarget;
   },
 ) {
   const { type, start, end, sendTo } = input;
@@ -146,11 +149,18 @@ export async function submitLeave(
     new Set(holidays.map((holiday) => holiday.date)),
   ).length;
   if (days === 0) throw invalid("Tanggal yang dipilih bukan hari kerja");
-  if (sendTo === "head" && !(await divisionHead(user.employeeId))) {
-    throw invalid("Divisimu belum punya head. Pilih tujuan lain, ya.");
+  const { head, deputy } = await leaveApprovers(user.employeeId);
+  if (sendTo === "hr" && (head || deputy)) {
+    throw invalid(
+      "Kirim ke head divisi atau head pengganti. Perbarui aplikasinya kalau pilihan itu belum ada.",
+    );
   }
-  const approverId =
-    sendTo === "employee" ? await readApprover(user, input.approverId) : null;
+  if (sendTo === "head" && !head) {
+    throw invalid("Divisimu belum punya head. Buka ulang halaman ini, ya.");
+  }
+  if (sendTo === "deputy" && !deputy) {
+    throw invalid("Divisimu belum punya head pengganti. Buka ulang halaman ini, ya.");
+  }
 
   const attachment = input.attachment
     ? await saveUpload(input.attachment, "lampiran")
@@ -195,8 +205,8 @@ export async function submitLeave(
       const { insertId } = await execute(
         `INSERT INTO leave_requests
            (employee_id, type, start_on, end_on, days, reason,
-            attachment_path, send_to, approver_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            attachment_path, send_to, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           user.employeeId,
           type,
@@ -206,7 +216,6 @@ export async function submitLeave(
           input.reason,
           attachment,
           sendTo,
-          approverId,
           now,
         ],
         db,

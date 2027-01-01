@@ -42,6 +42,13 @@ export function DivisionDialog({
       (a, b) =>
         Number(a.divisionId !== null) - Number(b.divisionId !== null),
     );
+  const people = [
+    { value: "", label: "Belum ada" },
+    ...data.people.map(({ id, name, position }) => ({
+      value: id,
+      label: `${name}, ${position}`,
+    })),
+  ];
   return (
     <Dialog
       title={division ? "Ubah divisi" : "Tambah divisi"}
@@ -68,13 +75,14 @@ export function DivisionDialog({
           name="headId"
           defaultValue={division?.headId ?? ""}
           hint="Otomatis masuk ke divisi ini."
-          options={[
-            { value: "", label: "Belum ada" },
-            ...data.people.map(({ id, name, position }) => ({
-              value: id,
-              label: `${name}, ${position}`,
-            })),
-          ]}
+          options={people}
+        />
+        <SelectField
+          label="Head pengganti"
+          name="deputyHeadId"
+          defaultValue={division?.deputyHeadId ?? ""}
+          hint="Menyetujui cuti dan izin saat head divisi tidak masuk. Boleh dari divisi lain."
+          options={people}
         />
         <MemberPicker
           people={candidates}
